@@ -5,50 +5,73 @@ let currentVisaData = null;
 let acTravelerCount = 1;
 
 function handleHeroCtaClick() {
-  if (currentVisaData && (currentVisaData.hasArrivalCard === true || currentVisaData.hasArrivalCard === 'true' || currentVisaData.hasArrivalCard === 1)) {
-    openArrivalCardModal();
-  } else {
-    const el = document.getElementById('section-requirements');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  }
+  const el = document.getElementById('section-requirements');
+  if (el) el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
+function getVisaStay(visa) {
+  const explicit = visa.stayDuration || visa.maxStay;
+  const noted = String(visa.notes || '').match(/max(?:imum)? stay:\s*([^.;]+)/i);
+  return String(explicit || (noted && noted[1].trim()) || 'Confirm with Flyvo');
+}
+
+function detailEscape(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// Prefer the selected listing over a blank screen while the live catalog refreshes.
+function findRequestedVisa(rows, visaId, country) {
+  const list=Array.isArray(rows)?rows:[];
+  const normalized=value=>String(value||'').trim().toLowerCase();
+  if(visaId){
+    const byId=list.find(v=>String(v.id)===String(visaId)||normalized(v.country)===normalized(visaId));
+    if(byId)return byId;
+  }
+  if(country){const byCountry=list.find(v=>normalized(v.country)===normalized(country));if(byCountry)return byCountry;}
+  return !visaId&&!country?(list.find(v=>v.active!==false)||null):null;
+}
+
+function readSelectedVisa(visaId,country) {
+  try{
+    const saved=JSON.parse(sessionStorage.getItem('flyvis:selected-visa')||'null');
+    if(!saved||!saved.visa||typeof saved.visa!=='object'||!Number.isFinite(saved.savedAt)||saved.savedAt>Date.now()||Date.now()-saved.savedAt>30*60*1000)return null;
+    return findRequestedVisa([saved.visa],visaId,country);
+  }catch(_){return null;}
+}
+
+let detailDecorationsInitialized=false;
 document.addEventListener('DOMContentLoaded', async () => {
   initNavbarScroll();
-
-  const params = new URLSearchParams(window.location.search);
-  const visaId = params.get('id');
-  const countryParam = params.get('country');
-
-  let visas;
-  try {
-    visas = await loadVisasFromDB();
-  } catch(err) {
-    console.error('Failed to load visas:', err);
-    showNotFound(); return;
+  const params=new URLSearchParams(window.location.search),visaId=params.get('id'),country=params.get('country');
+  const loading=document.getElementById('visa-detail-loading');
+  const cached=typeof getVisas==='function'?getVisas():[];
+  const initial=readSelectedVisa(visaId,country)||findRequestedVisa(cached,visaId,country);
+  function show(visa,rows){
+    if(typeof fvTidyVisa==='function')visa=fvTidyVisa(visa);
+    currentVisaData=visa;
+    renderDetailPage(visa,rows);
+    if(loading)loading.hidden=true;
   }
-
-  if (!visas || visas.length === 0) {
-    showNotFound(); return;
-  }
-
-  let visa = null;
-  if (visaId) {
-    visa = visas.find(v => v.id === visaId) ||
-           visas.find(v => (v.country || '').toLowerCase() === visaId.toLowerCase());
-  }
-  if (!visa && countryParam) {
-    visa = visas.find(v => (v.country || '').toLowerCase() === countryParam.toLowerCase());
-  }
-  if (!visa) {
-    // Default to first active visa if no param is given
-    visa = visas.find(v => v.active) || visas[0];
-  }
-
-  if (!visa) { showNotFound(); return; }
-
-  currentVisaData = visa;
-  renderDetailPage(visa, visas);
+  if(initial)show(initial,cached);
+  const timeout=window.setTimeout(()=>{
+    if(!currentVisaData&&loading){
+      const text=loading.querySelector('[data-loading-message]');
+      if(text)text.textContent='We couldn’t load these visa details. Please try again or return to the visa destinations.';
+      loading.querySelector('[data-detail-retry]')?.removeAttribute('hidden');
+    }
+  },10000);
+  try{
+    const rows=await loadVisasFromDB(),fresh=findRequestedVisa(rows,visaId,country);
+    if(fresh){
+      if(!currentVisaData||JSON.stringify(currentVisaData)!==JSON.stringify(fresh))show(fresh,rows);
+    }else if(!currentVisaData){if(loading)loading.hidden=true;showNotFound();}
+  }catch(error){
+    console.error('Failed to refresh visa details:',error);
+    if(!currentVisaData&&loading){
+      loading.querySelector('[data-loading-message]').textContent='We couldn’t load these visa details. Please try again.';
+      loading.querySelector('[data-detail-retry]')?.removeAttribute('hidden');
+    }
+  }finally{window.clearTimeout(timeout);}
 });
 
 // ===== RENDER DETAIL PAGE =====
@@ -57,11 +80,11 @@ function renderDetailPage(visa, allVisas) {
   document.getElementById('not-found').style.display = 'none';
 
   const flagUrl = getFlagUrl(visa.countryCode);
-  const bgImage = visa.arrivalCardBgPhoto || visa.customPhoto || getCountryImage(visa.countryCode);
+  const bgImage = visa.arrivalCardBgPhoto || (typeof flyvoCountryPhoto === 'function' ? flyvoCountryPhoto(visa.customPhoto, visa.countryCode, 'large') : visa.customPhoto) || getCountryImage(visa.countryCode, 'large');
 
   // SEO
   document.getElementById('page-title').textContent =
-    visa.country + ' Visa — Requirements, Fees & Application | Flyvis';
+    visa.country + ' Visa — Requirements, Fees & Application | Flyvo';
   document.getElementById('page-desc').setAttribute('content',
     'Full details for ' + visa.country + ' ' + visa.visaType +
     '. Fee: ' + visa.fee + ', Processing: ' + visa.processingTime + ', Validity: ' + visa.validity + '.'
@@ -71,7 +94,10 @@ function renderDetailPage(visa, allVisas) {
   const heroBg = document.getElementById('main-hero-bg');
   if (heroBg) {
     heroBg.style.backgroundColor = visa.bgColor || '#0f172a';
-    heroBg.style.backgroundImage = "url('" + bgImage + "'), " + (visa.bgGradient || "linear-gradient(135deg, #020617 0%, #1e293b 100%)");
+    // 24 Nov 2026: our own photos come in two sizes; the small card version (usually already in the browser from the
+    // Visas page) sits under the big one, so the photo appears at once instead of a plain colour first.
+    const cardImage = /assets\/visa\/countries\/[a-z]{2}\.webp$/.test(bgImage) ? bgImage.replace(/\.webp$/, '-card.webp') : '';
+    heroBg.style.backgroundImage = "url('" + bgImage + "'), " + (cardImage ? "url('" + cardImage + "'), " : '') + (visa.bgGradient || "linear-gradient(135deg, #020617 0%, #1e293b 100%)");
   }
 
   const heroFlag = document.getElementById('main-hero-flag');
@@ -79,59 +105,38 @@ function renderDetailPage(visa, allVisas) {
 
   const hasArrivalCard = !!(visa.hasArrivalCard === true || visa.hasArrivalCard === 'true' || visa.hasArrivalCard === 1 || String(visa.hasArrivalCard).toLowerCase() === 'true');
 
+  document.getElementById('main-hero-title').textContent = visa.country + ' visa.';
+  document.getElementById('main-hero-green').textContent = 'Your next chapter, sorted.';
+  document.getElementById('hero-visa-type').textContent = visa.visaType || 'VISA INFORMATION';
+  document.getElementById('main-stat-maxstay').textContent = getVisaStay(visa);
+  document.getElementById('main-hero-cta').onclick = handleHeroCtaClick;
+  const arrivalCta = document.getElementById('hero-arrival-cta');
+  arrivalCta.hidden = !hasArrivalCard;
   if (hasArrivalCard) {
-    // ==========================================
-    // ARRIVAL CARD HERO
-    // ==========================================
-    document.getElementById('main-hero-title').textContent =
-      visa.arrivalCardName || ('Official ' + visa.country + ' Digital Arrival Card');
-    document.getElementById('main-hero-green').textContent =
-      visa.arrivalCardTagline || 'free and instant';
-    
-    document.getElementById('main-stat-valid').textContent = '—';
-    document.getElementById('main-stat-purpose').textContent = 'TO BE SELECTED';
-    document.getElementById('main-stat-maxstay').textContent = (visa.arrivalCardMaxStay || '30 DAYS').toUpperCase();
-
-    const ctaBtn = document.getElementById('main-hero-cta');
-    ctaBtn.textContent = 'Get my arrival card for free →';
-    ctaBtn.onclick = openArrivalCardModal;
-
-    // Pre-fill Modal header
+    arrivalCta.textContent = (visa.arrivalCardName || 'Arrival card information') + ' →';
     const mFlag = document.getElementById('ac-modal-flag');
     if (mFlag) mFlag.src = flagUrl;
     const mCountry = document.getElementById('ac-modal-country-label');
-    if (mCountry) mCountry.textContent = visa.country.toUpperCase() + ' ARRIVAL CARD';
+    if (mCountry) mCountry.textContent = visa.country + ' arrival card';
+    // Links to the retired /arrival-card page arrive here with #arrival-card: open the form straight away.
+    if (location.hash === '#arrival-card' && !window.__acAutoOpened) { window.__acAutoOpened = true; setTimeout(openArrivalCardModal, 300); }
+    // Tell the arrival card form which country it is for (the province list is picked from this).
+    const acForm = document.getElementById('ac-form');
+    if (acForm) { acForm.dataset.countryName = visa.country || ''; acForm.dataset.countryCode = String(visa.countryCode || '').toUpperCase(); }
     const locLbl = document.getElementById('ac-hotel-location-lbl');
-    if (locLbl) locLbl.innerHTML = 'LOCATION IN ' + visa.country.toUpperCase() + ' <span class="req">*</span>';
-
-  } else {
-    // ==========================================
-    // NORMAL VISA HERO
-    // ==========================================
-    document.getElementById('main-hero-title').textContent = visa.country + ' Visa for Indians';
-    document.getElementById('main-hero-green').textContent = 'in exactly ' + (visa.processingTime || 'a few days');
-
-    document.getElementById('main-stat-valid').textContent = '—';
-    document.getElementById('main-stat-purpose').textContent = 'TO BE SELECTED';
-    document.getElementById('main-stat-maxstay').textContent = '30 DAYS';
-
-    const ctaBtn = document.getElementById('main-hero-cta');
-    ctaBtn.textContent = 'Check Required Documents →';
-    ctaBtn.onclick = function() {
-      const el = document.getElementById('section-requirements');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    };
+    if (locLbl) locLbl.innerHTML = 'City or province in ' + detailEscape(visa.country) + ' <span class="req">*</span>';
   }
 
   // ==========================================
   // NORMAL VISA DETAILS CONTENT (Common to both)
   // ==========================================
   const overviewText = visa.description ||
-    'The ' + visa.country + ' ' + visa.visaType + ' allows eligible travelers to visit ' + visa.country +
+    'The ' + visa.country + ' ' + visa.visaType + ' allows eligible travellers to visit ' + fvTheCountry(visa.country) +
     ' for tourism, business, or transit purposes. Processing typically takes ' + visa.processingTime +
-    ', and the visa is valid for ' + visa.validity + ' from the date of issue.';
+    ', and the visa is valid for ' + fvValidityPhrase(visa.validity) + '.';
   document.getElementById('overview-text').textContent = overviewText;
 
+  document.getElementById('notes-block').style.display = 'none';
   if (visa.notes && visa.notes.trim()) {
     document.getElementById('notes-block').style.display = 'block';
     document.getElementById('notes-text').textContent = visa.notes.trim();
@@ -155,7 +160,7 @@ function renderDetailPage(visa, allVisas) {
   if (vControl) vControl.textContent = '2026' + cCode + '98401';
 
   const vType = document.getElementById('vcard-type');
-  if (vType) vType.textContent = (visa.visaType || 'E-VISA').toUpperCase();
+  if (vType) vType.textContent = (visa.visaType || 'e-Visa');
 
   const vPurpose = document.getElementById('vcard-purpose');
   if (vPurpose) vPurpose.textContent = (visa.purpose || visa.category || 'TOURISM').toUpperCase();
@@ -170,7 +175,7 @@ function renderDetailPage(visa, allVisas) {
   if (vVal) vVal.textContent = (visa.validity || '90 DAYS').toUpperCase();
 
   const vStay = document.getElementById('vcard-stay');
-  if (vStay) vStay.textContent = (visa.arrivalCardMaxStay || '30 DAYS').toUpperCase();
+  if (vStay) vStay.textContent = getVisaStay(visa).toUpperCase();
 
   const vEntries = document.getElementById('vcard-entries');
   if (vEntries) vEntries.textContent = (visa.entryType || visa.entries || 'SINGLE (S)').toUpperCase();
@@ -230,7 +235,7 @@ function renderDetailPage(visa, allVisas) {
     document.getElementById('sidebar-validity').textContent = visa.validity || '—';
   }
   if (document.getElementById('sidebar-stay')) {
-    document.getElementById('sidebar-stay').textContent = visa.stayDuration || visa.maxStay || visa.validity || '30 Days';
+    document.getElementById('sidebar-stay').textContent = getVisaStay(visa);
   }
   if (document.getElementById('sidebar-entries')) {
     document.getElementById('sidebar-entries').textContent = visa.entries || visa.entryType || 'Single (S)';
@@ -241,9 +246,10 @@ function renderDetailPage(visa, allVisas) {
   initCalculatorWidget(visa);
 
   // Initialize interactive micro-movements & animations
-  initCard3DTilt();
-  initScrollRevealAndStamp();
-  initParallaxWatermarks();
+  if(!detailDecorationsInitialized){
+    initScrollRevealAndStamp();
+    detailDecorationsInitialized=true;
+  }
 }
 
 // ===== AIRLINE BOOKING / PRICING CALCULATOR WIDGET =====
@@ -272,10 +278,10 @@ function initCalculatorWidget(visa) {
 
   if (typeMenu) {
     typeMenu.innerHTML = purposesList.map((p, idx) => `
-      <div class="fv-dropdown-item ${idx === 0 ? 'selected' : ''}" data-val="${p}" onclick="selectFvVisaType('${p}')">
-        <span class="fv-item-label">${p}</span>
+      <button type="button" class="fv-dropdown-item ${idx === 0 ? 'selected' : ''}" data-val="${detailEscape(p)}" onclick="selectFvVisaType(this.dataset.val)">
+        <span class="fv-item-label">${detailEscape(p)}</span>
         <svg class="fv-check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-      </div>
+      </button>
     `).join('');
   }
 
@@ -304,13 +310,13 @@ function initCalculatorWidget(visa) {
 
   if (valMenu) {
     valMenu.innerHTML = calculatorValidityTiers.map((t, idx) => `
-      <div class="fv-dropdown-item ${idx === 0 ? 'selected' : ''}" data-val="${idx}" onclick="selectFvVisaValidity('${idx}')">
+      <button type="button" class="fv-dropdown-item ${idx === 0 ? 'selected' : ''}" data-val="${idx}" onclick="selectFvVisaValidity(this.dataset.val)">
         <div style="display:flex; flex-direction:column; gap:2px; text-align:left;">
           <span class="fv-item-label" style="font-weight:700;">${t.validity} &middot; ${t.entry}</span>
           <span style="font-size:11px; color:#56727D; font-weight:600;">${formatCurrencyPrice(t.fee || '₹7,000')}</span>
         </div>
         <svg class="fv-check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-      </div>
+      </button>
     `).join('');
   }
 
@@ -326,13 +332,13 @@ function initCalculatorWidget(visa) {
     if (mainStatValid) mainStatValid.textContent = initialTier.validity.toUpperCase();
 
     const mainStatMaxStay = document.getElementById('main-stat-maxstay');
-    if (mainStatMaxStay) mainStatMaxStay.textContent = initialTier.validity.toUpperCase();
+    if (mainStatMaxStay) mainStatMaxStay.textContent = getVisaStay(visa);
 
     const vVal = document.getElementById('vcard-validity');
     if (vVal) vVal.textContent = initialTier.validity.toUpperCase();
 
     const vStay = document.getElementById('vcard-stay');
-    if (vStay) vStay.textContent = initialTier.validity.toUpperCase();
+    if (vStay) vStay.textContent = getVisaStay(visa).toUpperCase();
 
     const vEntries = document.getElementById('vcard-entries');
     if (vEntries) vEntries.textContent = initialTier.entry.toUpperCase();
@@ -341,7 +347,7 @@ function initCalculatorWidget(visa) {
     if (sidebarVal) sidebarVal.textContent = initialTier.validity;
 
     const sidebarStay = document.getElementById('sidebar-stay');
-    if (sidebarStay) sidebarStay.textContent = initialTier.validity;
+    if (sidebarStay) sidebarStay.textContent = getVisaStay(visa);
 
     const sidebarEntries = document.getElementById('sidebar-entries');
     if (sidebarEntries) sidebarEntries.textContent = initialTier.entry;
@@ -376,13 +382,13 @@ function toggleFvCalcDropdown(name, event) {
 
   if (!isOpen) {
     menu.style.display = "block";
-    if (btn) btn.classList.add("open");
+    if (btn) { btn.classList.add("open"); btn.setAttribute("aria-expanded", "true"); }
   }
 }
 
 function closeAllFvCalcDropdowns() {
   document.querySelectorAll(".fv-dropdown-menu").forEach(m => m.style.display = "none");
-  document.querySelectorAll(".fv-calc-trigger, .fv-dropdown-trigger").forEach(b => b.classList.remove("open"));
+  document.querySelectorAll(".fv-calc-trigger, .fv-dropdown-trigger").forEach(b => {b.classList.remove("open");b.setAttribute("aria-expanded", "false");});
 }
 
 document.addEventListener("click", (e) => {
@@ -439,13 +445,13 @@ function onCalculatorValidityChange(indexStr) {
     if (mainStatValid) mainStatValid.textContent = tier.validity.toUpperCase();
 
     const mainStatMaxStay = document.getElementById('main-stat-maxstay');
-    if (mainStatMaxStay) mainStatMaxStay.textContent = tier.validity.toUpperCase();
+    if (mainStatMaxStay) mainStatMaxStay.textContent = getVisaStay(currentVisaData);
 
     const vVal = document.getElementById('vcard-validity');
     if (vVal) vVal.textContent = tier.validity.toUpperCase();
 
     const vStay = document.getElementById('vcard-stay');
-    if (vStay) vStay.textContent = tier.validity.toUpperCase();
+    if (vStay) vStay.textContent = getVisaStay(currentVisaData).toUpperCase();
 
     const vEntries = document.getElementById('vcard-entries');
     if (vEntries) vEntries.textContent = tier.entry.toUpperCase();
@@ -454,7 +460,7 @@ function onCalculatorValidityChange(indexStr) {
     if (sidebarVal) sidebarVal.textContent = tier.validity;
 
     const sidebarStay = document.getElementById('sidebar-stay');
-    if (sidebarStay) sidebarStay.textContent = tier.validity;
+    if (sidebarStay) sidebarStay.textContent = getVisaStay(currentVisaData);
 
     const sidebarEntries = document.getElementById('sidebar-entries');
     if (sidebarEntries) sidebarEntries.textContent = tier.entry;
@@ -513,7 +519,7 @@ function updateCalculatorTotal() {
   // Update WhatsApp Application Link
   const selectedValidityLabel = `${tier.validity} (${tier.entry})`;
   const waMsg = encodeURIComponent(
-    `Hi Flyvis Team, I want to start my visa application for ${currentVisaData.country}!\n\n` +
+    `Hi Flyvo Team, I want to start my visa application for ${currentVisaData.country}!\n\n` +
     `Application Details:\n` +
     `- Country: ${currentVisaData.country}\n` +
     `- Visa Type: ${currentVisaData.visaType || 'e-Visa'}\n` +
@@ -539,8 +545,23 @@ window.addEventListener('flyvisCurrencyChanged', () => {
 
 // ===== ARRIVAL CARD MODAL =====
 function openArrivalCardModal() {
-  document.getElementById('ac-modal-overlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
+  // The form needs a signed-in account. Wait for Firebase to say who is signed in (it answers a moment after page load).
+  var openForm = function () {
+    document.getElementById('ac-modal-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+  var check = function () {
+    var u = (window.FlyvisAuthState && FlyvisAuthState.currentUser) || (window.firebase && firebase.auth && firebase.auth().currentUser);
+    if (u) { openForm(); return; }
+    if (typeof requireFlyvisAuth === 'function') requireFlyvisAuth(openForm, 'fill in your arrival card');
+  };
+  try {
+    if (window.firebase && firebase.auth && !firebase.auth().currentUser && !window.__acAuthKnown) {
+      var off = firebase.auth().onAuthStateChanged(function () { window.__acAuthKnown = true; off(); check(); });
+      return;
+    }
+  } catch (e) {}
+  check();
 }
 function closeArrivalCardModal() {
   document.getElementById('ac-modal-overlay').classList.remove('open');
@@ -563,7 +584,7 @@ function openVisaDetailModal() {
   }
 
   const mTitle = document.getElementById('vmodal-title');
-  if (mTitle) mTitle.textContent = v.country + ' Visa Regulations';
+  if (mTitle) mTitle.textContent = v.country + ' visa specifications';
 
   const mSub = document.getElementById('vmodal-sub');
   if (mSub) mSub.textContent = (v.visaType || 'Tourist Visa').toUpperCase();
@@ -572,21 +593,24 @@ function openVisaDetailModal() {
   if (mType) mType.textContent = v.visaType || '—';
 
   const mFee = document.getElementById('vmodal-fee');
-  if (mFee) mFee.textContent = v.fee || 'Free';
+  if (mFee) mFee.textContent = formatCurrencyPrice(calculatorValidityTiers[selectedCalculatorValidityIndex]?.fee || v.fee || 'Free');
 
   const mProc = document.getElementById('vmodal-proc');
   if (mProc) mProc.textContent = v.processingTime || 'Instant';
 
   const mVal = document.getElementById('vmodal-val');
-  if (mVal) mVal.textContent = v.validity || '—';
+  if (mVal) mVal.textContent = calculatorValidityTiers[selectedCalculatorValidityIndex]?.validity || v.validity || '—';
 
   const mStay = document.getElementById('vmodal-stay');
-  if (mStay) mStay.textContent = v.arrivalCardMaxStay || v.validity || '30 Days';
+  if (mStay) mStay.textContent = getVisaStay(v);
+
+  const mEntries = document.getElementById('vmodal-entries');
+  if(mEntries)mEntries.textContent = calculatorValidityTiers[selectedCalculatorValidityIndex]?.entry || v.entryType || v.entries || '—';
 
   const mDesc = document.getElementById('vmodal-desc');
   if (mDesc) {
     mDesc.textContent = v.description ||
-      'Official consular authorization for ' + v.country + '. Allows eligible travelers to enter for tourism, business or family visits.';
+      'Official consular authorisation for ' + fvTheCountry(v.country) + '. Allows eligible travellers to enter for tourism, business or family visits.';
   }
 
   const notesBox = document.getElementById('vmodal-notes-box');
@@ -639,14 +663,15 @@ function addAcTraveler() {
   div.className = 'ac-traveler-block';
   div.innerHTML =
     '<div class="ac-traveler-divider">' +
-      '<button type="button" class="ac-remove-traveler" onclick="this.parentElement.parentElement.remove()">Remove Traveler ' + acTravelerCount + '</button>' +
+      '<button type="button" class="ac-remove-traveler" onclick="this.parentElement.parentElement.remove()">Remove traveller ' + acTravelerCount + '</button>' +
     '</div>' +
-    '<div class="ac-sec-title"><div class="ac-sec-icon blue"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>Traveler ' + acTravelerCount + '</div>' +
+    '<div class="ac-sec-title"><div class="ac-sec-icon blue"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>Traveller ' + acTravelerCount + '</div>' +
+    '<label class="ac-upload-box"><input type="file" accept="image/jpeg,image/png,image/webp,.pdf" data-passport-fill style="display:none;" /><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg><span data-passport-status>Upload this traveller\'s passport photo page to fill this in</span></label>' +
     '<div class="ac-fields-2">' +
-      '<div class="ac-field"><label>FIRST NAME <span class="req">*</span></label><input type="text" class="ac-input" name="firstName" placeholder="First Name" required /></div>' +
-      '<div class="ac-field"><label>LAST NAME <span class="req">*</span></label><input type="text" class="ac-input" name="lastName" placeholder="Last Name" required /></div>' +
-      '<div class="ac-field"><label>PASSPORT NUMBER <span class="req">*</span></label><input type="text" class="ac-input" name="passportNumber" placeholder="Passport Number" required /></div>' +
-      '<div class="ac-field"><label>PASSPORT VALID TILL <span class="req">*</span></label><input type="date" class="ac-input" name="passportExpiry" required /></div>' +
+      '<div class="ac-field"><label>First name <span class="req">*</span></label><input type="text" class="ac-input" name="firstName" placeholder="First name" required /></div>' +
+      '<div class="ac-field"><label>Last name <span class="req">*</span></label><input type="text" class="ac-input" name="lastName" placeholder="Last name" required /></div>' +
+      '<div class="ac-field"><label>Passport number <span class="req">*</span></label><input type="text" class="ac-input" name="passportNumber" placeholder="Passport number" required /></div>' +
+      '<div class="ac-field"><label>Passport valid until <span class="req">*</span></label><input type="date" class="ac-input" name="passportExpiry" required /></div>' +
     '</div>';
   container.appendChild(div);
 }
@@ -654,6 +679,11 @@ function addAcTraveler() {
 async function handleAcSubmit(e) {
   e.preventDefault();
   if (!currentVisaData) return;
+  if (!(window.FlyvisAuthState && FlyvisAuthState.currentUser)) {
+    closeArrivalCardModal();
+    if (typeof requireFlyvisAuth === 'function') requireFlyvisAuth(openArrivalCardModal, 'send your arrival card');
+    return;
+  }
 
   const btn = document.getElementById('ac-submit-btn');
   btn.disabled = true;
@@ -772,7 +802,7 @@ function renderFAQ(visa) {
     {
       q: 'What type of visa is the ' + visa.country + ' ' + visa.visaType + '?',
       a: 'The ' + visa.country + ' ' + visa.visaType + ' is ' + getVisaTypeDesc(visa.visaType) +
-         ' It allows eligible travelers to visit ' + visa.country + ' for the permitted duration.'
+         ' It allows eligible travellers to visit ' + fvTheCountry(visa.country) + ' for the permitted duration.'
     },
     {
       q: 'How long does it take to process the ' + visa.country + ' visa?',
@@ -781,8 +811,7 @@ function renderFAQ(visa) {
     },
     {
       q: 'How long is the ' + visa.country + ' visa valid?',
-      a: 'The ' + visa.country + ' ' + visa.visaType + ' is valid for ' + visa.validity +
-         ' from the date of issue or first entry, depending on the visa category.'
+      a: 'The ' + visa.country + ' ' + visa.visaType + ' is valid for ' + (String(visa.validity || '').indexOf(',') > -1 ? fvValidityPhrase(visa.validity) : (visa.validity || 'the period shown') + ' from the date of issue or first entry, depending on the visa category') + '.'
     },
     {
       q: 'What documents do I need for the ' + visa.country + ' visa?',
@@ -790,8 +819,8 @@ function renderFAQ(visa) {
          '. Additional documents may be required based on your profile. Contact us on WhatsApp for a personalised document checklist.'
     },
     {
-      q: 'How do I apply through Flyvis?',
-      a: 'Simply click "Book via WhatsApp" and send us a message. Our visa specialists will guide you step-by-step, collect your documents, and submit the application on your behalf.'
+      q: 'How do I apply through Flyvo?',
+      a: 'Click "Start my application" and send us a message. Our visa specialists will guide you step-by-step, collect your documents, and submit the application on your behalf.'
     },
     {
       q: 'What is the visa fee?',
@@ -802,13 +831,13 @@ function renderFAQ(visa) {
 
   document.getElementById('detail-faq').innerHTML = faqs.map(function(faq, i) {
     return '<div class="faq-item" id="faq-' + i + '">' +
-      '<div class="faq-question" onclick="toggleFAQ(' + i + ')">' +
+      '<button type="button" class="faq-question" aria-expanded="false" aria-controls="faq-answer-' + i + '" onclick="toggleFAQ(' + i + ')">' +
         '<span>' + faq.q + '</span>' +
         '<div class="faq-arrow"><svg width="10" height="6" viewBox="0 0 10 6" fill="none">' +
           '<path d="M1 1L5 5L9 1" stroke="#374151" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
         '</svg></div>' +
-      '</div>' +
-      '<div class="faq-answer"><div class="faq-answer-inner">' + faq.a + '</div></div>' +
+      '</button>' +
+      '<div class="faq-answer" aria-hidden="true" id="faq-answer-' + i + '"><div class="faq-answer-inner">' + faq.a + '</div></div>' +
     '</div>';
   }).join('');
 }
@@ -825,8 +854,16 @@ function getVisaTypeDesc(type) {
 function toggleFAQ(index) {
   const item = document.getElementById('faq-' + index);
   const isOpen = item.classList.contains('open');
-  document.querySelectorAll('.faq-item').forEach(function(f) { f.classList.remove('open'); });
-  if (!isOpen) item.classList.add('open');
+  document.querySelectorAll('.faq-item').forEach(function(f) {
+    f.classList.remove('open');
+    f.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+    f.querySelector('.faq-answer').setAttribute('aria-hidden', 'true');
+  });
+  if (!isOpen) {
+    item.classList.add('open');
+    item.querySelector('.faq-question').setAttribute('aria-expanded', 'true');
+    item.querySelector('.faq-answer').setAttribute('aria-hidden', 'false');
+  }
 }
 
 // ===== SIDEBAR MORE VISAS =====
@@ -835,7 +872,7 @@ function renderSidebarMore(allVisas, currentId) {
   const others = allVisas.filter(function(v) { return v.id !== currentId && v.active; }).slice(0, 5);
   container.innerHTML = others.map(function(v) {
     const fUrl = getFlagUrl(v.countryCode);
-    return '<a href="visa-detail.html?id=' + v.id + '" class="sidebar-more-item">' +
+    return '<a href="/visa?id=' + v.id + '" class="sidebar-more-item">' +
       '<img src="' + fUrl + '" alt="' + v.country + '" class="sidebar-more-flag" onerror="this.style.display=\'none\'" />' +
       '<div class="sidebar-more-info">' +
         '<div class="sidebar-more-name">' + v.country + '</div>' +
@@ -914,7 +951,7 @@ function renderDocumentSleeve(visa) {
   const itemsContainer = document.getElementById('cboard-items-list');
   if (!itemsContainer) return;
 
-  const rawDocs = (visa.documents || '').split(',').map(function(d) { return d.trim(); }).filter(Boolean);
+  const rawDocs = fvSplitDocs(visa.documents || '');
   const docs = rawDocs.length > 0 ? rawDocs : ['Original Passport (Valid 6+ Months)', 'Passport Size Photograph (White Background)', 'Flight Itinerary / Return Ticket'];
 
   let html = '';
@@ -922,7 +959,7 @@ function renderDocumentSleeve(visa) {
     let slotNum = (idx + 1 < 10 ? '0' : '') + (idx + 1);
     let docIcon = getDocumentIcon(doc);
 
-    html += '<div class="paper-check-row" onclick="togglePaperCheck(this)">' +
+    html += '<div class="paper-check-row" role="checkbox" aria-checked="false" tabindex="0" onclick="togglePaperCheck(this)" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();togglePaperCheck(this)}">' +
       '<div class="paper-checkbox-wrap">' +
         '<div class="paper-checkbox">' +
           '<svg class="check-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">' +
@@ -934,19 +971,29 @@ function renderDocumentSleeve(visa) {
       '<div class="paper-row-content">' +
         '<div class="paper-row-title-bar">' +
           '<span class="paper-item-index">' + slotNum + '.</span>' +
-          '<h4 class="paper-item-title">' + doc + '</h4>' +
-          '<span class="check-ready-tag">Required</span>' +
+          '<h4 class="paper-item-title">' + detailEscape(doc) + '</h4>' +
+          '<span class="check-ready-tag">Ready</span>' +
         '</div>' +
       '</div>' +
     '</div>';
   });
 
   itemsContainer.innerHTML = html;
+  updateDocumentProgress();
 }
 
 function togglePaperCheck(rowEl) {
   if (!rowEl) return;
   rowEl.classList.toggle('is-checked');
+  rowEl.setAttribute('aria-checked', String(rowEl.classList.contains('is-checked')));
+  updateDocumentProgress();
+}
+
+function updateDocumentProgress(){
+  const all=document.querySelectorAll('#cboard-items-list .paper-check-row');
+  const ready=document.querySelectorAll('#cboard-items-list .is-checked').length;
+  document.getElementById('document-progress-text').textContent=ready+' / '+all.length+' ready';
+  document.getElementById('document-progress-bar').style.width=(all.length?ready/all.length*100:0)+'%';
 }
 
 // ===== 3D MOUSE-TRACKING TILT & HOLOGRAPHIC FOIL SHEEN =====
@@ -984,42 +1031,25 @@ function initCard3DTilt() {
 
 // ===== SCROLL-DRIVEN REVEAL & STAMP THUMP =====
 function initScrollRevealAndStamp() {
-  const stamp = document.querySelector('.paper-official-stamp');
-  if (stamp) {
-    stamp.onclick = function() {
-      stamp.classList.remove('stamped');
-      void stamp.offsetWidth; // Trigger reflow to restart CSS animation
-      stamp.classList.add('stamped');
-    };
+  const targets=document.querySelectorAll('.visa-summary-heading, #section-overview, .visa-sticker-card, .clipboard-section, #sidebar-card, .flight-airway-section, #section-faq');
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeAllFvCalcDropdowns();});
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  targets.forEach(el=>el.classList.add('scroll-reveal'));
+  const reveals=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add('revealed');reveals.unobserve(entry.target);}
+  }),{threshold:0.05});
+  targets.forEach(el=>reveals.observe(el));
+  const links=document.querySelectorAll('.atl-nav-link');
+  const sections=[...links].map(link=>document.querySelector(link.getAttribute('href'))).filter(Boolean);
+  let queued=false;
+  function updateNavigation(){
+    let active=sections[0];
+    sections.forEach(section=>{if(section.getBoundingClientRect().top<=210)active=section;});
+    links.forEach(link=>{const current=link.getAttribute('href')==='#'+active.id;link.classList.toggle('active',current);if(current)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
+    queued=false;
   }
-
-  const elementsToReveal = document.querySelectorAll(
-    '#section-overview, .visa-sticker-card, .clipboard-section, #sidebar-card, .flight-airway-section, #section-faq'
-  );
-  elementsToReveal.forEach(function(el) {
-    el.classList.add('scroll-reveal');
-  });
-
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(function(entries) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('revealed');
-          if (entry.target.classList.contains('clipboard-section') || entry.target.id === 'section-requirements') {
-            const st = document.querySelector('.paper-official-stamp');
-            if (st && !st.classList.contains('stamped')) st.classList.add('stamped');
-          }
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
-
-    elementsToReveal.forEach(function(el) {
-      observer.observe(el);
-    });
-  } else {
-    elementsToReveal.forEach(function(el) { el.classList.add('revealed'); });
-    if (stamp) stamp.classList.add('stamped');
-  }
+  window.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(updateNavigation);}},{passive:true});
+  updateNavigation();
 }
 
 // ===== PARALLAX WATERMARK DRIFT =====

@@ -53,9 +53,9 @@
   --radius-lg: 24px;
   --radius-xl: 32px;
   --radius-full: 9999px;
-  --font-main: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-heading: 'Klara', 'Playfair Display', 'Poppins', sans-serif;
+  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-slow: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -4439,3 +4439,13 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 
 
+
+/* Consistent interface typography across Flyvis. */
+html body { font-family: var(--font-main); -webkit-font-smoothing: antialiased; }
+html body :is(h1, h2, h3, h4, h5, h6) { font-family: var(--font-heading); }
+html body :is(button, input, select, textarea) { font-family: inherit; }
+
+/* Approved soft-cloud brand mark; preserve existing logo sizing. */
+img[src*="flyvis-logo-sky.jpeg"] {
+  border-radius: 22%;
+}

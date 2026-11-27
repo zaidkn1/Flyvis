@@ -1,0 +1,857 @@
+{
+ "status": "offers_returned",
+ "http_status": 200,
+ "latency_ms": 599,
+ "offers": [
+  {
+   "canonical_flight_id": "OV762/WY603:BOM->DXB:2026-12-15:0525:1",
+   "route_window_id": "BOM->DXB:2026-12-15:EARLY_MORNING:1_STOP:ECONOMY",
+   "flight_number": "OV762/WY603",
+   "carrier_code": "multi",
+   "carrier_name": "SalamAir",
+   "origin": "BOM",
+   "destination": "DXB",
+   "departure_date": "2026-12-15",
+   "departure_time": "05:25",
+   "arrival_time": "10:00",
+   "time_window": "EARLY_MORNING",
+   "lead_days": 0,
+   "stops": 1,
+   "stops_bucket": "1_STOP",
+   "price": 20410.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "GULF_MIDDLE_EAST",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 30,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": ""
+   },
+   "segments": [
+    {
+     "from": "BOM",
+     "to": "MCT",
+     "flight_number": "OV762",
+     "departure": "05:25",
+     "arrival": "06:40",
+     "duration_min": 165,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Airbus A320"
+    },
+    {
+     "from": "MCT",
+     "to": "DXB",
+     "flight_number": "WY603",
+     "departure": "08:50",
+     "arrival": "10:00",
+     "duration_min": 70,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Boeing 737"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "GF57/GF504:BOM->DXB:2026-12-15:0620:1",
+   "route_window_id": "BOM->DXB:2026-12-15:MORNING:1_STOP:ECONOMY",
+   "flight_number": "GF57/GF504",
+   "carrier_code": "GF",
+   "carrier_name": "Gulf Air",
+   "origin": "BOM",
+   "destination": "DXB",
+   "departure_date": "2026-12-15",
+   "departure_time": "06:20",
+   "arrival_time": "12:05",
+   "time_window": "MORNING",
+   "lead_days": 0,
+   "stops": 1,
+   "stops_bucket": "1_STOP",
+   "price": 20536.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "GULF_MIDDLE_EAST",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 30,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.gulfair.com/baggage/allowance"
+   },
+   "segments": [
+    {
+     "from": "BOM",
+     "to": "BAH",
+     "flight_number": "GF57",
+     "departure": "06:20",
+     "arrival": "08:05",
+     "duration_min": 255,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Airbus A320neo"
+    },
+    {
+     "from": "BAH",
+     "to": "DXB",
+     "flight_number": "GF504",
+     "departure": "09:40",
+     "arrival": "12:05",
+     "duration_min": 85,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Airbus A320neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "GF65/GF500:BOM->DXB:2026-12-15:2125:1",
+   "route_window_id": "BOM->DXB:2026-12-15:EVENING:1_STOP:ECONOMY",
+   "flight_number": "GF65/GF500",
+   "carrier_code": "GF",
+   "carrier_name": "Gulf Air",
+   "origin": "BOM",
+   "destination": "DXB",
+   "departure_date": "2026-12-15",
+   "departure_time": "21:25",
+   "arrival_time": "03:35",
+   "time_window": "EVENING",
+   "lead_days": 0,
+   "stops": 1,
+   "stops_bucket": "1_STOP",
+   "price": 20536.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "GULF_MIDDLE_EAST",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 30,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.gulfair.com/baggage/allowance"
+   },
+   "segments": [
+    {
+     "from": "BOM",
+     "to": "BAH",
+     "flight_number": "GF65",
+     "departure": "21:25",
+     "arrival": "23:10",
+     "duration_min": 255,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Airbus A321neo"
+    },
+    {
+     "from": "BAH",
+     "to": "DXB",
+     "flight_number": "GF500",
+     "departure": "01:10",
+     "arrival": "03:35",
+     "duration_min": 85,
+     "departure_date": "2026-12-16",
+     "arrival_date": "2026-12-16",
+     "plane": "Airbus A320neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "WY202/WY609:BOM->DXB:2026-12-15:1035:1",
+   "route_window_id": "BOM->DXB:2026-12-15:MORNING:1_STOP:ECONOMY",
+   "flight_number": "WY202/WY609",
+   "carrier_code": "WY",
+   "carrier_name": "Oman Air",
+   "origin": "BOM",
+   "destination": "DXB",
+   "departure_date": "2026-12-15",
+   "departure_time": "10:35",
+   "arrival_time": "15:55",
+   "time_window": "MORNING",
+   "lead_days": 0,
+   "stops": 1,
+   "stops_bucket": "1_STOP",
+   "price": 22537.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "GULF_MIDDLE_EAST",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 30,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.omanair.com/gbl/en/baggage-policy"
+   },
+   "segments": [
+    {
+     "from": "BOM",
+     "to": "MCT",
+     "flight_number": "WY202",
+     "departure": "10:35",
+     "arrival": "12:00",
+     "duration_min": 175,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Boeing 737"
+    },
+    {
+     "from": "MCT",
+     "to": "DXB",
+     "flight_number": "WY609",
+     "departure": "14:45",
+     "arrival": "15:55",
+     "duration_min": 70,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Boeing 737MAX 8 Passenger"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "AI911:BOM->DXB:2026-12-15:1625:0",
+   "route_window_id": "BOM->DXB:2026-12-15:AFTERNOON:NONSTOP:ECONOMY",
+   "flight_number": "AI911",
+   "carrier_code": "AI",
+   "carrier_name": "Air India",
+   "origin": "BOM",
+   "destination": "DXB",
+   "departure_date": "2026-12-15",
+   "departure_time": "16:25",
+   "arrival_time": "18:35",
+   "time_window": "AFTERNOON",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 23541.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "GULF_MIDDLE_EAST",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 30,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindia.com/in/en/travel-information/baggage-guidelines.html"
+   },
+   "segments": [
+    {
+     "from": "BOM",
+     "to": "DXB",
+     "flight_number": "AI911",
+     "departure": "16:25",
+     "arrival": "18:35",
+     "duration_min": 220,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Airbus A320neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "EK505:BOM->DXB:2026-12-15:1025:0",
+   "route_window_id": "BOM->DXB:2026-12-15:MORNING:NONSTOP:ECONOMY",
+   "flight_number": "EK505",
+   "carrier_code": "EK",
+   "carrier_name": "Emirates",
+   "origin": "BOM",
+   "destination": "DXB",
+   "departure_date": "2026-12-15",
+   "departure_time": "10:25",
+   "arrival_time": "12:10",
+   "time_window": "MORNING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 27087.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "GULF_MIDDLE_EAST",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 30,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.emirates.com/us/english/before-you-fly/baggage/checked-baggage/"
+   },
+   "segments": [
+    {
+     "from": "BOM",
+     "to": "DXB",
+     "flight_number": "EK505",
+     "departure": "10:25",
+     "arrival": "12:10",
+     "duration_min": 195,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Boeing 777"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "EK503:BOM->DXB:2026-12-15:1925:0",
+   "route_window_id": "BOM->DXB:2026-12-15:EVENING:NONSTOP:ECONOMY",
+   "flight_number": "EK503",
+   "carrier_code": "EK",
+   "carrier_name": "Emirates",
+   "origin": "BOM",
+   "destination": "DXB",
+   "departure_date": "2026-12-15",
+   "departure_time": "19:25",
+   "arrival_time": "21:15",
+   "time_window": "EVENING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 27087.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "GULF_MIDDLE_EAST",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 30,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.emirates.com/us/english/before-you-fly/baggage/checked-baggage/"
+   },
+   "segments": [
+    {
+     "from": "BOM",
+     "to": "DXB",
+     "flight_number": "EK503",
+     "departure": "19:25",
+     "arrival": "21:15",
+     "duration_min": 200,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Airbus A350"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "EK509:BOM->DXB:2026-12-15:2200:0",
+   "route_window_id": "BOM->DXB:2026-12-15:NIGHT:NONSTOP:ECONOMY",
+   "flight_number": "EK509",
+   "carrier_code": "EK",
+   "carrier_name": "Emirates",
+   "origin": "BOM",
+   "destination": "DXB",
+   "departure_date": "2026-12-15",
+   "departure_time": "22:00",
+   "arrival_time": "23:50",
+   "time_window": "NIGHT",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 27087.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "GULF_MIDDLE_EAST",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 30,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.emirates.com/us/english/before-you-fly/baggage/checked-baggage/"
+   },
+   "segments": [
+    {
+     "from": "BOM",
+     "to": "DXB",
+     "flight_number": "EK509",
+     "departure": "22:00",
+     "arrival": "23:50",
+     "duration_min": 200,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Boeing 777"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "AI983:BOM->DXB:2026-12-15:1955:0",
+   "route_window_id": "BOM->DXB:2026-12-15:EVENING:NONSTOP:ECONOMY",
+   "flight_number": "AI983",
+   "carrier_code": "AI",
+   "carrier_name": "Air India",
+   "origin": "BOM",
+   "destination": "DXB",
+   "departure_date": "2026-12-15",
+   "departure_time": "19:55",
+   "arrival_time": "21:55",
+   "time_window": "EVENING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 29038.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "GULF_MIDDLE_EAST",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 30,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindia.com/in/en/travel-information/baggage-guidelines.html"
+   },
+   "segments": [
+    {
+     "from": "BOM",
+     "to": "DXB",
+     "flight_number": "AI983",
+     "departure": "19:55",
+     "arrival": "21:55",
+     "duration_min": 210,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Boeing 787"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "AI919:BOM->DXB:2026-12-15:1550:0",
+   "route_window_id": "BOM->DXB:2026-12-15:AFTERNOON:NONSTOP:ECONOMY",
+   "flight_number": "AI919",
+   "carrier_code": "AI",
+   "carrier_name": "Air India",
+   "origin": "BOM",
+   "destination": "DXB",
+   "departure_date": "2026-12-15",
+   "departure_time": "15:50",
+   "arrival_time": "17:55",
+   "time_window": "AFTERNOON",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 29143.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "GULF_MIDDLE_EAST",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 30,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindia.com/in/en/travel-information/baggage-guidelines.html"
+   },
+   "segments": [
+    {
+     "from": "BOM",
+     "to": "DXB",
+     "flight_number": "AI919",
+     "departure": "15:50",
+     "arrival": "17:55",
+     "duration_min": 215,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Airbus A320neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "SG5060:BOM->DXB:2026-12-15:1005:0",
+   "route_window_id": "BOM->DXB:2026-12-15:MORNING:NONSTOP:ECONOMY",
+   "flight_number": "SG5060",
+   "carrier_code": "SG",
+   "carrier_name": "SpiceJet",
+   "origin": "BOM",
+   "destination": "DXB",
+   "departure_date": "2026-12-15",
+   "departure_time": "10:05",
+   "arrival_time": "11:55",
+   "time_window": "MORNING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 30021.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "GULF_MIDDLE_EAST",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 20,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://corporate.spicejet.com/AirTravelBaggageFaq.aspx"
+   },
+   "segments": [
+    {
+     "from": "BOM",
+     "to": "DXB",
+     "flight_number": "SG5060",
+     "departure": "10:05",
+     "arrival": "11:55",
+     "duration_min": 200,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Boeing 737"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "SG5113:BOM->DXB:2026-12-15:2305:0",
+   "route_window_id": "BOM->DXB:2026-12-15:NIGHT:NONSTOP:ECONOMY",
+   "flight_number": "SG5113",
+   "carrier_code": "SG",
+   "carrier_name": "SpiceJet",
+   "origin": "BOM",
+   "destination": "DXB",
+   "departure_date": "2026-12-15",
+   "departure_time": "23:05",
+   "arrival_time": "00:55",
+   "time_window": "NIGHT",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 30021.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "GULF_MIDDLE_EAST",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 20,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://corporate.spicejet.com/AirTravelBaggageFaq.aspx"
+   },
+   "segments": [
+    {
+     "from": "BOM",
+     "to": "DXB",
+     "flight_number": "SG5113",
+     "departure": "23:05",
+     "arrival": "00:55",
+     "duration_min": 200,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-16",
+     "plane": "Boeing 737"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "EK501:BOM->DXB:2026-12-15:0415:0",
+   "route_window_id": "BOM->DXB:2026-12-15:EARLY_MORNING:NONSTOP:ECONOMY",
+   "flight_number": "EK501",
+   "carrier_code": "EK",
+   "carrier_name": "Emirates",
+   "origin": "BOM",
+   "destination": "DXB",
+   "departure_date": "2026-12-15",
+   "departure_time": "04:15",
+   "arrival_time": "06:10",
+   "time_window": "EARLY_MORNING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 31602.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "GULF_MIDDLE_EAST",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 30,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.emirates.com/us/english/before-you-fly/baggage/checked-baggage/"
+   },
+   "segments": [
+    {
+     "from": "BOM",
+     "to": "DXB",
+     "flight_number": "EK501",
+     "departure": "04:15",
+     "arrival": "06:10",
+     "duration_min": 205,
+     "departure_date": "2026-12-15",
+     "arrival_date": "2026-12-15",
+     "plane": "Airbus A380"
+    }
+   ]
+  }
+ ],
+ "offers_count": 13,
+ "cheapest_price": 20410.0,
+ "median_price": 27087.0,
+ "skipped_unpriced": 0,
+ "error_class": null,
+ "error_message": null,
+ "price_insights": {
+  "level_code": 3,
+  "current_price": 17213,
+  "typical_price": 17229,
+  "difference_from_typical": 16,
+  "typical_low": 14000,
+  "typical_high": 23500,
+  "history": [
+   [
+    "2026-09-08",
+    16956.0
+   ],
+   [
+    "2026-09-09",
+    16961.0
+   ],
+   [
+    "2026-09-10",
+    16973.0
+   ],
+   [
+    "2026-09-11",
+    16985.0
+   ],
+   [
+    "2026-09-12",
+    16985.0
+   ],
+   [
+    "2026-09-13",
+    16985.0
+   ],
+   [
+    "2026-09-14",
+    16985.0
+   ],
+   [
+    "2026-09-15",
+    16342.0
+   ],
+   [
+    "2026-09-16",
+    16342.0
+   ],
+   [
+    "2026-09-17",
+    16342.0
+   ],
+   [
+    "2026-09-18",
+    16342.0
+   ],
+   [
+    "2026-09-19",
+    16342.0
+   ],
+   [
+    "2026-09-20",
+    15392.0
+   ],
+   [
+    "2026-09-21",
+    14741.0
+   ],
+   [
+    "2026-09-22",
+    14741.0
+   ],
+   [
+    "2026-09-23",
+    14741.0
+   ],
+   [
+    "2026-09-24",
+    14741.0
+   ],
+   [
+    "2026-09-25",
+    14741.0
+   ],
+   [
+    "2026-09-26",
+    14741.0
+   ],
+   [
+    "2026-09-27",
+    14741.0
+   ],
+   [
+    "2026-09-28",
+    14741.0
+   ],
+   [
+    "2026-09-29",
+    15397.0
+   ],
+   [
+    "2026-09-30",
+    15398.0
+   ],
+   [
+    "2026-10-01",
+    17238.0
+   ],
+   [
+    "2026-10-02",
+    17238.0
+   ],
+   [
+    "2026-10-03",
+    18067.0
+   ],
+   [
+    "2026-10-04",
+    18067.0
+   ],
+   [
+    "2026-10-05",
+    18067.0
+   ],
+   [
+    "2026-10-06",
+    18698.0
+   ],
+   [
+    "2026-10-07",
+    18701.0
+   ],
+   [
+    "2026-10-08",
+    18712.0
+   ],
+   [
+    "2026-10-09",
+    18714.0
+   ],
+   [
+    "2026-10-10",
+    18714.0
+   ],
+   [
+    "2026-10-11",
+    18714.0
+   ],
+   [
+    "2026-10-12",
+    18705.0
+   ],
+   [
+    "2026-10-13",
+    18941.0
+   ],
+   [
+    "2026-10-14",
+    18925.0
+   ],
+   [
+    "2026-10-15",
+    17344.0
+   ],
+   [
+    "2026-10-16",
+    16027.0
+   ],
+   [
+    "2026-10-17",
+    16027.0
+   ],
+   [
+    "2026-10-18",
+    16027.0
+   ],
+   [
+    "2026-10-19",
+    16036.0
+   ],
+   [
+    "2026-10-20",
+    17229.0
+   ],
+   [
+    "2026-10-21",
+    17226.0
+   ],
+   [
+    "2026-10-22",
+    17216.0
+   ],
+   [
+    "2026-10-23",
+    17220.0
+   ],
+   [
+    "2026-10-24",
+    17220.0
+   ],
+   [
+    "2026-10-25",
+    17220.0
+   ],
+   [
+    "2026-10-26",
+    17230.0
+   ],
+   [
+    "2026-10-27",
+    17234.0
+   ],
+   [
+    "2026-10-28",
+    17234.0
+   ],
+   [
+    "2026-10-29",
+    17234.0
+   ],
+   [
+    "2026-10-30",
+    17240.0
+   ],
+   [
+    "2026-10-31",
+    17240.0
+   ],
+   [
+    "2026-11-01",
+    17240.0
+   ],
+   [
+    "2026-11-02",
+    17230.0
+   ],
+   [
+    "2026-11-03",
+    17226.0
+   ],
+   [
+    "2026-11-04",
+    17221.0
+   ],
+   [
+    "2026-11-05",
+    17218.0
+   ],
+   [
+    "2026-11-06",
+    17213.0
+   ],
+   [
+    "2026-11-07",
+    17213.0
+   ]
+  ]
+ }
+}

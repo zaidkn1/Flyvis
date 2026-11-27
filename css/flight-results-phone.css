@@ -1,0 +1,77 @@
+/* Flight results on phones (18 Nov 2026). Phone widths only; desktop is untouched.
+   - the search form folds into a one-line summary ("DEL → DXB · Thu, 26 Nov", tap to change)
+   - the dates scroll sideways as small chips, no arrow buttons
+   - Filters and sort sit together in one row that stays at the top while scrolling
+   - the fare verdict is shorter; its price chart opens on tap
+   js/flight-results-phone.js adds the summary and the chart toggle. */
+@media(max-width:680px){
+  /* search summary */
+  body.frp-on #flight-exact-results .results-search-shell{padding:0!important;margin:10px 12px 0!important;background:none!important;box-shadow:none!important;border:0!important}
+  .frp-summary{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px 10px 16px;border:1px solid #dfe8e5;border-radius:18px;background:#fff;
+    box-shadow:0 6px 20px #0e2d370d;font:inherit;text-align:left;color:#0e2d37;cursor:pointer}
+  .frp-summary-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .frp-route{display:flex;align-items:center;gap:7px;font:700 17px/1.2 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.01em}
+  .frp-route svg{width:15px;height:15px;flex:none;fill:none;stroke:#14a394;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .frp-meta{font:500 13px/1.3 "DM Sans",system-ui,sans-serif;color:#5d6f72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .frp-edit{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:999px;background:#eaf5f2;color:#0b5853;font:600 13.5px/1 "DM Sans",system-ui,sans-serif}
+  .frp-edit svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  body.frp-on .results-search-shell.frp-closed #results-quick-search{display:none!important}
+  body.frp-on .results-search-shell:not(.frp-closed) #results-quick-search{margin-top:10px!important;animation:frp-open .35s cubic-bezier(.22,1,.36,1) both}
+  body.frp-on .results-search-shell:not(.frp-closed) .frp-summary{border-color:#a6d9cf}
+  @keyframes frp-open{from{opacity:0;translate:0 -8px}to{opacity:1;translate:0 0}}
+
+  /* dates: one scrolling row of small chips */
+  body.frp-on #flight-exact-results .results-date-navigation{display:block!important;margin:10px 0 0!important;padding:0!important;background:none!important}
+  body.frp-on #flight-exact-results .date-strip-arrow{display:none!important}
+  body.frp-on #flight-exact-results .results-date-strip{display:flex!important;gap:8px!important;overflow-x:auto!important;scroll-snap-type:x proximity;padding:2px 12px 4px!important;margin:0!important;
+    scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+  body.frp-on #flight-exact-results .results-date-strip::-webkit-scrollbar{display:none}
+  body.frp-on #flight-exact-results .result-date-cell{flex:0 0 auto!important;min-width:94px!important;width:auto!important;height:auto!important;min-height:0!important;padding:7px 12px!important;border-radius:14px!important;
+    scroll-snap-align:center;box-shadow:none!important;border:1px solid #dfe8e5!important;background:#fff!important;transform:none!important}
+  body.frp-on #flight-exact-results .result-date-cell span{font-size:12px!important;line-height:1.25!important;color:#5d6f72!important}
+  body.frp-on #flight-exact-results .result-date-cell strong{font-size:13.5px!important;line-height:1.3!important;color:#0b5853!important;font-weight:600!important}
+  body.frp-on #flight-exact-results .result-date-cell small{display:none!important}
+  body.frp-on #flight-exact-results .result-date-cell.is-selected{background:#0e2d37!important;border-color:#0e2d37!important}
+  body.frp-on #flight-exact-results .result-date-cell.is-selected span{color:#cfe3df!important}
+  body.frp-on #flight-exact-results .result-date-cell.is-selected strong{color:#fff!important;font-weight:700!important}
+
+  /* filters + sort in one row that stays on screen */
+  body.frp-on #flight-exact-results .exact-results-layout{margin-top:0!important;padding-top:0!important}
+  body.frp-on #flight-exact-results .exact-results-main{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-template-areas:"filt sort" "count count" "verd verd" "list list";column-gap:0!important;row-gap:0!important}
+  body.frp-on #flight-exact-results .exact-results-toolbar{display:contents!important}
+  body.frp-on #flight-exact-results .fv-ff-bar,
+  body.frp-on #flight-exact-results .results-sort-buttons{position:sticky;top:var(--frp-top,73px);z-index:20;align-self:start;margin:0!important;padding:10px 0!important;background:#f3f8f6f2;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  body.frp-on #flight-exact-results .fv-ff-bar{grid-area:filt;display:flex!important;padding-left:12px!important;box-shadow:none!important;border:0!important}
+  body.frp-on #flight-exact-results .fv-ff-count{display:none!important}
+  body.frp-on #flight-exact-results .fv-ff-btn{height:38px!important;min-height:0!important;padding:0 14px!important;border-radius:999px!important;font-size:14px!important;box-shadow:none!important;border:1px solid #cfdcd8!important;background:#fff!important}
+  body.frp-on #flight-exact-results .fv-ff-btn svg{width:16px!important;height:16px!important}
+  body.frp-on #flight-exact-results .results-sort-buttons{grid-area:sort;display:flex!important;justify-content:flex-end;gap:0!important;padding-right:12px!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+  body.frp-on #flight-exact-results .results-sort-buttons button{height:38px!important;min-height:0!important;padding:0 13px!important;font-size:13.5px!important;border-radius:0!important;border:1px solid #cfdcd8!important;background:#fff!important;color:#3d555b!important;box-shadow:none!important;transform:none!important}
+  body.frp-on #flight-exact-results .results-sort-buttons button:first-child{border-radius:999px 0 0 999px!important}
+  body.frp-on #flight-exact-results .results-sort-buttons button:last-child{border-radius:0 999px 999px 0!important;border-left:0!important}
+  body.frp-on #flight-exact-results .results-sort-buttons button[aria-pressed="true"]{background:#0e2d37!important;border-color:#0e2d37!important;color:#fff!important}
+  body.frp-on #flight-exact-results #exact-results-count{grid-area:count;margin:2px 14px 8px!important;padding:0!important;font:500 13px/1.3 "DM Sans",system-ui,sans-serif!important;color:#5d6f72!important;letter-spacing:0!important}
+  body.frp-on #flight-exact-results #results-verdict{grid-area:verd;margin:0 12px 12px!important}
+  body.frp-on #flight-exact-results #exact-results-list{grid-area:list}
+
+  /* verdict: chart and source on tap */
+  body.frp-on #results-verdict .rv-card:not(.frp-chart-open) .rv-spark,
+  body.frp-on #results-verdict .rv-card:not(.frp-chart-open) .rv-source,
+  body.frp-on #results-verdict .rv-card:not(.frp-chart-open) .rv-copy p{display:none!important}
+  body.frp-on #flight-exact-results .rv-card{grid-template-columns:58px minmax(0,1fr)!important;gap:4px 12px!important;padding:12px 14px!important;align-items:center!important}
+  body.frp-on #flight-exact-results .rv-meter svg{width:58px!important}
+  body.frp-on #flight-exact-results .rv-copy{display:flex!important;flex-wrap:wrap;align-items:center;gap:2px 8px!important}
+  body.frp-on #flight-exact-results .rv-says{flex-basis:100%;font-size:10.5px!important;letter-spacing:.1em!important}
+  body.frp-on #flight-exact-results .rv-verdict{font-size:20px!important;line-height:1.15!important}
+  body.frp-on #flight-exact-results .rv-tag{font-size:11.5px!important;padding:2px 8px!important;white-space:nowrap}
+  body.frp-on #flight-exact-results .rv-copy p{flex-basis:100%;font-size:13.5px!important}
+  body.frp-on #flight-exact-results .rv-spark,body.frp-on #flight-exact-results .rv-source{grid-column:1/-1!important}
+  body.frp-on #flight-exact-results .frp-chart-toggle{flex-basis:100%;margin-top:4px}
+  .frp-chart-toggle{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:0;border:0;background:none;font:600 13.5px/1.3 "DM Sans",system-ui,sans-serif;color:#0b5853;cursor:pointer}
+  .frp-chart-toggle svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:rotate .25s}
+  .frp-chart-open .frp-chart-toggle svg{rotate:180deg}
+
+  /* "Pay today's fare to lock it" as a plain line, no dashed box */
+  body.frp-on #flight-exact-results .fr-list-note{margin:0 14px 12px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:13px!important;line-height:1.45!important}
+}
+@media(max-width:680px) and (prefers-reduced-motion:reduce){body.frp-on .results-search-shell:not(.frp-closed) #results-quick-search{animation:none}}

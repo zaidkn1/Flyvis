@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Visa wording clean-up · Flyvo admin</title>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="js/admin_guard.js?v=20261124cu1"></script>
+  <style>
+    :root{--ink:#0e2d37;--teal:#0f6b66;--mint:#a6d9cf;--coral:#e8704f;--cream:#fbf6ea;--line:#e3dcc8}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.55 "Instrument Sans",system-ui,-apple-system,sans-serif}
+    main{max-width:980px;margin:0 auto;padding:40px 20px 80px}
+    a{color:var(--teal)}
+    .kicker{margin:0 0 6px;font-size:12px;font-weight:650;letter-spacing:1.2px;text-transform:uppercase;color:var(--coral)}
+    h1{margin:0 0 8px;font-size:30px;letter-spacing:-.6px;line-height:1.15}
+    .lead{margin:0 0 24px;color:#47616b;max-width:62ch}
+    .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 0 var(--line)}
+    .summary{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+    .stat b{font-size:22px}
+    .btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:650;cursor:pointer}
+    .btn-go{background:var(--ink);color:var(--cream);box-shadow:0 4px 0 #f6c445}
+    .btn-go:disabled{opacity:.4;cursor:not-allowed}
+    .btn-quiet{background:#eef8f6;color:var(--teal)}
+    .row{display:grid;grid-template-columns:28px 160px 110px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px dashed var(--line)}
+    .row:first-child{border-top:0}
+    .row input{margin-top:4px;width:18px;height:18px;accent-color:var(--teal)}
+    .country{font-weight:650}
+    .field{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#5b6f74}
+    .diff del{background:#fde3da;color:#8a3a24;text-decoration:line-through;border-radius:4px;padding:0 2px}
+    .diff .after{display:block;margin-top:4px;color:var(--teal)}
+    .diff .after::before{content:"→ "}
+    .note{padding:12px 14px;border-radius:12px;font-size:13.5px;margin:0 0 16px}
+    .note.ok{background:#ecf8f5;border:1px solid var(--mint);color:var(--teal)}
+    .note.warn{background:#fff1ec;border:1px solid #f5c3b2;color:#5b3a30}
+    .flag{padding:10px 0;border-top:1px dashed var(--line);font-size:13.5px}
+    .flag:first-child{border-top:0}
+    @media(max-width:640px){.row{grid-template-columns:24px minmax(0,1fr)}.row .field,.row .diff{grid-column:2}}
+  </style>
+</head>
+<body>
+<main>
+  <p class="kicker">Admin tool · one-off</p>
+  <h1>Remove refund promises from visa records</h1>
+  <p class="lead">Flyvo doesn’t offer refunds on visa rejection, so this removes “Visa Rejection Insurance: Available (100% Refund Guarantee)” and “100% refund guarantee available on rejection” from every visa in Firebase. Check the list, untick anything you want to keep, then apply. Nothing changes until you press the button.</p>
+
+  <div id="status" class="note ok" role="status">Loading visa records…</div>
+
+  <div class="card summary" id="summary" hidden>
+    <div class="stat"><b id="n-records">0</b> records · <b id="n-changes">0</b> changes selected</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-quiet" id="toggle-all" type="button">Untick all</button>
+      <button class="btn btn-go" id="apply" type="button" disabled>Apply changes</button>
+    </div>
+  </div>
+
+  <div class="card" id="list" hidden></div>
+
+  <div id="flags-wrap" hidden>
+    <h2 style="font-size:18px;margin:28px 0 8px">Other refund wording to check by hand</h2>
+    <p class="lead" style="margin-bottom:12px">These mention refunds or rejection insurance in a way this tool doesn’t change automatically. Edit them on the Visas admin page if needed.</p>
+    <div class="card" id="flags"></div>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const PATTERNS = [
+    /Visa Rejection Insurance:\s*Available\s*\(100% Refund Guarantee\)\.?\s*/gi,
+    /\s*100% refund guarantee available on rejection\.?/gi
+  ];
+  const ANY = /refund|rejection insurance|money[- ]back/i;
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = id => document.getElementById(id);
+  let changes = [];
+
+  function clean(text) {
+    let out = String(text);
+    PATTERNS.forEach(p => { out = out.replace(p, ''); });
+    return out.replace(/\s{2,}/g, ' ').trim();
+  }
+  function highlight(text) {
+    let html = esc(text);
+    PATTERNS.forEach(p => { html = html.replace(new RegExp(p.source, 'gi'), m => `<del>${m}</del>`); });
+    return html;
+  }
+  // Walks every string in a record (including inside lists and maps) and returns the paths that change.
+  function scan(value, path, found, flags, country) {
+    if (typeof value === 'string') {
+      let removed = value;
+      PATTERNS.forEach(p => { removed = removed.replace(p, ''); });
+      if (removed !== value) found.push({ path, before: value, after: clean(value) });
+      else if (ANY.test(value)) flags.push({ country, path, text: value });
+      return;
+    }
+    if (Array.isArray(value)) { value.forEach((v, i) => scan(v, path.concat(i), found, flags, country)); return; }
+    if (value && typeof value === 'object' && !(value.toDate)) Object.keys(value).forEach(k => scan(value[k], path.concat(k), found, flags, country));
+  }
+  function setAt(obj, path, val) { let o = obj; for (let i = 0; i < path.length - 1; i++) o = o[path[i]]; o[path[path.length - 1]] = val; }
+
+  function count() {
+    const n = [...document.querySelectorAll('[data-change]')].filter(c => c.checked).length;
+    $('n-changes').textContent = n; $('apply').disabled = n === 0;
+    $('toggle-all').textContent = n ? 'Untick all' : 'Tick all';
+  }
+
+  async function load() {
+    await window.FlyvisAdminReady;
+    if (!window.FlyvisAdmin.isSuper) { $('status').className = 'note warn'; $('status').textContent = 'Only a Super Admin can run this clean-up.'; return; }
+    const snap = await firebase.firestore().collection('visas').get();
+    const flags = [];
+    changes = [];
+    snap.docs.forEach(doc => {
+      const data = doc.data(), found = [];
+      const country = data.country || doc.id;
+      Object.keys(data).forEach(k => scan(data[k], [k], found, flags, country));
+      if (found.length) changes.push({ id: doc.id, country, data, found });
+    });
+    changes.sort((a, b) => a.country.localeCompare(b.country));
+    $('n-records').textContent = changes.length;
+    if (!changes.length) {
+      $('status').textContent = `Checked ${snap.size} visa records. None contain the refund promise.`;
+    } else {
+      $('status').textContent = `Checked ${snap.size} visa records. ${changes.length} contain the refund promise.`;
+      $('list').innerHTML = changes.map((c, ci) => c.found.map((f, fi) => `
+        <div class="row">
+          <input type="checkbox" checked data-change="${ci}:${fi}" aria-label="Change ${esc(c.country)} ${esc(f.path.join('.'))}">
+          <div class="country">${fi === 0 ? esc(c.country) : ''}</div>
+          <div class="field">${esc(f.path.join('.'))}</div>
+          <div class="diff">${highlight(f.before)}<span class="after">${esc(f.after) || '<em>(empty)</em>'}</span></div>
+        </div>`).join('')).join('');
+      $('list').hidden = false; $('summary').hidden = false;
+    }
+    if (flags.length) {
+      $('flags').innerHTML = flags.map(f => `<div class="flag"><b>${esc(f.country)}</b> · <span class="field">${esc(f.path.join('.'))}</span><br>${esc(f.text)}</div>`).join('');
+      $('flags-wrap').hidden = false;
+    }
+    count();
+  }
+
+  async function apply() {
+    const btn = $('apply'); btn.disabled = true; btn.textContent = 'Saving…';
+    const picked = new Set([...document.querySelectorAll('[data-change]')].filter(c => c.checked).map(c => c.dataset.change));
+    const db = firebase.firestore();
+    let batch = db.batch(), inBatch = 0, docs = 0, fields = 0;
+    const commits = [];
+    changes.forEach((c, ci) => {
+      const updates = {};
+      c.found.forEach((f, fi) => {
+        if (!picked.has(`${ci}:${fi}`)) return;
+        const top = f.path[0];
+        if (f.path.length === 1) updates[top] = f.after;
+        else { if (!(top in updates)) updates[top] = JSON.parse(JSON.stringify(c.data[top])); setAt({ [top]: updates[top] }, f.path, f.after); }
+        fields++;
+      });
+      if (!Object.keys(updates).length) return;
+      batch.update(db.collection('visas').doc(c.id), updates); try { localStorage.removeItem('fv_visas_v1'); } catch (e) {} inBatch++; docs++;
+      if (inBatch === 400) { commits.push(batch.commit()); batch = db.batch(); inBatch = 0; }
+    });
+    if (inBatch) commits.push(batch.commit());
+    try {
+      await Promise.all(commits);
+      if (window.FlyvisAudit) window.FlyvisAudit('visa.cleanup_refund_wording', 'visas', { records: docs, fields: fields });
+      $('status').className = 'note ok';
+      $('status').textContent = `Done. Updated ${fields} fields across ${docs} visa records. Reloading the list…`;
+      btn.textContent = 'Apply changes';
+      await load();
+    } catch (e) {
+      $('status').className = 'note warn';
+      $('status').textContent = `Nothing was saved (${e.code || e.message}). Make sure you’re signed in as a Super Admin and the latest security rules are published.`;
+      btn.disabled = false; btn.textContent = 'Apply changes';
+    }
+  }
+
+  document.addEventListener('change', e => { if (e.target.matches('[data-change]')) count(); });
+  $('toggle-all').addEventListener('click', () => { const boxes = [...document.querySelectorAll('[data-change]')], on = !boxes.some(b => b.checked); boxes.forEach(b => b.checked = on); count(); });
+  $('apply').addEventListener('click', apply);
+  load().catch(e => { $('status').className = 'note warn'; $('status').textContent = `Couldn’t load visa records (${e.code || e.message}).`; });
+})();
+</script>
+</body>
+</html>

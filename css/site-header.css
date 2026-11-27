@@ -1,0 +1,345 @@
+@font-face{font-family:'Flyvis Sans';src:url('../assets/home-demo/dm-sans.woff2') format('woff2');font-weight:100 1000;font-display:swap}
+.fv-header,.fv-contact-dialog{font-family:'Flyvis Sans',system-ui,sans-serif;color:#0e2d37;font-weight:400}
+.fv-header,.fv-header *,.fv-contact-dialog *{box-sizing:border-box}
+.fv-header{position:sticky;top:0;z-index:70;width:100%;height:87px;background:rgba(255,255,255,.96);border:0;border-bottom:1px solid #dce8e54d;box-shadow:none;backdrop-filter:blur(18px)}
+.fv-header .fv-header-inner{position:relative;display:flex;justify-content:space-between;align-items:center;width:min(1280px,calc(100% - 96px));height:87px;margin:0 auto;gap:20px}
+.fv-icon{display:inline-block;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;width:21px;height:21px;vertical-align:middle}
+.fv-header a{text-decoration:none;color:inherit}.fv-brand-group{display:flex;align-items:center;gap:15px}.fv-header button{appearance:none;cursor:pointer;font:inherit;line-height:1.3;letter-spacing:normal;text-transform:none;margin:0}
+.fv-header .fv-menu-button{display:grid;place-items:center;width:30px;height:36px;padding:3px;background:none;color:#0e2d37;border:0;border-radius:5px;box-shadow:none}.fv-menu-button>.fv-icon{width:23px;height:23px;stroke-width:1.7}
+.fv-brand{display:flex;align-items:center;gap:10px;flex:none}.fv-brand>img{width:42px;height:42px;object-fit:cover;border-radius:11px}.fv-wordmark{font-size:28px;letter-spacing:-1.1px;font-weight:700;line-height:1.05;color:#0e2d37}.fv-wordmark>span{color:#0f6b66}.fv-wordmark>small{display:block;font-size:9px;letter-spacing:.25px;font-weight:450;margin-top:5px;color:#365b67}
+.fv-header .fv-main-nav{display:flex;position:absolute;left:50%;transform:translateX(-50%);gap:26px;align-items:center;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;height:auto;min-height:0;width:auto;backdrop-filter:none}.fv-main-nav>a{position:relative;font-size:13px;line-height:1.6;font-weight:550;white-space:nowrap}.fv-main-nav>a:after{content:'';position:absolute;left:0;right:100%;bottom:-5px;height:1px;background:#0f6b66;transition:right .3s}.fv-main-nav>a:hover:after,.fv-main-nav>a[aria-current=page]:after{right:0}.fv-main-nav>a[aria-current=page]{color:#0f6b66}
+.fv-header-actions{display:flex;align-items:center;gap:20px}.fv-header .fv-login{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:550;padding:11px 16px;background:#ffffffdf;color:#0e2d37;border:1px solid #ffffffaa;border-radius:9px;box-shadow:0 3px 12px #0e2d3705;min-height:43px;white-space:nowrap}.fv-login>.fv-icon{width:16px;height:16px}
+.fv-header .fv-contact{display:flex;align-items:center;gap:15px;font-size:12px;font-weight:550;padding:11px 19px;background:#0d5660;color:white;min-height:43px;border:1px solid transparent;border-radius:8px;box-shadow:0 4px 14px #0c414d14;transition:background .3s}.fv-contact>.fv-icon{width:17px;height:17px}.fv-header .fv-contact:hover{background:#0b454d}.fv-header .fv-menu-button:hover,.fv-header .fv-login:hover{color:#0f6b66}
+.sky-home .fv-header,.visa-hub .fv-header{position:absolute;top:0;left:0;background:transparent;backdrop-filter:none;border:0;animation:fv-nav-open 1.1s cubic-bezier(.2,.7,.2,1) .15s both}.sky-home .fv-header.scrolled,.visa-hub .fv-header.scrolled{position:fixed;background:#ffffffed;backdrop-filter:blur(20px);border-bottom:1px solid #dce8e5;box-shadow:0 5px 24px #0e2d3707}
+.fv-header button:focus-visible,.fv-header a:focus-visible,.fv-contact-dialog button:focus-visible,.fv-contact-dialog a:focus-visible{outline:3px solid #5eb7af;outline-offset:4px}
+.fv-contact-dialog{width:min(490px,calc(100% - 32px));max-height:85vh;border:1px solid #cee0d9;border-radius:17px;padding:27px;background:white;box-shadow:0 25px 100px #0a293740}.fv-contact-dialog::backdrop{background:#06263070;backdrop-filter:blur(5px)}.fv-contact-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:10px}.fv-contact-top>span{font-size:9px;font-weight:550;letter-spacing:1.8px;color:#0f6b66}.fv-contact-top>button{border:0;background:none;font-size:24px;color:#0e2d37;width:30px;height:30px;cursor:pointer}.fv-contact-dialog h2{font-family:inherit;font-size:38px;font-weight:550;line-height:1.1;letter-spacing:-1.7px;margin:0 0 17px}.fv-contact-dialog>p{font-size:13px;color:#617b83;line-height:1.8;margin:0}.fv-contact-options{display:grid;gap:11px;margin-top:25px}.fv-contact-options>a{display:flex;align-items:center;gap:14px;border:1px solid #d9e7e0;background:#f5faf8;border-radius:9px;padding:17px 14px;color:#0e2d37;text-decoration:none;transition:background .25s}.fv-contact-options>a:hover{background:#e7f3ed}.fv-contact-options>a>.fv-icon{color:#0f6b66;width:21px;height:21px}.fv-contact-options>a>.fv-icon:last-child{margin-left:auto;width:17px;height:17px}.fv-contact-options strong{font-size:13px;font-weight:550;display:block}.fv-contact-options small{font-size:10px;color:#617b83;display:block;margin-top:3px}
+#flyvis-auth-gate-modal{font-family:'Flyvis Sans',system-ui,sans-serif}#flyvis-auth-gate-modal h3{font-weight:550!important;letter-spacing:-.8px}#flyvis-auth-gate-modal button{font-family:inherit;font-weight:550!important}#flyvis-auth-gate-modal #auth-gate-desc{line-height:1.8!important;color:#65797e!important}
+/* Keep booking progress below the same site navigation, with no second brand bar. */
+body.fv-shared-nav #navbar{position:relative;top:auto;z-index:20}body.fv-shared-nav #navbar:not(.funnel-header-active){display:none!important}body.fv-shared-nav #navbar #nav-logo-wrapper,body.fv-shared-nav #navbar #nav-pill-center,body.fv-shared-nav #navbar .nav-right{display:none!important}
+@keyframes fv-nav-open{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1100px){.fv-header .fv-header-inner{width:calc(100% - 64px)}}
+@media(max-width:960px){.fv-header .fv-main-nav{display:none}}
+@media(max-width:680px){.fv-header,.fv-header .fv-header-inner{height:73px}.fv-header .fv-header-inner{width:calc(100% - 40px)}.fv-brand-group{gap:8px}.fv-header .fv-menu-button{width:25px}.fv-brand{gap:8px}.fv-brand>img{width:31px;height:31px;border-radius:8px}.fv-wordmark{font-size:24px}.fv-wordmark>small{display:none}.fv-header-actions{gap:9px}.fv-header .fv-login{padding:7px 10px;font-size:10px;gap:5px;border-radius:7px;min-height:34px}.fv-header .fv-contact{width:34px;height:34px;min-height:34px;display:grid;place-items:center;padding:0;border-radius:50%}.fv-contact>span{display:none}.fv-login>.fv-icon{width:14px;height:14px}.fv-contact-dialog{padding:23px}.fv-contact-dialog h2{font-size:33px}}
+@media(prefers-reduced-motion:reduce){.sky-home .fv-header,.visa-hub .fv-header{animation:none}.fv-header *,.fv-contact-dialog *{transition:none!important}}
+
+/* One line-icon system across all navigation destinations and actions. */
+.fv-header .fv-main-nav{gap:23px}
+.fv-main-nav>a{display:inline-flex;align-items:center;gap:7px}
+.fv-main-nav>a>.fv-icon{width:17px;height:17px;stroke-width:1.65}
+.fv-header .fv-contact{gap:8px}
+
+/* Icon tiles with labels beneath, outside each tile. */
+.fv-header .fv-main-nav{gap:22px}
+.fv-header .fv-main-nav>a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:61px;line-height:1.2}
+.fv-main-nav>a:after{display:none}
+.fv-header .fv-nav-icon-box{display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid #cbdcde;border-radius:9px;background:#ffffffb8;color:#315760;box-shadow:0 2px 5px #0e2d3703;transition:background .2s,border-color .2s,color .2s}
+.fv-header .fv-nav-icon-box>.fv-icon{width:19px;height:19px;stroke-width:1.65}
+.fv-header .fv-nav-label{display:block;font-size:10px;line-height:1.3;font-weight:550;letter-spacing:0;color:#284750;white-space:nowrap}
+.fv-header .fv-main-nav>a:hover .fv-nav-icon-box{background:#fff;border-color:#739da1;color:#0f6b66}
+.fv-header .fv-main-nav>a[aria-current=page] .fv-nav-icon-box{background:#0f6b66;border-color:#0f6b66;color:#fff}
+.fv-header .fv-main-nav>a[aria-current=page] .fv-nav-label{color:#0f6b66}
+.fv-header .fv-header-actions{gap:18px}
+.fv-header .fv-header-actions :is(.fv-login,.fv-contact),.fv-header .fv-menu-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:auto;height:auto;min-width:48px;min-height:0;padding:0;border:0;border-radius:0;background:transparent;color:#284750;box-shadow:none}
+.fv-header .fv-header-actions :is(.fv-login,.fv-contact):hover,.fv-header .fv-menu-button:hover{background:transparent;box-shadow:none}
+.fv-header .fv-header-actions .fv-contact .fv-nav-icon-box{background:#0d5660;border-color:#0d5660;color:#fff}
+.fv-header .fv-header-actions .fv-contact:hover .fv-nav-icon-box{background:#0b454d;border-color:#0b454d}
+.fv-header .fv-login:hover .fv-nav-icon-box,.fv-header .fv-menu-button:hover .fv-nav-icon-box{background:#fff;border-color:#739da1;color:#0f6b66}
+.fv-header .fv-menu-button{min-width:36px}
+@media(max-width:680px){.fv-header .fv-nav-icon-box{width:30px;height:30px;border-radius:8px}.fv-header .fv-nav-icon-box>.fv-icon{width:17px;height:17px}.fv-header .fv-nav-label{font-size:9px}.fv-header .fv-header-actions{gap:9px}.fv-header .fv-header-actions :is(.fv-login,.fv-contact){min-width:35px}.fv-header .fv-contact>.fv-nav-icon-box{display:grid}.fv-header .fv-contact>.fv-nav-label{display:block}.fv-header .fv-menu-button{min-width:30px}}
+
+
+/* 3D navigation icons (Nov 2026): no tile, the icon itself carries the colour. */
+.fv-header .fv-nav-icon-box.fv-icon-3d,.fv-header .fv-main-nav>a[aria-current=page] .fv-nav-icon-box.fv-icon-3d,.fv-header .fv-main-nav>a:hover .fv-nav-icon-box.fv-icon-3d,.fv-header .fv-header-actions .fv-contact .fv-nav-icon-box.fv-icon-3d,.fv-header .fv-header-actions .fv-contact:hover .fv-nav-icon-box.fv-icon-3d,.fv-header :is(.fv-login,.fv-menu-button):hover .fv-nav-icon-box.fv-icon-3d{width:38px;height:38px;background:none;border:0;border-radius:0;box-shadow:none;color:inherit}
+.fv-header .fv-icon-3d-svg{display:block;width:38px;height:38px;overflow:visible;transition:transform .35s cubic-bezier(.34,1.56,.64,1),filter .35s ease}
+.fv-header :is(a,button):is(:hover,:focus-visible) .fv-icon-3d-svg{transform:translateY(-3px) scale(1.07);filter:drop-shadow(0 4px 6px #0e2d3722)}
+.fv-header .fv-main-nav>a{position:relative}
+.fv-header .fv-main-nav>a[aria-current=page]:after{content:'';display:block;position:absolute;left:50%;right:auto;bottom:-8px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#0f6b66}
+.fv-header .fv-main-nav>a[aria-current=page] .fv-nav-label{color:#0f6b66;font-weight:650}
+@media(max-width:680px){.fv-header .fv-nav-icon-box.fv-icon-3d,.fv-header .fv-header-actions .fv-contact .fv-nav-icon-box.fv-icon-3d{width:32px;height:32px}.fv-header .fv-icon-3d-svg{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.fv-header .fv-icon-3d-svg{transition:none}.fv-header :is(a,button):hover .fv-icon-3d-svg{transform:none}}
+
+/* Scrolled header (all pages except the homepage, which has its own): turns navy.
+   The 3D icons sit on a soft light disc so the darker ones stay readable. */
+body:not(.sky-home) .fv-header{transition:background .35s ease,box-shadow .35s ease,border-color .35s ease}
+body:not(.sky-home) .fv-header.scrolled{background:#0e2d37f2;border-bottom:1px solid #ffffff14;box-shadow:0 8px 30px #06182033;backdrop-filter:blur(18px)}
+body:not(.sky-home) .fv-header.scrolled .fv-nav-label{color:#e6f1f0}
+body:not(.sky-home) .fv-header.scrolled .fv-main-nav>a[aria-current=page] .fv-nav-label{color:#ffe38f}
+body:not(.sky-home) .fv-header.scrolled .fv-main-nav>a[aria-current=page]:after{background:#ffe38f}
+body:not(.sky-home) .fv-header.scrolled .fv-nav-icon-box.fv-icon-3d{border-radius:50%;background:radial-gradient(circle,#ffffff2e 0 62%,transparent 63%)}
+body:not(.sky-home) .fv-header.scrolled .fv-menu-button .fv-nav-icon-box.fv-icon-3d{background:none}
+body:not(.sky-home) .fv-header.scrolled .fv-menu-button .fv-icon-3d-svg rect{fill:#e6f1f0}
+body:not(.sky-home) .fv-header.scrolled .fv-icon-3d-svg ellipse[fill="#0e2d37"]{fill:#000;opacity:.35}
+body:not(.sky-home) .fv-header.scrolled :is(a,button):focus-visible{outline-color:#ffe38f}
+@media(prefers-reduced-motion:reduce){body:not(.sky-home) .fv-header{transition:none}}
+
+/* ===== Shared footer: night flight ===== */
+@font-face{font-family:'Instrument Sans';src:url('../assets/fonts/instrument-sans.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('../assets/fonts/instrument-serif-italic.woff2') format('woff2');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:'Flyvis Hand';src:url('../assets/fonts/kalam.woff2') format('woff2');font-weight:400 800;font-display:swap}
+footer.fv-footer{position:relative;overflow:hidden;margin:0!important;padding:70px 0 0!important;border:0!important;color:#e6f1ef;font-family:'Instrument Sans',system-ui,sans-serif;background:radial-gradient(700px 300px at 85% 0%,#14857c55,transparent 70%),linear-gradient(160deg,#0f4d52 0%,#0e2d37 60%,#0b2430 100%)!important;text-align:left}
+footer.fv-footer *{box-sizing:border-box;font-family:inherit}
+.fv-foot-stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff9,transparent),radial-gradient(1px 1px at 30% 60%,#fff7,transparent),radial-gradient(1.5px 1.5px at 52% 18%,#fff8,transparent),radial-gradient(1px 1px at 70% 40%,#fff6,transparent),radial-gradient(1.5px 1.5px at 88% 70%,#fff8,transparent),radial-gradient(1px 1px at 8% 80%,#fff6,transparent),radial-gradient(1px 1px at 63% 75%,#fff5,transparent)}
+.fv-foot-shell{position:relative;width:min(1280px,calc(100% - 96px));margin:0 auto}
+.fv-foot-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
+footer.fv-footer .fv-foot-hand{font-family:'Flyvis Hand',cursive;font-weight:400;letter-spacing:0;text-transform:none}
+.fv-foot-lead>.fv-foot-hand{display:inline-block;font-size:22px;color:#ffb899;transform:rotate(-3deg);transform-origin:left}
+.fv-foot-title{margin:8px 0 22px;font-size:clamp(34px,3.4vw,46px);line-height:1.05;letter-spacing:-1.8px;font-weight:600;color:#fff}
+.fv-foot-title em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;color:#ffe38f;font-size:1.08em;letter-spacing:-.5px}
+.fv-foot-ctas{display:flex;flex-wrap:wrap;gap:10px}
+footer.fv-footer .fv-foot-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;color:#fff;text-decoration:none;box-shadow:inset 0 0 0 1px #ffffff55;transition:transform .25s,background .25s}
+footer.fv-footer .fv-foot-btn.is-sun{background:#ffe38f;color:#0e2d37;box-shadow:none}
+footer.fv-footer .fv-foot-btn:hover{transform:translateY(-2px)}
+footer.fv-footer .fv-foot-btn span{transition:transform .25s}footer.fv-footer .fv-foot-btn:hover span{transform:translateX(3px)}
+.fv-foot-col{display:flex;flex-direction:column;align-items:flex-start;gap:11px}
+footer.fv-footer .fv-foot-h{margin:6px 0 4px;font-size:18px;color:#9fd3cb}
+.fv-foot-col a,.fv-foot-col button{padding:0;border:0;background:none;cursor:pointer;font-size:15px;color:#e6f1ef;text-decoration:none;text-align:left;transition:color .2s}
+.fv-foot-col a::after,.fv-foot-col button::after{content:' ↗';color:#5eb7af;font-size:12px}
+.fv-foot-col a:hover,.fv-foot-col button:hover{color:#ffe38f}
+footer.fv-footer :is(a,button):focus-visible{outline:2px solid #ffe38f;outline-offset:3px;border-radius:6px}
+.fv-foot-trail{position:relative;height:120px;margin-top:36px}
+.fv-foot-trail svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fv-foot-path{stroke:#5eb7af;stroke-width:2.4;stroke-dasharray:.006 .008;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.fv-foot-trail{clip-path:inset(0 100% 0 0);transition:clip-path 2.2s cubic-bezier(.5,0,.2,1)}
+footer.fv-footer.is-drawn .fv-foot-trail{clip-path:inset(-20px -2% -20px 0)}
+.fv-foot-bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #ffffff1a;padding:20px 0 26px;font-size:13px;color:#9fb8b6}
+.fv-foot-bottom img{display:block;height:30px;width:auto}
+footer.fv-footer .fv-foot-sign{font-size:17px;color:#ffe38f}
+@media(max-width:900px){.fv-foot-top{grid-template-columns:1fr 1fr;gap:30px}.fv-foot-lead{grid-column:1/-1}}
+@media(max-width:600px){.fv-foot-shell{width:calc(100% - 40px)}footer.fv-footer{padding-top:48px!important}.fv-foot-top{grid-template-columns:1fr 1fr;gap:26px 18px}.fv-foot-col:last-child{grid-column:1/-1}.fv-foot-trail{height:70px;margin-top:20px}.fv-foot-bottom{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.fv-foot-trail{clip-path:none;transition:none}footer.fv-footer .fv-foot-btn,footer.fv-footer .fv-foot-btn span{transition:none}}
+
+/* ===== Animated logo ===== */
+svg.fv-logo{display:block;overflow:visible;flex-shrink:0}
+.fv-header .fv-brand>svg.fv-logo{width:142px;height:48px}
+.fv-foot-bottom svg.fv-logo{width:104px;height:35px}
+.nav-logo-mini>svg.fv-logo{width:92px;height:31px}
+@media(max-width:680px){.fv-header .fv-brand>svg.fv-logo{width:107px;height:36px}}
+/* Logo colours: deep teal letters and plane with a bright teal swoosh on light backgrounds;
+   white letters and plane with a mint swoosh on dark backgrounds. */
+.fv-logo .fv-logo-ink,.fv-logo .fv-logo-plane{fill:#0B554B;stroke:none;transition:fill .3s}
+.fv-logo .fv-logo-dot,.fv-logo .fv-logo-trail{fill:#14B8A6;stroke:none;transition:fill .3s}
+.fv-logo.is-light .fv-logo-ink,.fv-header.scrolled .fv-logo .fv-logo-ink,.fv-logo.is-light .fv-logo-plane,.fv-header.scrolled .fv-logo .fv-logo-plane{fill:#fff;stroke:none}
+.fv-logo.is-light .fv-logo-dot,.fv-logo.is-light .fv-logo-trail,
+.fv-header.scrolled .fv-logo .fv-logo-dot,.fv-header.scrolled .fv-logo .fv-logo-trail{fill:#5EE0CF;stroke:none}
+.fv-logo .fv-logo-l,.fv-logo .fv-logo-trail,.fv-logo .fv-logo-plane{transform-box:fill-box}
+/* arrival: the plane flies along the swoosh, which draws in behind it, and glides to a stop */
+.fv-logo .fv-logo-l{transform-origin:50% 100%;animation:fvl-rise .7s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i) * 60ms + .1s)}
+.fv-logo .fv-logo-trail{animation:fvl-trail 1.9s linear .45s both}
+.fv-logo .fv-logo-plane{transform-origin:50% 50%;animation:fvl-in 1.9s linear .45s both,fvl-bob 3.6s ease-in-out 2.5s infinite}
+@keyframes fvl-rise{from{opacity:0;transform:translateY(40%) scale(.9)}}
+@keyframes fvl-in{0.0%{opacity:0;transform:translate(-364.0px,116.0px) rotate(64.3deg) scale(0.600)}5.0%{opacity:1;transform:translate(-308.9px,133.5px) rotate(50.5deg) scale(0.600)}10.0%{opacity:1;transform:translate(-259.8px,139.9px) rotate(42.4deg) scale(0.600)}15.0%{transform:translate(-216.4px,139.8px) rotate(35.5deg) scale(0.600)}20.0%{transform:translate(-178.2px,135.2px) rotate(28.5deg) scale(0.600)}25.0%{transform:translate(-145.0px,126.9px) rotate(21.3deg) scale(0.600)}30.0%{transform:translate(-116.3px,115.6px) rotate(13.4deg) scale(0.600)}35.0%{transform:translate(-91.7px,101.6px) rotate(4.4deg) scale(0.600)}40.0%{transform:translate(-71.0px,85.1px) rotate(-2.7deg) scale(0.600)}45.0%{transform:translate(-53.7px,66.0px) rotate(-6.0deg) scale(0.607)}50.0%{transform:translate(-39.6px,47.9px) rotate(-3.1deg) scale(0.697)}55.0%{transform:translate(-28.3px,34.2px) rotate(-1.7deg) scale(0.809)}60.0%{transform:translate(-19.4px,23.4px) rotate(-0.8deg) scale(0.896)}65.0%{transform:translate(-12.7px,15.3px) rotate(-0.4deg) scale(0.952)}70.0%{transform:translate(-7.7px,9.3px) rotate(-0.1deg) scale(0.981)}75.0%{transform:translate(-4.3px,5.2px) rotate(-0.0deg) scale(0.994)}80.0%{transform:translate(-2.1px,2.6px) rotate(-0.0deg) scale(0.998)}85.0%{transform:translate(-0.8px,1.0px) rotate(-0.0deg) scale(1.000)}90.0%{transform:translate(-0.2px,0.3px) rotate(-0.0deg) scale(1.000)}95.0%{transform:translate(-0.0px,0.0px) rotate(-0.0deg) scale(1.000)}100.0%{opacity:1;transform:translate(0.0px,0.0px) rotate(-0.0deg) scale(1.000)}}
+@keyframes fvl-trail{0.0%{clip-path:inset(-20% 100.0% -20% -5%)}5.0%{clip-path:inset(-20% 88.5% -20% -5%)}10.0%{clip-path:inset(-20% 73.6% -20% -5%)}15.0%{clip-path:inset(-20% 60.2% -20% -5%)}20.0%{clip-path:inset(-20% 48.4% -20% -5%)}25.0%{clip-path:inset(-20% 38.0% -20% -5%)}30.0%{clip-path:inset(-20% 28.8% -20% -5%)}35.0%{clip-path:inset(-20% 20.7% -20% -5%)}40.0%{clip-path:inset(-20% 13.7% -20% -5%)}45.0%{clip-path:inset(-20% 7.5% -20% -5%)}50.0%{clip-path:inset(-20% 4.1% -20% -5%)}55.0%{clip-path:inset(-20% 1.5% -20% -5%)}60.0%{clip-path:inset(-20% 0.0% -20% -5%)}65.0%{clip-path:inset(-20% 0.0% -20% -5%)}70.0%{clip-path:inset(-20% 0.0% -20% -5%)}75.0%{clip-path:inset(-20% 0.0% -20% -5%)}80.0%{clip-path:inset(-20% 0.0% -20% -5%)}85.0%{clip-path:inset(-20% 0.0% -20% -5%)}90.0%{clip-path:inset(-20% 0.0% -20% -5%)}95.0%{clip-path:inset(-20% 0.0% -20% -5%)}100.0%{clip-path:inset(-20% 0.0% -20% -5%)}}
+@keyframes fvl-bob{50%{transform:translate(4px,-6px) rotate(-3deg)}}
+/* after the arrival, only the gentle bob keeps running */
+.fv-logo.fv-logo-ready .fv-logo-l,.fv-logo.fv-logo-ready .fv-logo-trail{animation:none}
+.fv-logo.fv-logo-ready .fv-logo-plane{animation:fvl-bob 3.6s ease-in-out infinite}
+/* hover: take off along its heading, then fly the swoosh again and glide back */
+.fv-logo.fv-logo-fly .fv-logo-plane,.fv-logo.fv-logo-ready.fv-logo-fly .fv-logo-plane{animation:fvl-fly 2.5s linear both}
+.fv-logo.fv-logo-fly .fv-logo-trail,.fv-logo.fv-logo-ready.fv-logo-fly .fv-logo-trail{animation:fvl-trail-fly 2.5s linear both}
+@keyframes fvl-fly{0%{transform:none;opacity:1}4%{transform:translate(5px,-6px);opacity:1}9%{transform:translate(20px,-24px) rotate(-3deg);opacity:1}15%{transform:translate(58px,-70px) rotate(-6deg);opacity:.7}22%{transform:translate(140px,-168px) rotate(-8deg);opacity:0}29%{transform:translate(-364px,116px) rotate(64deg) scale(.6);opacity:0}30.0%{opacity:0;transform:translate(-364.0px,116.0px) rotate(64.3deg) scale(0.600)}33.5%{opacity:1;transform:translate(-308.9px,133.5px) rotate(50.5deg) scale(0.600)}37.0%{opacity:1;transform:translate(-259.8px,139.9px) rotate(42.4deg) scale(0.600)}40.5%{transform:translate(-216.4px,139.8px) rotate(35.5deg) scale(0.600)}44.0%{transform:translate(-178.2px,135.2px) rotate(28.5deg) scale(0.600)}47.5%{transform:translate(-145.0px,126.9px) rotate(21.3deg) scale(0.600)}51.0%{transform:translate(-116.3px,115.6px) rotate(13.4deg) scale(0.600)}54.5%{transform:translate(-91.7px,101.6px) rotate(4.4deg) scale(0.600)}58.0%{transform:translate(-71.0px,85.1px) rotate(-2.7deg) scale(0.600)}61.5%{transform:translate(-53.7px,66.0px) rotate(-6.0deg) scale(0.607)}65.0%{transform:translate(-39.6px,47.9px) rotate(-3.1deg) scale(0.697)}68.5%{transform:translate(-28.3px,34.2px) rotate(-1.7deg) scale(0.809)}72.0%{transform:translate(-19.4px,23.4px) rotate(-0.8deg) scale(0.896)}75.5%{transform:translate(-12.7px,15.3px) rotate(-0.4deg) scale(0.952)}79.0%{transform:translate(-7.7px,9.3px) rotate(-0.1deg) scale(0.981)}82.5%{transform:translate(-4.3px,5.2px) rotate(-0.0deg) scale(0.994)}86.0%{transform:translate(-2.1px,2.6px) rotate(-0.0deg) scale(0.998)}89.5%{transform:translate(-0.8px,1.0px) rotate(-0.0deg) scale(1.000)}93.0%{transform:translate(-0.2px,0.3px) rotate(-0.0deg) scale(1.000)}96.5%{transform:translate(-0.0px,0.0px) rotate(-0.0deg) scale(1.000)}100.0%{opacity:1;transform:translate(0.0px,0.0px) rotate(-0.0deg) scale(1.000)}}
+@keyframes fvl-trail-fly{0%{clip-path:inset(-20% -5% -20% -5%)}22%{clip-path:inset(-20% -5% -20% 105%)}29%{clip-path:inset(-20% 100% -20% -5%)}30.0%{clip-path:inset(-20% 100.0% -20% -5%)}33.5%{clip-path:inset(-20% 88.5% -20% -5%)}37.0%{clip-path:inset(-20% 73.6% -20% -5%)}40.5%{clip-path:inset(-20% 60.2% -20% -5%)}44.0%{clip-path:inset(-20% 48.4% -20% -5%)}47.5%{clip-path:inset(-20% 38.0% -20% -5%)}51.0%{clip-path:inset(-20% 28.8% -20% -5%)}54.5%{clip-path:inset(-20% 20.7% -20% -5%)}58.0%{clip-path:inset(-20% 13.7% -20% -5%)}61.5%{clip-path:inset(-20% 7.5% -20% -5%)}65.0%{clip-path:inset(-20% 4.1% -20% -5%)}68.5%{clip-path:inset(-20% 1.5% -20% -5%)}72.0%{clip-path:inset(-20% 0.0% -20% -5%)}75.5%{clip-path:inset(-20% 0.0% -20% -5%)}79.0%{clip-path:inset(-20% 0.0% -20% -5%)}82.5%{clip-path:inset(-20% 0.0% -20% -5%)}86.0%{clip-path:inset(-20% 0.0% -20% -5%)}89.5%{clip-path:inset(-20% 0.0% -20% -5%)}93.0%{clip-path:inset(-20% 0.0% -20% -5%)}96.5%{clip-path:inset(-20% 0.0% -20% -5%)}100.0%{clip-path:inset(-20% 0.0% -20% -5%)}}
+@media(prefers-reduced-motion:reduce){.fv-logo .fv-logo-l,.fv-logo .fv-logo-trail,.fv-logo .fv-logo-plane{animation:none!important}}
+
+/* ===== Loading moments ===== */
+@keyframes fvl-spin{to{rotate:360deg}}
+/* 1. page change contrail */
+.fv-navbar-load{position:fixed;left:0;top:0;right:0;height:3px;z-index:100000;pointer-events:none;opacity:0}
+.fv-navbar-load i{position:absolute;left:0;top:0;height:3px;width:0;background:repeating-linear-gradient(90deg,#3FB8C6 0 10px,transparent 10px 16px);border-radius:3px}
+.fv-navbar-load svg{position:absolute;top:-7px;left:0;width:16px;height:16px;fill:#ffe38f;rotate:90deg}
+.fv-navbar-load.on{opacity:1}
+.fv-navbar-load.on i{animation:fvnb-trail 1.8s cubic-bezier(.2,.7,.2,1) forwards}
+.fv-navbar-load.on svg{animation:fvnb-plane 1.8s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes fvnb-trail{to{width:86%}}@keyframes fvnb-plane{to{left:86%}}
+/* 2. flight search */
+.ota-scanner-overlay.fv-search-load{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;background:#fbfaf6e6;backdrop-filter:blur(6px)}
+.fsl-card{width:min(440px,calc(100% - 40px));padding:30px 30px 26px;border-radius:26px;background:linear-gradient(140deg,#fff7e0,#fffdf7 55%,#e3f3ef);border:1.5px solid #0e2d37;box-shadow:8px 9px 0 #a6d9cf;text-align:center;font-family:'Instrument Sans',system-ui,sans-serif;color:#0e2d37}
+.fsl-route{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:10px}
+.fsl-route b{font-size:34px;letter-spacing:-1px;font-weight:700}
+.fsl-arc{position:relative;height:70px}
+.fsl-arc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fsl-arc path{fill:none;stroke:#0e2d3740;stroke-width:2.5;stroke-dasharray:.02 .025}
+.fsl-plane{position:absolute;left:0;top:0;width:24px;height:24px;offset-path:path('M8 62 Q110 -18 212 62');offset-rotate:auto 90deg;animation:fsl-fly 2.2s cubic-bezier(.45,0,.55,1) infinite}
+.fsl-plane svg{width:24px;height:24px;fill:#e8704f}
+@keyframes fsl-fly{0%{offset-distance:0%;opacity:0}12%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.fsl-msg{margin:18px 0 10px;font-size:16px;font-weight:550;min-height:1.4em}
+.fsl-msg.in{animation:fsl-msg .4s ease}
+@keyframes fsl-msg{from{opacity:0;translate:0 6px}}
+.fsl-dots{display:flex;justify-content:center;gap:6px}.fsl-dots i{width:7px;height:7px;border-radius:50%;background:#0f6b66;animation:fsl-dot 1.2s ease-in-out infinite}
+.fsl-dots i:nth-child(2){animation-delay:.15s}.fsl-dots i:nth-child(3){animation-delay:.3s}
+@keyframes fsl-dot{50%{translate:0 -6px;background:#ffe38f}}
+/* 3. re-search shimmer */
+body.fv-researching #exact-results-list{position:relative;pointer-events:none}
+body.fv-researching #exact-results-list>*{opacity:.35;filter:saturate(.4);transition:opacity .3s}
+body.fv-researching #exact-results-list::after{content:'';position:absolute;inset:0;border-radius:18px;background:linear-gradient(100deg,transparent 30%,#ffffffcc 50%,transparent 70%) 0 0/250% 100%;animation:fv-shimmer 1.2s linear infinite}
+body.fv-researching #quick-search-submit{position:relative}
+body.fv-researching #quick-search-submit>*{opacity:0}
+body.fv-researching #quick-search-submit::after{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2.5px solid #ffffff55;border-top-color:#fff;animation:fvl-spin .8s linear infinite}
+@keyframes fv-shimmer{from{background-position:150% 0}to{background-position:-100% 0}}
+/* 4. visa details stamp */
+.fv-vd-load{text-align:center}
+.vdl-art{position:relative;width:120px;height:120px;margin:0 auto 18px}
+.vdl-pass{position:absolute;left:24px;top:14px;width:72px;height:96px;border-radius:8px;background:linear-gradient(160deg,#1d6d6a,#0b3a40);box-shadow:0 10px 20px #0e2d3733;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+.vdl-pass i{display:block;width:40px;height:4px;border-radius:2px;background:#ffe38f99}
+.vdl-pass i:first-child{width:26px;height:26px;border-radius:50%;background:none;border:2.5px solid #ffe38f}
+.vdl-stamp{position:absolute;right:0;top:44px;padding:4px 10px;border:2.5px solid #e8704f;border-radius:8px;font:400 18px 'Flyvis Hand',cursive;color:#b84a2c;background:#fffaf6;rotate:-14deg;animation:vdl-stamp 1.6s cubic-bezier(.5,0,.2,1) infinite}
+@keyframes vdl-stamp{0%,15%{opacity:0;scale:2.2;translate:10px -30px}35%{opacity:1;scale:.92;translate:0 0}45%,80%{opacity:1;scale:1}100%{opacity:0;scale:1}}
+.fv-vd-load h1{font-family:'Instrument Sans',sans-serif;font-weight:600;letter-spacing:-1px}
+/* 5. visa list placeholders */
+.fv-skel-card{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #e0ebe7;animation:fv-breathe 1.6s ease-in-out infinite;animation-delay:calc(var(--i)*.12s)}
+.fv-skel-card span{display:block;height:165px;background:linear-gradient(140deg,#e4f1ec,#fde7dc)}
+.fv-skel-card b,.fv-skel-card em{display:block;height:14px;margin:16px;border-radius:7px;background:#eef3f1}
+.fv-skel-card b{width:55%;height:20px}.fv-skel-card em:last-child{width:40%}
+@keyframes fv-breathe{50%{opacity:.55}}
+/* 6. my flights: a pass printing */
+.mf-loading{text-align:center;padding:50px 0;color:#5b737a;font-family:'Instrument Sans',sans-serif}
+.mfl-slot{position:relative;width:240px;height:150px;margin:0 auto 14px;overflow:hidden}
+.mfl-slot::before{content:'';position:absolute;left:0;right:0;top:0;height:14px;border-radius:7px;background:#0e2d37;z-index:2}
+.mfl-pass{position:absolute;left:20px;right:20px;top:6px;height:130px;border-radius:0 0 14px 14px;background:linear-gradient(140deg,#fff7e0,#fffdf7);border:1.5px solid #0e2d37;border-top:0;padding:22px 16px;display:flex;flex-direction:column;gap:9px;animation:mfl-print 2s cubic-bezier(.6,0,.3,1) infinite}
+.mfl-pass b{height:16px;width:60%;border-radius:4px;background:#0e2d37}.mfl-pass i{height:8px;border-radius:4px;background:#0e2d3726}.mfl-pass i+i{width:70%}
+.mfl-pass em{margin-top:auto;height:18px;background:repeating-linear-gradient(90deg,#0e2d37 0 2px,transparent 2px 5px)}
+@keyframes mfl-print{0%{translate:0 -100%}60%,85%{translate:0 0}100%{translate:0 0;opacity:0}}
+/* 7. wallet: shuffling documents */
+.fv-shuffle{position:relative;width:90px;height:90px;margin:0 auto}
+.fv-shuffle i{position:absolute;left:18px;top:10px;width:54px;height:70px;border-radius:8px;border:1.5px solid #0e2d37;background:#fff7e0;animation:fv-shuffle 1.8s cubic-bezier(.5,0,.2,1) infinite}
+.fv-shuffle i:nth-child(2){background:#e3f3ef;animation-delay:-.6s}.fv-shuffle i:nth-child(3){background:#fde7dc;animation-delay:-1.2s}
+@keyframes fv-shuffle{0%{rotate:-12deg;translate:-14px 0;z-index:1}33%{rotate:0deg;translate:0 -6px;z-index:3}66%{rotate:12deg;translate:14px 0;z-index:2}100%{rotate:-12deg;translate:-14px 0;z-index:1}}
+/* 8. photos still loading: a soft shimmer behind them */
+:is(.visa-card-photo,.xp-spot-img,.guide-photo){background-image:linear-gradient(100deg,#e4f1ec 30%,#f6f3ea 50%,#e4f1ec 70%)!important;background-size:250% 100%!important;animation:fv-shimmer 1.6s linear 6}
+/* 9. "our move" verdict: needle sweeping while it checks */
+#flight-exact-results .rv-card.rv-loading{position:relative;padding-left:96px!important}
+#flight-exact-results .rv-card.rv-loading::before{content:'';position:absolute;left:24px;top:50%;width:56px;height:30px;margin-top:-18px;border-radius:56px 56px 0 0;border:5px solid transparent;border-bottom:0;background:conic-gradient(from 270deg at 50% 100%,#5eb7af 0 60deg,#ffe38f 60deg 120deg,#e8704f 120deg 180deg,transparent 180deg) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0)}
+#flight-exact-results .rv-card.rv-loading::after{content:'';position:absolute;left:51px;top:50%;width:3px;height:26px;margin-top:-14px;border-radius:2px;background:#0e2d37;transform-origin:50% 100%;animation:fv-needle 1.4s ease-in-out infinite alternate}
+@keyframes fv-needle{from{rotate:-70deg}to{rotate:70deg}}
+/* 10. fare history: a line drawing while it loads */
+.fare-chart-empty.is-loading>span{display:block;width:120px;height:40px;margin:0 auto 10px;font-size:0;background:none}
+.fare-chart-empty.is-loading>span::before{content:'';display:block;width:100%;height:100%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'%3E%3Cpath d='M2 30 C20 30 24 12 40 14 S60 34 76 26 98 6 118 10' fill='none' stroke='%230f6b66' stroke-width='3' stroke-linecap='round' stroke-dasharray='160' stroke-dashoffset='160'%3E%3Canimate attributeName='stroke-dashoffset' values='160;0;0' dur='1.8s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E") center/contain no-repeat}
+@media(prefers-reduced-motion:reduce){.fv-navbar-load,.fsl-plane,.fsl-dots i,.vdl-stamp,.fv-skel-card,.mfl-pass,.fv-shuffle i,#flight-exact-results .rv-card.rv-loading::after,body.fv-researching #exact-results-list::after{animation:none!important}.fsl-plane{offset-distance:50%}:is(.visa-card-photo,.xp-spot-img,.guide-photo){animation:none}}
+
+/* ===== Log in + Contact, refined =====
+   Pill mode (homepage, and the other pages while the header is at the top): an ink-and-yellow
+   Contact button with a simple envelope line icon, and a plain "Log in" with a yellow underline.
+   Icon mode (scrolled header): object icons, a brass key and an airmail envelope. */
+#flyvis-site-header .fv-contact-line{display:none;width:17px;height:17px;flex:none}
+:is(body.sky-home,body.visa-hub,body.vd-fun,body.fl-landing,body.ex-fun,body.dg-fun,body.why-fun,body.acc-fun) #flyvis-site-header.fv-header .fv-header-actions{gap:22px}
+:is(body.sky-home) #flyvis-site-header .fv-header-actions .fv-contact,
+:is(body.visa-hub,body.vd-fun,body.fl-landing,body.ex-fun,body.dg-fun,body.why-fun,body.acc-fun) #flyvis-site-header:not(.scrolled) .fv-header-actions .fv-contact{
+  flex-direction:row;gap:9px;padding:0 20px 0 17px;height:44px;min-height:44px;border-radius:40px;background:#0e2d37;color:#fbf6ea;
+  border:1.5px solid #0e2d37;box-shadow:3px 3px 0 #ffe38f;transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,background .25s}
+:is(body.sky-home) #flyvis-site-header .fv-header-actions .fv-contact:hover,
+:is(body.visa-hub,body.vd-fun,body.fl-landing,body.ex-fun,body.dg-fun,body.why-fun,body.acc-fun) #flyvis-site-header:not(.scrolled) .fv-header-actions .fv-contact:hover{transform:translate(-1px,-2px);box-shadow:5px 5px 0 #ffe38f;background:#0e2d37}
+:is(body.sky-home) #flyvis-site-header .fv-header-actions .fv-contact .fv-nav-icon-box,
+:is(body.visa-hub,body.vd-fun,body.fl-landing,body.ex-fun,body.dg-fun,body.why-fun,body.acc-fun) #flyvis-site-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-icon-box{display:none}
+:is(body.sky-home) #flyvis-site-header .fv-header-actions .fv-contact .fv-contact-line,
+:is(body.visa-hub,body.vd-fun,body.fl-landing,body.ex-fun,body.dg-fun,body.why-fun,body.acc-fun) #flyvis-site-header:not(.scrolled) .fv-header-actions .fv-contact .fv-contact-line{display:block;color:#ffe38f;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+:is(body.sky-home) #flyvis-site-header .fv-header-actions .fv-contact:hover .fv-contact-line,
+:is(body.visa-hub,body.vd-fun,body.fl-landing,body.ex-fun,body.dg-fun,body.why-fun,body.acc-fun) #flyvis-site-header:not(.scrolled) .fv-header-actions .fv-contact:hover .fv-contact-line{transform:rotate(-8deg) scale(1.08)}
+:is(body.sky-home) #flyvis-site-header .fv-header-actions .fv-contact .fv-nav-label,
+:is(body.visa-hub,body.vd-fun,body.fl-landing,body.ex-fun,body.dg-fun,body.why-fun,body.acc-fun) #flyvis-site-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-label{color:inherit;font-size:14px;font-weight:600;letter-spacing:-.1px;padding:0;margin:0}
+/* homepage once scrolled (navy header): the pill turns yellow */
+body.sky-home #flyvis-site-header.scrolled .fv-header-actions .fv-contact{background:#ffe38f;border-color:#ffe38f;color:#0e2d37;box-shadow:0 0 0 #0000}
+body.sky-home #flyvis-site-header.scrolled .fv-header-actions .fv-contact:hover{background:#ffe38f;box-shadow:0 6px 18px #ffe38f40}
+body.sky-home #flyvis-site-header.scrolled .fv-header-actions .fv-contact .fv-contact-line{color:#0e2d37}
+/* Log in: plain words with a yellow underline that draws on hover */
+:is(body.sky-home) #flyvis-site-header .fv-login .fv-nav-label,
+:is(body.visa-hub,body.vd-fun,body.fl-landing,body.ex-fun,body.dg-fun,body.why-fun,body.acc-fun) #flyvis-site-header:not(.scrolled) .fv-login .fv-nav-label{position:relative;padding:8px 2px;font-size:14px;font-weight:600;background:linear-gradient(#ffe38f,#ffe38f) no-repeat 0 calc(100% - 4px)/0 2px;transition:background-size .3s cubic-bezier(.65,0,.35,1),color .2s}
+:is(body.sky-home) #flyvis-site-header .fv-login:hover .fv-nav-label,
+:is(body.visa-hub,body.vd-fun,body.fl-landing,body.ex-fun,body.dg-fun,body.why-fun,body.acc-fun) #flyvis-site-header:not(.scrolled) .fv-login:hover .fv-nav-label{background-size:100% 2px}
+body.sky-home #flyvis-site-header.scrolled .fv-login .fv-nav-label{color:#fbf6ea}
+/* phones: Contact becomes a round button with just the envelope */
+@media(max-width:680px){
+  :is(body.sky-home) #flyvis-site-header .fv-header-actions .fv-contact,
+  :is(body.visa-hub,body.vd-fun,body.fl-landing,body.ex-fun,body.dg-fun,body.why-fun,body.acc-fun) #flyvis-site-header:not(.scrolled) .fv-header-actions .fv-contact{width:40px;height:40px;min-height:40px;min-width:40px;padding:0;justify-content:center}
+  :is(body.sky-home) #flyvis-site-header .fv-header-actions .fv-contact .fv-nav-label,
+  :is(body.visa-hub,body.vd-fun,body.fl-landing,body.ex-fun,body.dg-fun,body.why-fun,body.acc-fun) #flyvis-site-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-label{display:none}
+}
+
+/* ===== App-style icon tiles (Nov 2026, r70): brand-colour glossy tiles, white glyphs, small hover moments ===== */
+#flyvis-site-header .fv-nav-icon-box.fv-icon-3d{--t1:#5fb0ec;--t2:#2a72c6;--td:#1d5aa3;width:40px;height:40px;border-radius:12px;color:#fff;border:0;background:linear-gradient(160deg,var(--t1),var(--t2));box-shadow:inset 0 1px 0 #ffffff59,inset 0 -2px 0 #00000014,0 3px 8px -2px color-mix(in srgb,var(--t2) 60%,transparent);position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+#flyvis-site-header .fv-nav-icon-box.fv-icon-3d::before{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(#ffffff2e,#ffffff00);border-radius:12px 12px 0 0;pointer-events:none}
+#flyvis-site-header .fv-nav-icon-box.fv-icon-3d[data-ic=passport]{--t1:#2fb3a6;--t2:#0f6b66;--td:#0d5a56}
+#flyvis-site-header .fv-nav-icon-box.fv-icon-3d[data-ic=compass]{--t1:#f59a76;--t2:#d9583a;--td:#b84228}
+#flyvis-site-header .fv-nav-icon-box.fv-icon-3d[data-ic=shield]{--t1:#8fd9cf;--t2:#3f9d93;--td:#2c7d74}
+#flyvis-site-header .fv-nav-icon-box.fv-icon-3d[data-ic=user]{--t1:#3d6b79;--t2:#163f4b;--td:#163f4b}
+#flyvis-site-header .fv-nav-icon-box.fv-icon-3d[data-ic=chat]{--t1:#ffe38f;--t2:#ffe38f;--td:#0e2d37;color:#fff}
+#flyvis-site-header .fv-icon-pro{width:22px;height:22px;margin:0;position:relative;overflow:visible;filter:drop-shadow(0 1px 1px #0000001f);transform:none;transition:none}
+#flyvis-site-header .fv-icon-pro .w{fill:currentColor}
+#flyvis-site-header .fv-icon-pro .d{fill:var(--td)}
+#flyvis-site-header .fv-icon-pro .acc{fill:#ffe38f}
+#flyvis-site-header .fv-nav-icon-box[data-ic=chat] .fv-icon-pro .w{fill:#fff}
+#flyvis-site-header .fv-icon-pro .ln,#flyvis-site-header .fv-icon-pro .ln *{fill:none;stroke:var(--td);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#flyvis-site-header .fv-icon-pro :is(.g-plane,.g-needle,.g-pop){transform-box:view-box;transform-origin:12px 12px;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+/* hover / focus */
+#flyvis-site-header :is(a,button):is(:hover,:focus-visible) .fv-nav-icon-box.fv-icon-3d{transform:translateY(-2px) rotate(-3deg);box-shadow:inset 0 1px 0 #ffffff59,inset 0 -2px 0 #00000014,0 8px 14px -4px color-mix(in srgb,var(--t2) 75%,transparent)}
+#flyvis-site-header :is(a,button):is(:hover,:focus-visible) .g-plane{transform:translate(2px,-2px)}
+#flyvis-site-header :is(a,button):is(:hover,:focus-visible) .g-needle{transform:rotate(200deg)}
+#flyvis-site-header :is(a,button):is(:hover,:focus-visible) .g-pop{transform:scale(1.1)}
+#flyvis-site-header :is(a,button):is(:hover,:focus-visible) .fv-icon-3d-svg{filter:drop-shadow(0 1px 1px #0000001f)}
+/* current page: a cream ring */
+#flyvis-site-header .fv-main-nav>a[aria-current=page] .fv-nav-icon-box.fv-icon-3d{box-shadow:inset 0 1px 0 #ffffff59,0 0 0 2px #0e2d37,0 0 0 4px #ffe38f}
+#flyvis-site-header.scrolled .fv-main-nav>a[aria-current=page] .fv-nav-icon-box.fv-icon-3d{box-shadow:inset 0 1px 0 #ffffff59,0 0 0 2px #0e2d37,0 0 0 4px #fbf6ea}
+#flyvis-site-header.scrolled .fv-nav-icon-box.fv-icon-3d[data-ic=user]{box-shadow:inset 0 1px 0 #ffffff40,0 0 0 1px #ffffff2e}
+/* Menu stays a bare glyph */
+#flyvis-site-header .fv-menu-button .fv-nav-icon-box.fv-icon-3d{background:none;box-shadow:none;transform:none}
+#flyvis-site-header .fv-menu-button .fv-nav-icon-box.fv-icon-3d::before{display:none}
+#flyvis-site-header .fv-menu-button .fv-icon-pro{width:24px;height:24px;filter:none}
+#flyvis-site-header .fv-menu-button .fv-icon-pro .ln{stroke:currentColor;stroke-width:1.9}
+#flyvis-site-header .fv-menu-button .fv-nav-icon-box.fv-icon-3d{color:#0e2d37}
+#flyvis-site-header.scrolled .fv-menu-button .fv-nav-icon-box.fv-icon-3d,#flyvis-site-header.is-light .fv-menu-button .fv-nav-icon-box.fv-icon-3d{color:#fbf6ea}
+@media(max-width:680px){#flyvis-site-header .fv-nav-icon-box.fv-icon-3d{width:34px;height:34px;border-radius:10px}#flyvis-site-header .fv-icon-pro{width:19px;height:19px}#flyvis-site-header .fv-menu-button .fv-icon-pro{width:22px;height:22px}}
+@media(prefers-reduced-motion:reduce){#flyvis-site-header .fv-nav-icon-box.fv-icon-3d,#flyvis-site-header .fv-icon-pro *{transition:none!important;transform:none!important}}
+
+/* ===== Desktop navbar: phone-style "sticker" icons (Nov 2026, r78). Phones (<768px) keep their current icons. ===== */
+#flyvis-site-header .fv-sticker{display:none}
+@media (min-width:768px){
+  #flyvis-site-header .fv-nav-icon-box.fv-icon-3d.has-sticker{width:54px;height:40px;border-radius:20px;background:transparent;border:0;box-shadow:none;overflow:visible;transform:none}
+  #flyvis-site-header .fv-nav-icon-box.has-sticker::before{display:none}
+  #flyvis-site-header .fv-nav-icon-box.has-sticker .fv-icon-pro{display:none}
+  #flyvis-site-header .fv-nav-icon-box.has-sticker .fv-sticker{display:block;width:32px;height:32px;overflow:visible;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+  /* on the navy header the ink outlines need a light pill behind them */
+  #flyvis-site-header.scrolled .fv-nav-icon-box.has-sticker,#flyvis-site-header.is-light .fv-nav-icon-box.has-sticker{background:#fbf6ea;box-shadow:inset 0 0 0 1.5px #0e2d37}
+  /* hover / focus: the sticker hops */
+  #flyvis-site-header :is(a,button):is(:hover,:focus-visible) .fv-nav-icon-box.has-sticker{transform:none;box-shadow:inherit}
+  #flyvis-site-header :is(a,button):is(:hover,:focus-visible) .fv-sticker{transform:translateY(-3px) rotate(-4deg) scale(1.08)}
+  #flyvis-site-header :is(a,button):active .fv-sticker{transform:translateY(1px) scale(.92);transition-duration:.08s}
+  /* current page: same as the phone's active tab */
+  #flyvis-site-header .fv-main-nav>a[aria-current=page] .fv-nav-icon-box.has-sticker{background:#e3f3ef;box-shadow:inset 0 0 0 1.5px #0e2d37,2px 2px 0 #a6d9cf}
+  #flyvis-site-header.scrolled .fv-main-nav>a[aria-current=page] .fv-nav-icon-box.has-sticker{background:#e3f3ef;box-shadow:inset 0 0 0 1.5px #0e2d37,2px 2px 0 #ffe38f}
+  #flyvis-site-header .fv-main-nav>a[aria-current=page] .fv-sticker{transform:translateY(-2px) scale(1.06)}
+  #flyvis-site-header .fv-main-nav>a[aria-current=page] .fv-ti-floor{opacity:.24}
+  /* Contact stays the call to action: yellow pill */
+  #flyvis-site-header .fv-header-actions .fv-contact .fv-nav-icon-box.has-sticker,#flyvis-site-header.scrolled .fv-header-actions .fv-contact .fv-nav-icon-box.has-sticker{background:#ffe38f;box-shadow:inset 0 0 0 1.5px #0e2d37,2px 2px 0 #0e2d37}
+  #flyvis-site-header .fv-nav-icon-box.has-sticker .fv-sticker:focus-visible{outline:none}
+}
+@media (min-width:768px) and (prefers-reduced-motion:reduce){#flyvis-site-header .fv-sticker{transition:none}#flyvis-site-header :is(a,button):is(:hover,:focus-visible) .fv-sticker{transform:none}}
+
+/* Phone header (15 Nov 2026): the header buttons must always fit the screen. The wider gaps set above for
+   the themed pages also applied on phones, so a signed-in name pushed the wallet off the right edge
+   (and made those pages slide sideways). Desktop is untouched. */
+@media(max-width:680px){
+  #flyvis-site-header.fv-header .fv-header-actions{gap:10px!important;flex-shrink:1;min-width:0}
+  #flyvis-site-header .fv-header-actions .fv-login [data-fv-account-label]{display:block;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+/* Small phones (iPhone SE and similar): the header buttons show just their icons (the names stay for screen readers). */
+@media(max-width:380px){
+  #flyvis-site-header.fv-header .fv-header-inner{width:calc(100% - 28px)}
+  #flyvis-site-header.fv-header .fv-header-actions{gap:8px!important}
+  #flyvis-site-header .fv-header-actions .fv-login .fv-nav-icon-box{display:flex!important}
+  #flyvis-site-header .fv-header-actions .fv-login [data-fv-account-label],
+  #flyvis-site-header.scrolled .fv-header-actions .fv-contact .fv-nav-label{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #flyvis-site-header .fv-header-actions .fv-login{min-width:34px;padding:0;border:0;background:none;box-shadow:none}
+}
+
+/* 18 Nov preview check: the footer column headings (Plan / Your trips / Say hello) were dark on the dark footer */
+html body footer.fv-footer p.fv-foot-h.fv-foot-h.fv-foot-h{color:#9fd3cb!important}
+/* the small eyebrow on dark sections of the Why Flyvo page was dark on dark too */
+html body .why-hand.light.light.light{color:#ffe38f!important}
+
+/* 20 Nov: lighter yellow for the Contact icon (was #ffe38f) */
+#flyvis-site-header .fv-header-actions .fv-contact .fv-nav-icon-box.fv-icon-3d{background:#ffe38f!important}
+@media(max-width:680px){#flyvis-site-header .fv-header-actions .fv-contact .fv-nav-icon-box.fv-icon-3d{background:linear-gradient(160deg,#fff0bd,#ffe38f)!important}}
+body.sky-home #flyvis-site-header.scrolled .fv-header-actions .fv-contact{background:#ffe38f!important;border-color:#ffe38f!important}
+body.sky-home #flyvis-site-header.scrolled .fv-header-actions .fv-contact:hover{background:#ffe38f!important}
+/* 21 Nov: footer headings (plan, your trips, say hello) were dark on the dark footer */
+html body footer.fv-footer:not(#_a):not(#_b) p.fv-foot-h{color:#9fd3cb!important;opacity:1!important}
+
+/* 21 Nov 2026: text colours darkened to pass 4.5:1 contrast (#7d8c8e→#616d6e, #6b7c7e→#5e6d6e, #e8704f→#b84a2c, #c46a1e→#a05618, #b3740f→#925f0c, #b0601e→#a1581b); icons, lines and backgrounds keep the bright colours. */

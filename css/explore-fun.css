@@ -1,0 +1,114 @@
+/* Explore page: the homepage's fonts, colours and voice; more places, search and a beaches filter. */
+@font-face{font-family:'Instrument Sans';src:url('../assets/fonts/instrument-sans.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('../assets/fonts/instrument-serif-italic.woff2') format('woff2');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:'Flyvis Hand';src:url('../assets/fonts/kalam.woff2') format('woff2');font-weight:400 800;font-display:swap}
+body.ex-fun{font-family:'Instrument Sans',system-ui,sans-serif;background:
+  radial-gradient(640px 420px at 0% 0%,#fde4d6 0%,transparent 70%),
+  radial-gradient(700px 460px at 100% 6%,#e3f1f4 0%,transparent 70%),
+  radial-gradient(800px 600px at 50% 60%,#fff4dc 0%,transparent 70%),#fbfaf6}
+body.ex-fun :is(h1,h2,h3,p,button,input,a,span,small,label){font-family:inherit}
+body.ex-fun .ex-hand{font-family:'Flyvis Hand',cursive!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;color:#b84a2c!important}
+body.ex-fun .eyebrow.ex-hand{display:inline-block;font-size:21px!important;transform:rotate(-2.5deg);transform-origin:left center;margin-bottom:4px}
+body.ex-fun h1 em,body.ex-fun h2 em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;color:#0f6b66;letter-spacing:-.5px}
+
+/* intro */
+body.ex-fun .hub-intro{padding-top:40px;padding-bottom:10px;position:relative}
+body.ex-fun .hub-intro h1{font-weight:600;letter-spacing:-3px;color:#0e2d37;font-size:clamp(52px,6vw,84px);line-height:1}
+body.ex-fun .hub-intro h1 em{font-size:1.1em;position:relative;white-space:nowrap}
+body.ex-fun .hub-intro h1 em::after{content:'';position:absolute;left:3%;right:6%;bottom:-.02em;height:.17em;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9c40-6 92-8 194-3' fill='none' stroke='%23f6c445' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+body.ex-fun .hub-intro>p:last-child{font-size:17px;color:#3d5960}
+body.ex-fun .hub-intro b{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 8px;margin-right:4px;border-radius:20px;background:#0e2d37;color:#fff;font-weight:650;font-size:15px}
+body.ex-fun .hub-intro::after{content:'';position:absolute;right:4%;top:30px;width:170px;height:80px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 80' fill='none' stroke='%230e2d37' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 70c26 4 48-6 52-22 4-17-14-24-22-12-9 13 9 27 37 21 26-6 50-24 72-40' stroke-dasharray='5 7' stroke-width='2'/%3E%3Cpath d='M166 14l-29 6 9 7-1 11 7-8 10 6zM146 27l11-7'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-4deg)}
+
+/* section heading */
+body.ex-fun .section-heading h2{font-weight:600;letter-spacing:-1.6px;color:#0e2d37}
+body.ex-fun .section-heading>p{color:#4d6670;font-size:14px}
+
+/* toolbar: pill filters + search */
+body.ex-fun .destination-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border:0!important;padding:0 0 6px}
+body.ex-fun .filter-buttons{display:flex;flex-wrap:wrap;gap:8px;border:0}
+body.ex-fun .filter-buttons button{padding:9px 16px!important;border-radius:30px!important;border:1px solid #d8e5e2!important;background:#fff!important;color:#3d5960!important;font-size:14px!important;font-weight:550;transition:background .2s,color .2s,border-color .2s}
+body.ex-fun .filter-buttons button::after{display:none!important}
+body.ex-fun .filter-buttons button:hover{border-color:#9cc7bf!important}
+body.ex-fun .filter-buttons button[aria-pressed="true"]{background:#0e2d37!important;color:#fff!important;border-color:#0e2d37!important}
+body.ex-fun .filter-buttons button[data-destination-filter="beach"][aria-pressed="true"]{background:#2f7de1!important;border-color:#2f7de1!important}
+.ex-search{display:flex;align-items:center;gap:10px;min-width:min(320px,100%);padding:10px 16px;border-radius:30px;background:#fff;border:1px solid #d8e5e2;box-shadow:0 8px 20px #0e2d370a}
+.ex-search:focus-within{border-color:#5eb7af;box-shadow:0 0 0 3px #5eb7af2e}
+.ex-search svg{width:18px;height:18px;fill:none;stroke:#0f6b66;stroke-width:1.8;flex:none}
+.ex-search input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 15px 'Instrument Sans',sans-serif;color:#0e2d37}
+
+/* grid + cards */
+body.ex-fun .destination-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:22px!important;margin-top:22px}
+body.ex-fun .destination-card{border-radius:22px!important;transform:none!important;margin-top:0!important;box-shadow:0 14px 30px #0e2d3718;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s}
+body.ex-fun .destination-card:nth-child(4n+2),body.ex-fun .destination-card:nth-child(4n+4){margin-top:26px!important}
+body.ex-fun .destination-card:hover{transform:translateY(-6px) rotate(-.6deg)!important;box-shadow:0 22px 40px #0e2d3726}
+body.ex-fun .destination-card img{background:linear-gradient(140deg,#cfe8e2,#fde7dc)}
+body.ex-fun .destination-tag{font-family:'Flyvis Hand',cursive!important;font-size:16px!important;letter-spacing:0!important;text-transform:lowercase!important;color:#fff3c4!important}
+body.ex-fun .destination-card h3{font-weight:600;letter-spacing:-.8px}
+body.ex-fun .destination-region{opacity:.8;font-size:.95em}
+.destination-visa{display:inline-block;width:fit-content;margin-top:10px;padding:4px 11px;border-radius:20px;background:#ffffffe6;color:#0e2d37;font:600 12px/1.3 'Instrument Sans',sans-serif}
+.destination-visa.is-free{background:#ffe38f;color:#0e2d37}
+.destination-visa::before{content:'';display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#0f6b66;vertical-align:1px}
+.destination-visa.is-free::before{background:#0e2d37}
+
+/* empty search */
+.ex-empty{margin:26px 0;padding:34px;border-radius:22px;background:#fff;border:1px dashed #0e2d3733;text-align:center}
+.ex-empty .ex-hand{font-size:24px!important;margin:0 0 6px}
+.ex-empty p{color:#4d6670;margin:0}
+.ex-empty a{color:#0f6b66}
+.ex-empty button{margin-top:16px;padding:10px 18px;border:0;border-radius:30px;background:#0e2d37;color:#fff;font-weight:600;cursor:pointer}
+
+@media(max-width:1000px){body.ex-fun .destination-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.ex-fun .destination-card:nth-child(n){margin-top:0!important}body.ex-fun .destination-card:nth-child(3n+2){margin-top:22px!important}}
+@media(max-width:680px){
+  body.ex-fun .hub-intro::after{display:none}
+  body.ex-fun .destination-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  body.ex-fun .destination-card:nth-child(n){margin-top:0!important}body.ex-fun .destination-card:nth-child(even){margin-top:18px!important}
+  body.ex-fun .filter-buttons{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;padding-bottom:2px}
+  body.ex-fun .filter-buttons button{white-space:nowrap;font-size:13px!important}
+  .ex-search{width:100%}
+  .destination-visa{font-size:11px;padding:3px 9px}
+  body.ex-fun .destination-region{display:none}
+}
+@media(prefers-reduced-motion:reduce){body.ex-fun .destination-card{transition:none}body.ex-fun .destination-card:hover{transform:none!important}}
+
+/* Header: at the top of the page it matches the homepage (plain text in a frosted pill);
+   once you scroll it becomes the navy header with the 3D icons. */
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav{gap:2px;padding:5px;background:#ffffffb3;border:1px solid #fff;border-radius:40px;box-shadow:0 8px 24px #0e2d3712;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a{flex-direction:row;min-width:0;padding:10px 18px;border-radius:40px;transition:background .2s}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a::after{display:none}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) :is(.fv-main-nav>a,.fv-login) .fv-nav-icon-box{display:none}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a .fv-nav-label{font-size:14px;font-weight:550;color:#0e2d37}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a:hover{background:#0e2d370d}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a[aria-current=page]{background:#0e2d37}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a[aria-current=page] .fv-nav-label{color:#fff}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-menu-button .fv-nav-label{display:none}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-menu-button .fv-icon-3d-svg{width:30px;height:30px}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions{gap:10px}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login{flex-direction:row}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login .fv-nav-label{padding:11px 16px;font-size:14px;font-weight:550;color:#0e2d37}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login:hover .fv-nav-label{color:#0f6b66}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact{flex-direction:row;gap:8px;padding:6px 18px 6px 6px;background:#0f6b66;border-radius:40px;transition:background .25s,transform .3s}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact:hover{background:#0b5853;transform:translateY(-1px)}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-icon-box.fv-icon-3d{width:32px;height:32px;border-radius:50%;background:#ffffff26}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-icon-3d-svg{width:26px;height:26px;margin:3px}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-icon-3d-svg ellipse{display:none}
+body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-label{font-size:14px;font-weight:550;color:#fff}
+/* the icons pop in when the header turns navy */
+@keyframes vh-icon-in{from{opacity:0;transform:translateY(6px) scale(.85)}}
+body.ex-fun.fv-shared-nav .fv-header.scrolled :is(.fv-main-nav>a,.fv-login) .fv-nav-icon-box{animation:vh-icon-in .35s cubic-bezier(.34,1.56,.64,1) both}
+body.ex-fun.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(2) .fv-nav-icon-box{animation-delay:.04s}
+body.ex-fun.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(3) .fv-nav-icon-box{animation-delay:.08s}
+body.ex-fun.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(4) .fv-nav-icon-box{animation-delay:.12s}
+@media(max-width:680px){
+  body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login .fv-nav-label{padding:8px 4px;font-size:13px}
+  body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact{padding:4px}
+  body.ex-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-label{display:none}
+}
+@media(prefers-reduced-motion:reduce){body.ex-fun.fv-shared-nav .fv-header.scrolled .fv-nav-icon-box{animation:none}}
+body.vd-fun #section-overview{margin-top:44px}
+
+
+/* 21 Nov: place tags are one style everywhere: a small spaced capitals label */
+html body.ex-fun .destination-card .destination-tag:not(#_a):not(#_b){font-family:"Instrument Sans","DM Sans",system-ui,sans-serif!important;font-style:normal!important;font-weight:700!important;font-size:11.5px!important;letter-spacing:.14em!important;text-transform:uppercase!important}
+
+/* 21 Nov 2026: text colours darkened to pass 4.5:1 contrast (#7d8c8e→#616d6e, #6b7c7e→#5e6d6e, #e8704f→#b84a2c, #c46a1e→#a05618, #b3740f→#925f0c, #b0601e→#a1581b); icons, lines and backgrounds keep the bright colours. */

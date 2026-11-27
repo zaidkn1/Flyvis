@@ -1,16 +1,21 @@
 <!DOCTYPE html>
+
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Commercial Flight Search &amp; Price Intelligence — Flyvis</title>
-  <meta name="description" content="Search real-time airline fares with live Google Flights scraping, credit card reward perks, and 24/7 AI price tracking." />
-  <link rel="stylesheet" href="css/styles.css?v=230" />
-  <link rel="stylesheet" href="css/flight_wizard.css?v=20261002s" />
-  <link rel="stylesheet" href="css/sidebar.css?v=101" />
-  <link rel="stylesheet" href="css/shadcn_theme.css?v=1" />
-  <link rel="icon" href="assets/brand/flyvis-icon.png" type="image/png" />
-  <style>
+<head><script>/* Clean address: old page names show the new one (keeps ?country= etc). */(function(){try{var m={'index':'/','home':'/','flight-fares':'/flights','visa-detail':'/visa','my-wallet':'/documents'};var p=location.pathname.replace(/\.html$/,'').split('/').pop();if(location.protocol!=='file:'&&m.hasOwnProperty(p))history.replaceState(history.state,'',m[p]+location.search+location.hash);}catch(e){}})();</script><link rel="canonical" href="https://flyvo.co/flights"/>
+<link rel="preload" as="image" href="assets/brand/flight-hero-globe-hires.webp" fetchpriority="high"/>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Find a flight — Flyvo</title>
+<meta content="Search real-time airline fares and lock today's price while Flyvo watches it for you." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&amp;family=Space+Grotesk:wght@600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="css/styles.css?v=20261028brand2" rel="stylesheet">
+<link href="css/flight_wizard.css?v=20261025pie2" rel="stylesheet">
+<link href="css/sidebar.css?v=20261120ly1" rel="stylesheet">
+<link href="css/shadcn_theme.css?v=1" rel="stylesheet"/>
+<link href="assets/brand/flyvo-plane-icon.svg" rel="icon" type="image/svg+xml"/>
+<style>
     html, body {
       overflow-x: clip;
     }
@@ -846,661 +851,13 @@
     }
 
 
-    /* ==========================================================================
-       OTTO THE GROOVY TRAVEL OTTER — CHILLING HOST (STEP 1) & JOURNEY COMPANION
-       Option 1: Already leaning on search card with micro-interactions
-       Option 4: 5-step journey companion with real-time fare intelligence
-       ========================================================================== */
-    .smart-booking-card-centered .flyvis-groovy-otter {
-      display: none;
-      position: absolute;
-      left: -205px;
-      bottom: -8px;
-      width: 230px;
-      height: 335px;
-      z-index: 12;
-      user-select: none;
-      cursor: pointer;
-    }
-
-    @media (min-width: 992px) and (max-width: 1199px) {
-      .smart-booking-card-centered .flyvis-groovy-otter {
-        display: block;
-        width: 185px;
-        height: 270px;
-        left: -165px;
-        bottom: -7px;
-      }
-    }
-
-    @media (min-width: 1200px) {
-      .smart-booking-card-centered .flyvis-groovy-otter {
-        display: block;
-      }
-    }
-
-    .otter-mover {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      animation: otterHostSettle 0.45s cubic-bezier(0.34, 1.35, 0.64, 1) forwards;
-    }
-
-    @keyframes otterHostSettle {
-      0% {
-        opacity: 0;
-        transform: translateY(14px) scale(0.96);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    /* Dynamic Ground Contact Shadow */
-    .otter-ground-shadow {
-      position: absolute;
-      bottom: 2px;
-      left: 12%;
-      width: 76%;
-      height: 16px;
-      background: radial-gradient(ellipse at center, rgba(13, 27, 42, 0.35) 0%, rgba(13, 27, 42, 0.12) 55%, transparent 75%);
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    /* Leaning Pose Against Search Card */
-    .otter-lean-layer {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 10;
-    }
-
-    .otter-lean-img {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: bottom right;
-      pointer-events: none;
-      animation: leanChillIdle 3.8s ease-in-out infinite;
-    }
-
-    @keyframes leanChillIdle {
-      0%, 100% {
-        transform: translateY(0) rotate(0deg);
-      }
-      50% {
-        transform: translateY(-3.5px) rotate(0.6deg);
-      }
-    }
-
-    /* Sunglasses Glint Shine Sweep */
-    .otter-shades-glint {
-      position: absolute;
-      top: 13%;
-      right: 34%;
-      width: 26px;
-      height: 14px;
-      background: linear-gradient(135deg, transparent 20%, rgba(255, 255, 255, 0.85) 50%, transparent 80%);
-      pointer-events: none;
-      opacity: 0;
-      transform: rotate(20deg) translateX(-20px);
-      z-index: 15;
-      animation: glintSweep 4.5s ease-in-out infinite;
-    }
-
-    @keyframes glintSweep {
-      0%, 75%, 100% {
-        opacity: 0;
-        transform: rotate(20deg) translateX(-20px);
-      }
-      80% {
-        opacity: 0.95;
-      }
-      88% {
-        opacity: 0;
-        transform: rotate(20deg) translateX(35px);
-      }
-    }
-
-    /* Step 1 Speech Bubble */
-    .otter-speech-bubble {
-      position: absolute;
-      bottom: calc(100% - 10px);
-      left: 10px;
-      background: #FFFFFF;
-      color: #0D1B2A;
-      border: 1.5px solid #2E7D7E;
-      border-radius: 16px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.35;
-      box-shadow: 0 10px 25px -4px rgba(46, 125, 126, 0.22), 0 4px 10px rgba(0, 0, 0, 0.06);
-      width: 215px;
-      box-sizing: border-box;
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      transition: all 0.3s cubic-bezier(0.34, 1.45, 0.64, 1);
-      z-index: 30;
-    }
-
-    .otter-speech-bubble::after {
-      content: '';
-      position: absolute;
-      bottom: -8px;
-      left: 45px;
-      width: 14px;
-      height: 14px;
-      background: #FFFFFF;
-      border-right: 1.5px solid #2E7D7E;
-      border-bottom: 1.5px solid #2E7D7E;
-      transform: rotate(45deg);
-    }
-
-    .otter-speech-bubble.is-hidden {
-      opacity: 0;
-      transform: translateY(10px) scale(0.85);
-      pointer-events: none;
-    }
-
-    .otter-bubble-text {
-      display: inline-block;
-      margin-right: 14px;
-    }
-
-    .otter-bubble-close {
-      position: absolute;
-      top: 5px;
-      right: 7px;
-      background: none;
-      border: none;
-      font-size: 15px;
-      line-height: 1;
-      color: #94A3B8;
-      cursor: pointer;
-      padding: 2px 4px;
-      border-radius: 4px;
-    }
-
-    .otter-bubble-close:hover {
-      color: #0D1B2A;
-      background: #F1F5F9;
-    }
-
-    /* Playful Click Hop */
-    .flyvis-groovy-otter.is-reacting .otter-mover {
-      animation: reactHop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    @keyframes reactHop {
-      0% { transform: translateY(0) scale(1); }
-      40% { transform: translateY(-16px) scale(1.05, 0.95); }
-      70% { transform: translateY(2px) scale(0.97, 1.03); }
-      100% { transform: translateY(0) scale(1); }
-    }
-
-    /* ==========================================================================
-       OPTION 4: 5-STEP JOURNEY COMPANION WITH FULL CHARACTER RIGS
-       Each step features Otto in a bespoke, silly & meaningful pose!
-       ========================================================================== */
-    .flyvis-step-mascot-card {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      background: linear-gradient(135deg, #F0FDFA 0%, #FFFFFF 60%, #EAF6F6 100%);
-      border: 1.5px solid #99F6E4;
-      border-radius: 18px;
-      padding: 16px 24px;
-      margin-bottom: 22px;
-      box-shadow: 0 4px 18px rgba(46, 125, 126, 0.08);
-      position: relative;
-      overflow: visible;
-      transition: all 0.25s ease;
-      box-sizing: border-box;
-      width: 100%;
-    }
-
-    .flyvis-step-mascot-card:hover {
-      border-color: #2E7D7E;
-      box-shadow: 0 6px 24px rgba(46, 125, 126, 0.14);
-    }
-
-    .otto-mascot-fig-wrap {
-      flex-shrink: 0;
-      width: 135px;
-      height: 165px;
-      position: relative;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .otto-mascot-fig-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: bottom center;
-      filter: drop-shadow(0 8px 14px rgba(13, 27, 42, 0.12));
-      animation: ottoCharacterBob 3.6s ease-in-out infinite;
-      cursor: pointer;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .otto-mascot-fig-img:hover {
-      transform: scale(1.06) rotate(1deg);
-    }
-
-    @keyframes ottoCharacterBob {
-      0%, 100% {
-        transform: translateY(0);
-      }
-      50% {
-        transform: translateY(-5px);
-      }
-    }
-
-    .otto-mascot-bubble-wrap {
-      flex: 1;
-      min-width: 0;
-      position: relative;
-    }
-
-    .otto-mascot-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #0F766E;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      background: #CCFBF1;
-      border: 1px solid #99F6E4;
-      padding: 3.5px 12px;
-      border-radius: 20px;
-      margin-bottom: 8px;
-    }
-
-    .otto-mascot-dialogue {
-      background: #FFFFFF;
-      border: 1.5px solid #2E7D7E;
-      border-radius: 14px;
-      padding: 13px 18px;
-      font-size: 13.5px;
-      line-height: 1.45;
-      color: #1E293B;
-      position: relative;
-      box-shadow: 0 4px 14px rgba(46, 125, 126, 0.1);
-    }
-
-    /* Speech bubble arrow pointer towards Otto */
-    .otto-mascot-dialogue::before {
-      content: '';
-      position: absolute;
-      top: 22px;
-      left: -8px;
-      width: 13px;
-      height: 13px;
-      background: #FFFFFF;
-      border-left: 1.5px solid #2E7D7E;
-      border-bottom: 1.5px solid #2E7D7E;
-      transform: rotate(45deg);
-    }
-
-    .otto-mascot-dialogue strong {
-      color: #0D1B2A;
-      font-weight: 800;
-    }
-
-    /* Confirmed Screen Otto Celebration Card */
-    .otto-confirmed-banner {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 22px;
-      background: linear-gradient(135deg, #ECFDF5 0%, #F0FDFA 60%, #E6FFFA 100%);
-      border: 2px solid #6EE7B7;
-      border-radius: 20px;
-      padding: 18px 26px;
-      max-width: 600px;
-      margin: 0 auto 26px auto;
-      text-align: left;
-      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.12);
-    }
-
-    .otto-confirmed-mascot {
-      width: 120px;
-      height: 145px;
-      object-fit: contain;
-      flex-shrink: 0;
-      filter: drop-shadow(0 6px 16px rgba(16, 185, 129, 0.2));
-      animation: ottoCharacterBob 3.2s ease-in-out infinite;
-    }
-
-    .otto-confirmed-bubble {
-      flex: 1;
-    }
-
-    /* ==========================================================================
-       STEP 2 PERCHED SCOUT MASCOT (Sitting directly on Preferred Departure Card)
-       ========================================================================== */
+    /* Clean Preference Card Wrap (Mascot headroom removed) */
     .otto-perched-departure-card-wrap {
-      position: relative !important;
-      overflow: visible !important;
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
       border-radius: 14px;
-      padding: 26px 20px 20px 20px;
+      padding: 22px 20px 20px 20px;
       margin-bottom: 16px;
-      margin-top: 56px;
-    }
-
-    .otto-perched-scout-container {
-      position: absolute;
-      top: 0;
-      right: 24px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      pointer-events: none;
-      z-index: 15;
-    }
-
-    .otto-perched-bubble-wrap {
-      pointer-events: auto;
-      width: 320px;
-      position: relative;
-      margin-top: -270px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      text-align: left;
-      transition: all 0.25s ease;
-    }
-
-    .otto-perched-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #0F766E;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      background: #CCFBF1;
-      border: 1px solid #99F6E4;
-      padding: 2.5px 10px;
-      border-radius: 20px;
-      margin-bottom: 6px;
-      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.08);
-    }
-
-    .otto-perched-dialogue {
-      background: #FFFFFF;
-      border: 1.5px solid #2E7D7E;
-      border-radius: 14px;
-      padding: 9px 13px;
-      font-size: 12px;
-      line-height: 1.4;
-      color: #1E293B;
-      position: relative;
-      box-shadow: 0 4px 18px rgba(46, 125, 126, 0.12);
-    }
-
-    /* Dialogue bubble arrow pointing right towards perched Otto */
-    .otto-perched-dialogue::after {
-      content: '';
-      position: absolute;
-      top: 65%;
-      right: -7px;
-      transform: translateY(-50%) rotate(45deg);
-      width: 12px;
-      height: 12px;
-      background: #FFFFFF;
-      border-top: 1.5px solid #2E7D7E;
-      border-right: 1.5px solid #2E7D7E;
-    }
-
-    .otto-perched-dialogue strong {
-      color: #0D1B2A;
-      font-weight: 800;
-    }
-
-    .otto-perched-figure-wrap {
-      pointer-events: auto;
-      width: 135px;
-      height: 165px;
-      position: relative;
-      /* Sitting contact line (shorts at 75% height) aligns flush with card's top border */
-      margin-top: -124px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .otto-perched-figure-wrap:hover .otto-scout-head-pivot {
-      transform: translateY(-2px) scale(1.03);
-    }
-
-    .otto-perched-figure-wrap.is-reacting .otto-scout-head-pivot {
-      animation: ottoHeadReact 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .otto-rig-body {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      z-index: 2; /* In front so collar & sleeve overlap neck & arm */
-      pointer-events: none;
-      filter: drop-shadow(0 6px 14px rgba(13, 27, 42, 0.16));
-    }
-
-    .otto-scout-head-pivot {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1; /* Tucked behind collar & sleeve */
-      transform-origin: 47.7% 35.9%;
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-      pointer-events: none;
-    }
-
-    .otto-rig-head {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      filter: drop-shadow(0 4px 10px rgba(13, 27, 42, 0.12));
-    }
-
-    @keyframes ottoHeadReact {
-      0% { transform: scale(1); }
-      40% { transform: scale(1.1) translateY(-6px) rotate(-6deg); }
-      75% { transform: scale(0.98) translateY(1px) rotate(2deg); }
-      100% { transform: scale(1) translateY(0); }
-    }
-
-    /* ==========================================================================
-       OTTO SCOUT LASER TARGETING & PREFERENCE ACTIVATION SYSTEM
-       ========================================================================== */
-    /* Target lock reticle pulse on clicked preference card */
-    .nomadiq-dep-card.otto-target-locked,
-    .nomadiq-stop-row.otto-target-locked {
-      outline: 2px dashed #2DD4BF !important;
-      outline-offset: 2px;
-      box-shadow: 0 0 16px rgba(45, 212, 191, 0.6) !important;
-      transition: all 0.15s ease;
-    }
-
-    /* Card activation punch on shutter snapshot lock */
-    .nomadiq-dep-card.otto-card-activated,
-    .nomadiq-stop-row.otto-card-activated {
-      animation: ottoCardSnapshotImpact 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    @keyframes ottoCardSnapshotImpact {
-      0% {
-        transform: scale(0.96);
-        box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.85);
-      }
-      35% {
-        transform: scale(1.045);
-        box-shadow: 0 0 24px rgba(45, 212, 191, 0.75), inset 0 0 10px rgba(45, 212, 191, 0.25);
-        border-color: #2DD4BF !important;
-      }
-      70% {
-        transform: scale(0.99);
-      }
-      100% {
-        transform: scale(1);
-        box-shadow: 0 4px 14px rgba(46, 125, 126, 0.15);
-      }
-    }
-
-    /* Full-screen SVG Spotlight & Viewfinder Overlay */
-    .otto-spotlight-overlay-svg,
-    .otto-laser-overlay-svg {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 999999;
-      overflow: visible;
-    }
-
-    /* Viewfinder HUD Reticle Animation */
-    .otto-viewfinder-reticle {
-      animation: ottoVfFocus 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      transform-origin: center;
-    }
-
-    @keyframes ottoVfFocus {
-      0% { transform: scale(1.35) rotate(-14deg); opacity: 0; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-
-    /* Shutter Flash Burst */
-    .otto-shutter-flash {
-      animation: ottoShutterBurst 0.32s ease-out forwards;
-      transform-origin: center;
-    }
-
-    @keyframes ottoShutterBurst {
-      0% { transform: scale(0.2); opacity: 1; }
-      45% { transform: scale(1.4); opacity: 0.95; }
-      100% { transform: scale(2.2); opacity: 0; }
-    }
-
-    .otto-shutter-flash-ring {
-      animation: ottoShutterRing 0.36s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
-      transform-origin: center;
-    }
-
-    @keyframes ottoShutterRing {
-      0% { transform: scale(0.4); opacity: 0.9; }
-      60% { transform: scale(1.6); opacity: 0.5; }
-      100% { transform: scale(2.6); opacity: 0; }
-    }
-
-    @media (max-width: 991px) {
-      .otto-perched-bubble-wrap {
-        width: 250px;
-        margin-bottom: 25px;
-      }
-      .otto-perched-dialogue {
-        font-size: 11.5px;
-        padding: 8px 12px;
-      }
-      .otto-perched-figure-wrap {
-        width: 125px;
-        height: 153px;
-        margin-top: -115px;
-      }
-      #pref-departure-date {
-        margin-right: 135px !important;
-      }
-    }
-
-    @media (max-width: 767px) {
-      .flyvis-step-mascot-card {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        padding: 16px;
-        gap: 12px;
-      }
-      .otto-mascot-fig-wrap {
-        width: 105px;
-        height: 130px;
-      }
-      .otto-mascot-dialogue::before {
-        top: -7px;
-        left: 50%;
-        margin-left: -6px;
-        border-left: none;
-        border-bottom: 1.5px solid #2E7D7E;
-        border-right: 1.5px solid #2E7D7E;
-        transform: rotate(-45deg);
-      }
-      .otto-confirmed-banner {
-        flex-direction: column;
-        text-align: center;
-      }
-      .otto-perched-departure-card-wrap {
-        margin-top: 18px;
-        padding: 16px 14px;
-        overflow: visible;
-      }
-      .otto-perched-scout-container {
-        position: static;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 16px;
-        pointer-events: auto;
-      }
-      .otto-perched-bubble-wrap {
-        width: 100%;
-        margin-top: 0 !important;
-        margin-bottom: 0 !important;
-        align-items: center;
-        text-align: center;
-      }
-      .otto-perched-dialogue {
-        font-size: 12px;
-        text-align: center;
-      }
-      .otto-perched-dialogue::after {
-        display: none;
-      }
-      .otto-perched-figure-wrap {
-        margin-top: 0 !important;
-        width: 110px;
-        height: 135px;
-      }
-      #pref-departure-date {
-        margin-right: 0 !important;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .otter-mover, .otter-lean-img, .otter-shades-glint, .otto-mascot-fig-img, .otto-confirmed-mascot {
-        animation: none !important;
-      }
     }
 
     .smart-hero-trust-bar {
@@ -1846,7 +1203,7 @@
       grid-template-columns: 1fr 1.15fr;
       gap: 24px;
       align-items: flex-start;
-      margin-top: 130px; /* Clean breathing headroom for Lockmaster Otto */
+      margin-top: 16px;
     }
 
     .smart-step3-intel-card {
@@ -1965,1117 +1322,1094 @@
       }
     }
   </style>
-</head>
-<body class="flight-engine-wrapper">
+<link href="css/flight_landing.css?v=20261124im1" rel="stylesheet"/>
+<link href="css/flight_preferences.css?v=20261027refine2" rel="stylesheet"/>
+<link href="css/flight_choice.css?v=20261027compact1" rel="stylesheet"/>
+<link href="css/flight_review.css?v=20261126hq2" rel="stylesheet"/>
+<link href="css/flight_results_search.css?v=20261027searchbar1" rel="stylesheet"/>
+<link href="css/flight_ui_polish.css?v=20261027contrast1" rel="stylesheet"/>
+<link href="css/flight_brand.css?v=20261029bare-search1" rel="stylesheet"/>
+<link href="css/flight_traveler.css?v=20261121ct1" rel="stylesheet"/>
+</link></link></link><link href="css/site-header.css?v=20261121ct1" rel="stylesheet"/><link href="css/flight-results-refresh.css?v=20261120oy1" rel="stylesheet"/>
+<link rel="stylesheet" href="css/brand-logo.css?v=20261121bn1"/><link rel="stylesheet" href="css/flight-payment.css?v=20261126pl1"/><link rel="stylesheet" href="css/flight-results-v2.css?v=20261120oy1"/><link rel="stylesheet" href="css/flight-landing-fun.css?v=20261124im1"/><link rel="stylesheet" href="css/flight-review-fun.css?v=20261121ct1"/><link rel="stylesheet" href="css/fv-motion.css?v=20261101fm3"/><link rel="stylesheet" href="css/calm-type.css?v=20261102ct3"/><link href="css/fv-fares.css?v=20261120oy1" rel="stylesheet"/>
+<link href="css/fv-mobile.css?v=20261120oy1" rel="stylesheet"/>
+<link href="css/fv-search-fix.css?v=20261107r88" rel="stylesheet"/><link href="css/flight-results-phone.css?v=20261118rp1" rel="stylesheet"/>
+<link rel="stylesheet" href="css/fv-group-fares.css?v=20261121ct1"/><link rel="stylesheet" href="css/fv-visa-hint.css?v=20261121ct1"/></head>
+<body class="flight-engine-wrapper fv-shared-nav">
+<!-- 1. NAVIGATION BAR (Unified: Site Nav on Step 1, Direct Booking Stepper on Steps 2-5) -->
+<div id="flyvis-header-mount"></div><nav class="navbar" id="navbar">
+<div class="nav-inner nav-inner-corner">
+<!-- Standard Left Logo wrapper (Step 1) -->
 
-  <!-- 1. NAVIGATION BAR -->
-  <nav class="navbar" id="navbar">
-    <div class="nav-inner nav-inner-corner">
-      <!-- Corner Logo with 3-Dash Trigger -->
-      <div class="nav-logo-wrapper">
-        <button type="button" class="btn-sidebar-trigger" onclick="toggleFlyvisSidebar()" aria-label="Open Menu" title="Open Menu">
-          <span></span><span></span><span></span>
-        </button>
-        <a href="index.html" class="nav-logo" aria-label="Flyvis Home">
-          <img src="assets/brand/flyvis-icon.png" alt="Flyvis Logo" class="nav-logo-icon" />
-          <div class="nav-logo-text">
-            <span class="nav-logo-brand">Flyv<span style="color:#2E7D7E;">i</span>s</span>
-            <span class="nav-logo-tagline">Flight, Visa, Sorted.</span>
-          </div>
-        </a>
-      </div>
-      
-      <!-- Floating Center Navigation Pill -->
-      <div class="nav-pill-center">
-        <ul class="nav-links">
-          <li><a href="index.html" id="nav-home">Explore</a></li>
-          <li><a href="visas.html" id="nav-visas">Visa</a></li>
-          <li><a href="dummy-ticket.html" id="nav-dummy">Dummy Ticket</a></li>
-          <li><a href="flight-fares.html" class="active" id="nav-fares">Flight Fares</a></li>
-        </ul>
-      </div>
+<!-- Funnel Top-Left Back Button (Steps 2-5) -->
+<div class="nav-funnel-left" id="nav-funnel-left" style="display:none;">
+<button aria-label="Back to previous step" class="funnel-top-back-btn" onclick="handleFunnelTopBack()" title="Back to previous step" type="button">
+<svg fill="none" height="15" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="15"><polyline points="15 18 9 12 15 6"></polyline></svg>
+</button>
+<a aria-label="Flyvo Home" class="nav-logo-mini" href="/" title="Flyvo Home">
+<img class="flyvis-wordmark" src="assets/brand/flyvo-wordmark.svg" width="180" height="45" alt="Flyvo"/>
+</a>
+</div>
+<!-- Floating Center Navigation Pill (Step 1 only) -->
 
-      <!-- Right Actions -->
-      <div class="nav-right" style="display:flex; align-items:center; gap:12px;">
-        <div id="nav-auth-container"></div>
-        <a href="https://wa.me/919207021258?text=Hi%20Flyvis%2C%20I%20would%20like%20assistance%20with%20my%20travel%20and%20visa" target="_blank" class="nav-cta-btn" id="nav-cta-whatsapp">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
-          WhatsApp Us
-        </a>
-        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
-      </div>
-    </div>
-  </nav>
+<!-- Direct Header Booking Stepper (Replaces header on Steps 2-5, written directly, NO card box!) -->
+<div class="smart-funnel-steps-bar direct-header-stepper" id="smart-funnel-steps-bar" style="display:none;">
+<!-- Step 1 -->
+<div class="smart-funnel-step active" id="smart-step-ind-1" onclick="goToFunnelStep(1)" title="Go back to Route &amp; Dates">
+<div class="smart-step-badge" id="smart-badge-1">1</div>
+<div class="smart-step-text">
+<span class="smart-step-title">Route &amp; Dates</span>
+<span class="smart-step-sub" id="header-step1-sub">Origin &amp; Destination</span>
+</div>
+</div>
+<div class="smart-step-divider"></div>
+<!-- Step 2 -->
+<div class="smart-funnel-step" id="smart-step-ind-2" onclick="goToFunnelStep(2)">
+<div class="smart-step-badge" id="smart-badge-2">2</div>
+<div class="smart-step-text">
+<span class="smart-step-title">Flight options</span>
+<span class="smart-step-sub">Compare &amp; select</span>
+</div>
+</div>
+<div class="smart-step-divider"></div>
+<!-- Step 3 -->
+<div class="smart-funnel-step" id="smart-step-ind-3" onclick="goToFunnelStep(3)">
+<div class="smart-step-badge" id="smart-badge-3">3</div>
+<div class="smart-step-text">
+<span class="smart-step-title">Review flight</span>
+<span class="smart-step-sub">Your selected itinerary</span>
+</div>
+</div>
+<div class="smart-step-divider"></div>
+<!-- Step 4 -->
+<div class="smart-funnel-step" id="smart-step-ind-4" onclick="goToFunnelStep(4)">
+<div class="smart-step-badge" id="smart-badge-4">4</div>
+<div class="smart-step-text">
+<span class="smart-step-title">Traveller Details</span>
+<span class="smart-step-sub">Passengers &amp; contact</span>
+</div>
+</div>
+<div class="smart-step-divider"></div>
+<!-- Step 5 -->
+<div class="smart-funnel-step" id="smart-step-ind-5" onclick="goToFunnelStep(5)">
+<div class="smart-step-badge" id="smart-badge-5">5</div>
+<div class="smart-step-text">
+<span class="smart-step-title">Payment</span>
+<span class="smart-step-sub">UPI or card</span>
+</div>
+</div>
+</div>
+<!-- Right Actions -->
 
-  <div class="mobile-nav" id="mobile-nav">
-    <a href="index.html">Explore</a>
-    <a href="visas.html">Visa</a>
-    <a href="dummy-ticket.html">Dummy Ticket</a>
-    <a href="flight-fares.html">Flight Fares</a>
-    <a href="index.html#testimonials">Reviews</a>
-    <div id="mobile-nav-auth"></div>
-  </div>
+</div>
+</nav>
 
-  <!-- 2. SMART FLIGHT BOOKING FUNNEL (5-STEP STREAMLINED FLOW) -->
-  <div class="smart-funnel-wrapper">
-
-    <!-- 5-STEP PROGRESS BAR (Hidden on Step 1, displayed on Steps 2-5) -->
-    <div class="smart-funnel-steps-bar" id="smart-funnel-steps-bar" style="display:none;">
-      <!-- Step 1 -->
-      <div class="smart-funnel-step active" id="smart-step-ind-1" onclick="goToFunnelStep(1)">
-        <div class="smart-step-badge" id="smart-badge-1">1</div>
-        <div class="smart-step-text">
-          <span class="smart-step-title">Route &amp; Dates</span>
-          <span class="smart-step-sub">Origin &amp; Destination</span>
-        </div>
-      </div>
-
-      <div class="smart-step-divider"></div>
-
-      <!-- Step 2 -->
-      <div class="smart-funnel-step" id="smart-step-ind-2" onclick="goToFunnelStep(2)">
-        <div class="smart-step-badge" id="smart-badge-2">2</div>
-        <div class="smart-step-text">
-          <span class="smart-step-title">Preferences</span>
-          <span class="smart-step-sub">Window &amp; Baggage</span>
-        </div>
-      </div>
-
-      <div class="smart-step-divider"></div>
-
-      <!-- Step 3 -->
-      <div class="smart-funnel-step" id="smart-step-ind-3" onclick="goToFunnelStep(3)">
-        <div class="smart-step-badge" id="smart-badge-3">3</div>
-        <div class="smart-step-text">
-          <span class="smart-step-title">Lowest Fare</span>
-          <span class="smart-step-sub">Optimal Benchmark</span>
-        </div>
-      </div>
-
-      <div class="smart-step-divider"></div>
-
-      <!-- Step 4 -->
-      <div class="smart-funnel-step" id="smart-step-ind-4" onclick="goToFunnelStep(4)">
-        <div class="smart-step-badge" id="smart-badge-4">4</div>
-        <div class="smart-step-text">
-          <span class="smart-step-title">Traveler Details</span>
-          <span class="smart-step-sub">Passport &amp; KYC</span>
-        </div>
-      </div>
-
-      <div class="smart-step-divider"></div>
-
-      <!-- Step 5 -->
-      <div class="smart-funnel-step" id="smart-step-ind-5" onclick="goToFunnelStep(5)">
-        <div class="smart-step-badge" id="smart-badge-5">5</div>
-        <div class="smart-step-text">
-          <span class="smart-step-title">Payment</span>
-          <span class="smart-step-sub">Instant Issuance</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ======================================================== -->
-    <!-- STEP 1 PANE: ROUTE, DATES, CABIN & PASSENGERS            -->
-    <!-- ======================================================== -->
-    <div id="smart-pane-1" class="smart-funnel-pane">
-      <div class="smart-hero-centered-layout">
-        
-        <!-- Centered Header: Tag, Title & Subtitle -->
-        <div class="smart-hero-header-center">
-          <div class="nomadiq-pill-tag">
-            <span class="nomadiq-pill-tag-dot"></span>
-            <span>Intelligent Autonomous Flight Hedging</span>
-          </div>
-
-          <h1 class="nomadiq-hero-title">Stop overpaying for flights</h1>
-          
-          <p class="nomadiq-hero-sub">
-            Flyvis scans live carrier inventory 24/7, benchmarks against standard retail fares, and locks your lowest fare with 100% price protection.
-          </p>
-        </div>
-
-        <!-- Centered Modern Smart Flight Selector Card -->
-        <div class="nomadiq-booking-card smart-booking-card-centered">
-          <!-- Groovy Travel Otter Mascot (Step 1 Chilling Host) -->
-          <div class="flyvis-groovy-otter" id="flyvis-groovy-otter" aria-label="Otto the Groovy Travel Otter" title="Otto the Groovy Travel Otter">
-            <div class="otter-speech-bubble" id="otter-speech-bubble">
-              <span class="otter-bubble-text">Ready to fly? Let's lock your lowest fare! ✈️</span>
-              <button type="button" class="otter-bubble-close" onclick="dismissOtterBubble(event)" title="Dismiss">&times;</button>
-            </div>
-            <div class="otter-mover">
-              <div class="otter-ground-shadow"></div>
-              <div class="otter-lean-layer">
-                <img src="assets/mascot/otter_lean.png" class="otter-lean-img" alt="Otto Leaning" draggable="false" />
-                <div class="otter-shades-glint"></div>
-              </div>
-            </div>
-          </div>
-          <!-- Card Top Bar: Trip Controls (One-way / Round-trip & Cabin Class) -->
-          <div class="nomadiq-card-topbar">
-            <div class="ota-trip-controls">
-              <!-- Trip Type Selector -->
-              <div class="fv-custom-dropdown" id="dropdown-wrap-trip-type">
-                <button type="button" class="fv-dropdown-trigger" id="btn-trip-type" onclick="toggleFvDropdown('trip-type', event)">
-                  <span id="label-trip-type">One-way</span>
-                  <svg class="chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
-                </button>
-                <div class="fv-dropdown-menu" id="menu-trip-type" style="display:none;">
-                  <div class="fv-dropdown-item selected" data-val="oneway" onclick="selectFvTripType('oneway', 'One-way')">
-                    <span>One-way</span>
-                    <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
-                  </div>
-                  <div class="fv-dropdown-item" data-val="roundtrip" onclick="selectFvTripType('roundtrip', 'Round-trip')">
-                    <span>Round-trip</span>
-                    <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
-                  </div>
-                </div>
-              </div>
-
-              <span style="color:#CBD5E1;">•</span>
-
-              <!-- Cabin Class Selector -->
-              <div class="fv-custom-dropdown" id="dropdown-wrap-cabin">
-                <button type="button" class="fv-dropdown-trigger" id="btn-cabin" onclick="toggleFvDropdown('cabin', event)">
-                  <span id="label-cabin">Economy</span>
-                  <svg class="chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
-                </button>
-                <div class="fv-dropdown-menu" id="menu-cabin" style="display:none;">
-                  <div class="fv-dropdown-item selected" data-val="economy" onclick="selectFvCabin('economy', 'Economy')">
-                    <span>Economy</span>
-                    <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
-                  </div>
-                  <div class="fv-dropdown-item" data-val="premium_economy" onclick="selectFvCabin('premium_economy', 'Premium Economy')">
-                    <span>Premium Economy</span>
-                    <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
-                  </div>
-                  <div class="fv-dropdown-item" data-val="business" onclick="selectFvCabin('business', 'Business Class')">
-                    <span>Business Class</span>
-                    <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Stacked Origin & Destination with Floating Swap -->
-          <div class="nomadiq-route-stack">
-            <!-- FROM Field -->
-            <div class="nomadiq-route-box" id="box-orig-field" onclick="document.getElementById('ota-orig-input').focus()">
-              <div class="nomadiq-route-tag">FROM</div>
-              <div class="nomadiq-route-row">
-                <svg class="nomadiq-plane-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.5"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/></svg>
-                <div class="nomadiq-input-city-wrap">
-                  <input type="text" id="ota-orig-input" class="nomadiq-city-input" value="New Delhi" autocomplete="off" oninput="handleAirportSearch(this.value, 'orig')" onfocus="this.select(); handleAirportSearch('', 'orig')" />
-                  <span class="nomadiq-iata-badge" id="ota-orig-code-badge">DEL</span>
-                </div>
-                <input type="hidden" id="ota-orig-code" value="DEL" />
-              </div>
-              <div class="nomadiq-airport-subname" id="ota-orig-subname">Indira Gandhi International Airport</div>
-              <div class="airport-dropdown-menu" id="orig-airport-dropdown"></div>
-            </div>
-
-            <!-- Floating Swap Button (Overlapping boundary) -->
-            <button type="button" class="nomadiq-swap-floating-btn" onclick="swapOtaRoute()" title="Swap Origin &amp; Destination">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <path d="M7 16V4M7 4L3 8M7 4L11 8M17 8V20M17 20L21 16M17 20L13 16"/>
-              </svg>
-            </button>
-
-            <!-- TO Field -->
-            <div class="nomadiq-route-box" id="box-dest-field" onclick="document.getElementById('ota-dest-input').focus()">
-              <div class="nomadiq-route-tag">TO</div>
-              <div class="nomadiq-route-row">
-                <svg class="nomadiq-plane-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.5" style="transform: rotate(90deg);"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/></svg>
-                <div class="nomadiq-input-city-wrap">
-                  <input type="text" id="ota-dest-input" class="nomadiq-city-input" value="Dubai" autocomplete="off" oninput="handleAirportSearch(this.value, 'dest')" onfocus="this.select(); handleAirportSearch('', 'dest')" />
-                  <span class="nomadiq-iata-badge" id="ota-dest-code-badge">DXB</span>
-                </div>
-                <input type="hidden" id="ota-dest-code" value="DXB" />
-              </div>
-              <div class="nomadiq-airport-subname" id="ota-dest-subname">Dubai International Airport</div>
-              <div class="airport-dropdown-menu" id="dest-airport-dropdown"></div>
-            </div>
-          </div>
-
-          <!-- Departure & Travelers Pill Grid -->
-          <div class="nomadiq-pills-row" id="nomadiq-pills-row">
-            <!-- Departure Date Pill -->
-            <div class="nomadiq-pill-box" id="ota-dep-box" onclick="openFvCalendar('departure', event)">
-              <div class="nomadiq-pill-top">DEPARTURE</div>
-              <div class="nomadiq-pill-main">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span id="ota-dep-display" class="nomadiq-pill-val">Sun, 25 Oct 2026</span>
-                <input type="hidden" id="ota-departure-date" value="2026-10-25" />
-              </div>
-            </div>
-
-            <!-- Return Date Pill (hidden unless round-trip) -->
-            <div class="nomadiq-pill-box" id="ota-return-box" style="display:none;" onclick="openFvCalendar('return', event)">
-              <div class="nomadiq-pill-top">RETURN</div>
-              <div class="nomadiq-pill-main">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span id="ota-ret-display" class="nomadiq-pill-val" style="color:var(--fv-muted);">+ Add Return</span>
-                <input type="hidden" id="ota-return-date" value="" />
-              </div>
-            </div>
-
-            <!-- Travelers Pill -->
-            <div class="nomadiq-pill-box" id="dropdown-wrap-travelers" onclick="toggleFvDropdown('travelers', event)">
-              <div class="nomadiq-pill-top">TRAVELERS</div>
-              <div class="nomadiq-pill-main">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                <span id="label-travelers" class="nomadiq-pill-val">1 Adult</span>
-              </div>
-
-              <!-- Passenger Stepper Popover -->
-              <div class="fv-dropdown-menu fv-passenger-popover align-right" id="menu-travelers" style="display:none;" onclick="event.stopPropagation()">
-                <div class="fv-stepper-row">
-                  <div>
-                    <div class="fv-stepper-label-title">Adults</div>
-                    <div class="fv-stepper-label-sub">Age 12+ years</div>
-                  </div>
-                  <div class="fv-stepper-controls">
-                    <button type="button" class="fv-step-btn" id="btn-step-minus-adults" onclick="stepPassenger('adults', -1)">−</button>
-                    <span class="fv-step-val" id="count-adults">1</span>
-                    <button type="button" class="fv-step-btn" onclick="stepPassenger('adults', 1)">+</button>
-                  </div>
-                </div>
-                <div class="fv-stepper-row">
-                  <div>
-                    <div class="fv-stepper-label-title">Children</div>
-                    <div class="fv-stepper-label-sub">Age 2–11 years</div>
-                  </div>
-                  <div class="fv-stepper-controls">
-                    <button type="button" class="fv-step-btn" id="btn-step-minus-children" onclick="stepPassenger('children', -1)">−</button>
-                    <span class="fv-step-val" id="count-children">0</span>
-                    <button type="button" class="fv-step-btn" onclick="stepPassenger('children', 1)">+</button>
-                  </div>
-                </div>
-                <div class="fv-stepper-row">
-                  <div>
-                    <div class="fv-stepper-label-title">Infants</div>
-                    <div class="fv-stepper-label-sub">Under 2 years</div>
-                  </div>
-                  <div class="fv-stepper-controls">
-                    <button type="button" class="fv-step-btn" id="btn-step-minus-infants" onclick="stepPassenger('infants', -1)">−</button>
-                    <span class="fv-step-val" id="count-infants">0</span>
-                    <button type="button" class="fv-step-btn" onclick="stepPassenger('infants', 1)">+</button>
-                  </div>
-                </div>
-                <div style="text-align:right; margin-top:12px; padding-top:8px; border-top:1px solid #F1F5F9;">
-                  <button type="button" class="btn-ota-track" style="padding:5px 14px; font-size:12px;" onclick="closeAllFvDropdowns()">Done</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Calendar Popover (Placed inside the pills row) -->
-            <div class="fv-calendar-popover" id="flyvis-calendar-popover" style="display:none;" onclick="event.stopPropagation()">
-              <div class="fv-cal-presets-strip">
-                <div class="fv-cal-preset-pill" onclick="selectCalendarPreset(0)">Today</div>
-                <div class="fv-cal-preset-pill" onclick="selectCalendarPreset(1)">Tomorrow</div>
-                <div class="fv-cal-preset-pill" onclick="selectCalendarPreset('weekend')">Weekend</div>
-                <div class="fv-cal-preset-pill" onclick="selectCalendarPreset(7)">+7 Days</div>
-                <div class="fv-cal-preset-pill" onclick="selectCalendarPreset(14)">+14 Days</div>
-              </div>
-              
-              <div class="fv-cal-month-nav">
-                <button type="button" class="fv-cal-nav-btn" onclick="changeCalendarMonth(-1)">&lsaquo;</button>
-                <div class="fv-cal-month-title" id="cal-month-title">September 2026</div>
-                <button type="button" class="fv-cal-nav-btn" onclick="changeCalendarMonth(1)">&rsaquo;</button>
-              </div>
-
-              <div class="fv-cal-weekdays-grid">
-                <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
-              </div>
-
-              <div class="fv-cal-days-grid" id="cal-days-grid">
-                <!-- Rendered by JS -->
-              </div>
-            </div>
-          </div>
-
-          <!-- Big SMART BOOKING CTA Button -->
-          <button type="button" class="nomadiq-btn-smart-booking" onclick="handleStep1Continue()">
-            <span>SMART BOOKING</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-          </button>
-        </div>
-
-        <!-- Centered Trust Proof & Feature Strip Below the Card -->
-        <div class="smart-hero-trust-bar">
-          <div class="smart-trust-item">
-            <span class="smart-trust-val val-green">₹3,400+</span>
-            <span class="smart-trust-label">Avg Saved per Booking</span>
-          </div>
-
-          <span class="smart-trust-sep">•</span>
-
-          <div class="smart-trust-item">
-            <span class="smart-trust-val val-navy">100%</span>
-            <span class="smart-trust-label">Price Lock Guarantee</span>
-          </div>
-
-          <span class="smart-trust-sep">•</span>
-
-          <div class="smart-trust-item smart-trust-badge">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span>Zero Look-to-Book Penalty</span>
-          </div>
-
-          <span class="smart-trust-sep">•</span>
-
-          <div class="smart-trust-item smart-trust-badge">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            <span>Instant Airline PNR</span>
-          </div>
-
-          <span class="smart-trust-sep">•</span>
-
-          <div class="smart-trust-item smart-trust-badge">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            <span>Standard Retail Parity</span>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- ======================================================== -->
-    <!-- STEP 2 PANE: TRAVEL PREFERENCES & SAFEGUARDS             -->
-    <!-- ======================================================== -->
-    <div id="smart-pane-2" class="smart-funnel-pane" style="display:none;">
-      <div class="smart-card">
-        
-        <div class="smart-route-summary-bar">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <div style="width:32px; height:32px; border-radius:50%; background:#2E7D7E; color:#FFF; display:flex; align-items:center; justify-content:center;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/></svg>
-            </div>
-            <div>
-              <div style="font-size:14px; font-weight:800; color:#0D1B2A;" id="smart-pref-route-summary">New Delhi (DEL) &rarr; Dubai (DXB)</div>
-              <div style="font-size:11.5px; color:#64748B;" id="smart-pref-details-summary">Thu, 17 Sep 2026 &bull; 1 Passenger &bull; Economy</div>
-            </div>
-          </div>
-          <button type="button" onclick="goToFunnelStep(1)" style="background:none; border:none; color:#2E7D7E; font-size:12px; font-weight:700; cursor:pointer; text-decoration:underline;">
-            Change Route
-          </button>
-        </div>
-
-        <div class="smart-card-header" style="max-width: 520px; margin-bottom: 22px;">
-          <h2 class="smart-card-title">Set Your Travel Preferences</h2>
-          <p class="smart-card-sub">Choose your preferred departure window, maximum stops, airlines, and baggage allowance. We will find and lock the lowest fare matching these criteria.</p>
-        </div>
-
-        <!-- 1. Preferred Departure Window (Perched Mascot on top border) -->
-        <div class="otto-perched-departure-card-wrap">
-          
-          <!-- Otto Perched Scout Mascot Component (Step 2) -->
-          <div class="otto-perched-scout-container" id="otto-companion-step-2">
-            <div class="otto-perched-bubble-wrap">
-              <div class="otto-perched-badge">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <span>Otto &bull; Flight Scout Radar</span>
-              </div>
-              <div class="otto-perched-dialogue" id="otto-bubble-step-2">
-                Scanning carrier skies with my telescope! Choosing <strong>Any Time</strong> lets me grab sudden flash drops. Pick your preferred departure slot below and watch me adjust my radar! 🔭
-              </div>
-            </div>
-            
-            <div class="otto-perched-figure-wrap" id="otto-scout-figure-wrap" onclick="triggerOttoReaction('step2')" title="Otto the Scout &bull; Click any departure preference to adjust radar!">
-              <!-- Grounded Static Body Base (shorts, sitting legs, tail, pocketwatch) -->
-              <img src="assets/mascot/step2_scout_body_base.png" class="otto-perched-figure-img otto-rig-body" id="otto-scout-body" alt="Otto Perched Body" />
-              
-              <!-- Articulated Head & Spyglass Arm (pivots around neck/shoulder socket) -->
-              <div class="otto-scout-head-pivot" id="otto-scout-head-pivot">
-                <img src="assets/mascot/step2_scout_head_arm.png" class="otto-perched-figure-img otto-rig-head" id="otto-scout-head" alt="Otto Aiming Head and Scope" />
-                <div id="otto-scope-lens-anchor" style="position: absolute; left: 7.7%; top: 13.7%; width: 2px; height: 2px; pointer-events: none; opacity: 0;"></div>
-              </div>
-            </div>
-          </div>
-
-          <div style="display:flex; align-items:center; gap:12px; margin-bottom:22px; position:relative; z-index:2; flex-wrap:wrap;">
-            <div style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; color:#0D1B2A;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span>Preferred Departure Window</span>
-            </div>
-            <span style="color:#CBD5E1;">&bull;</span>
-            <span id="pref-departure-date" style="font-size:12.5px; font-weight:700; color:#0F766E; background:#F0FDFA; border:1px solid #CCFBF1; padding:3px 10px; border-radius:12px;">September 17, 2026</span>
-          </div>
-
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(115px, 1fr)); gap:10px;" id="departure-slots-container">
-            <!-- Any Time -->
-            <div class="nomadiq-dep-card active" onclick="setNomadiqDepartureTime('any')" id="nomadiq-dep-any" style="border:2px solid #2E7D7E; background:#EAF6F6; border-radius:12px; padding:14px 10px; text-align:center; cursor:pointer; position:relative;">
-              <span style="position:absolute; top:6px; right:6px; font-size:8.5px; font-weight:800; background:#CCFBF1; color:#0F766E; padding:2px 5px; border-radius:4px; text-transform:uppercase;">DEFAULT</span>
-              <div style="font-size:20px; color:#2E7D7E; margin-bottom:4px;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.272-8-12.355-8-5.096 0-5.096 8 0 8 5.095 0 7.272-8 12.355-8z"/></svg>
-              </div>
-              <div style="font-size:13px; font-weight:800; color:#0D1B2A;">Any Time</div>
-              <div style="font-size:10.5px; color:#64748B; margin-top:2px;">All departures</div>
-            </div>
-
-            <!-- Midnight -->
-            <div class="nomadiq-dep-card" onclick="setNomadiqDepartureTime('midnight')" id="nomadiq-dep-midnight" style="border:1.5px solid #E2E8F0; background:#FFFFFF; border-radius:12px; padding:14px 10px; text-align:center; cursor:pointer;">
-              <div style="font-size:20px; color:#94A3B8; margin-bottom:4px;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-              </div>
-              <div style="font-size:13px; font-weight:800; color:#0D1B2A;">Midnight</div>
-              <div style="font-size:10px; color:#64748B; margin-top:2px;">12AM - 4AM</div>
-              <div id="nomadiq-price-midnight" style="font-size:11px; font-weight:700; color:#94A3B8; margin-top:4px;">Checking...</div>
-            </div>
-
-            <!-- Early Morning -->
-            <div class="nomadiq-dep-card" onclick="setNomadiqDepartureTime('early_morning')" id="nomadiq-dep-early_morning" style="border:1.5px solid #E2E8F0; background:#FFFFFF; border-radius:12px; padding:14px 10px; text-align:center; cursor:pointer;">
-              <div style="font-size:20px; color:#D97706; margin-bottom:4px;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M4.93 4.93l2.83 2.83M2 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><path d="M12 8a4 4 0 1 1 0 8"/></svg>
-              </div>
-              <div style="font-size:13px; font-weight:800; color:#0D1B2A;">Early Morning</div>
-              <div style="font-size:10px; color:#64748B; margin-top:2px;">4AM - 8AM</div>
-              <div id="nomadiq-price-early_morning" style="font-size:12px; font-weight:800; color:#059669; margin-top:4px;">—</div>
-            </div>
-
-            <!-- Morning -->
-            <div class="nomadiq-dep-card" onclick="setNomadiqDepartureTime('morning')" id="nomadiq-dep-morning" style="border:1.5px solid #E2E8F0; background:#FFFFFF; border-radius:12px; padding:14px 10px; text-align:center; cursor:pointer;">
-              <div style="font-size:20px; color:#F59E0B; margin-bottom:4px;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-              </div>
-              <div style="font-size:13px; font-weight:800; color:#0D1B2A;">Morning</div>
-              <div style="font-size:10px; color:#64748B; margin-top:2px;">8AM - 12PM</div>
-              <div id="nomadiq-price-morning" style="font-size:12px; font-weight:800; color:#059669; margin-top:4px;">—</div>
-            </div>
-
-            <!-- Afternoon -->
-            <div class="nomadiq-dep-card" onclick="setNomadiqDepartureTime('afternoon')" id="nomadiq-dep-afternoon" style="border:1.5px solid #E2E8F0; background:#FFFFFF; border-radius:12px; padding:14px 10px; text-align:center; cursor:pointer;">
-              <div style="font-size:20px; color:#EA580C; margin-bottom:4px;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-              </div>
-              <div style="font-size:13px; font-weight:800; color:#0D1B2A;">Afternoon</div>
-              <div style="font-size:10px; color:#64748B; margin-top:2px;">12PM - 4PM</div>
-              <div id="nomadiq-price-afternoon" style="font-size:12px; font-weight:800; color:#059669; margin-top:4px;">—</div>
-            </div>
-
-            <!-- Evening -->
-            <div class="nomadiq-dep-card" onclick="setNomadiqDepartureTime('evening')" id="nomadiq-dep-evening" style="border:1.5px solid #E2E8F0; background:#FFFFFF; border-radius:12px; padding:14px 10px; text-align:center; cursor:pointer;">
-              <div style="font-size:20px; color:#7C3AED; margin-bottom:4px;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/></svg>
-              </div>
-              <div style="font-size:13px; font-weight:800; color:#0D1B2A;">Evening</div>
-              <div style="font-size:10px; color:#64748B; margin-top:2px;">4PM - 8PM</div>
-              <div id="nomadiq-price-evening" style="font-size:12px; font-weight:800; color:#059669; margin-top:4px;">—</div>
-            </div>
-
-            <!-- Night -->
-            <div class="nomadiq-dep-card" onclick="setNomadiqDepartureTime('night')" id="nomadiq-dep-night" style="border:1.5px solid #E2E8F0; background:#FFFFFF; border-radius:12px; padding:14px 10px; text-align:center; cursor:pointer;">
-              <div style="font-size:20px; color:#3B82F6; margin-bottom:4px;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-              </div>
-              <div style="font-size:13px; font-weight:800; color:#0D1B2A;">Night</div>
-              <div style="font-size:10px; color:#64748B; margin-top:2px;">8PM - 11:59PM</div>
-              <div id="nomadiq-price-night" style="font-size:12px; font-weight:800; color:#059669; margin-top:4px;">—</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. Stops & Airlines Grid -->
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
-          <!-- Flight Stops -->
-          <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:18px 20px;">
-            <div style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; color:#0D1B2A; margin-bottom:14px;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.2"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M6 15v-3a6 6 0 0 1 6-6h3"/></svg>
-              <span>Flight Stops</span>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <div class="nomadiq-stop-row active" onclick="setNomadiqStops('no_preference')" id="nomadiq-stop-no_preference" style="padding:12px 14px; border:2px solid #0D1B2A; border-radius:10px; background:#FFFFFF; cursor:pointer; display:flex; align-items:center; justify-content:space-between;">
-                <span style="font-size:13px; font-weight:700; color:#0D1B2A;">No preference</span>
-              </div>
-              <div class="nomadiq-stop-row" onclick="setNomadiqStops('nonstop')" id="nomadiq-stop-nonstop" style="padding:12px 14px; border:1.5px solid #E2E8F0; border-radius:10px; background:#FFFFFF; cursor:pointer; display:flex; align-items:center; justify-content:space-between;">
-                <span style="font-size:13px; font-weight:700; color:#0D1B2A;">Non-stop only</span>
-                <span style="font-size:10px; font-weight:800; background:#DCFCE7; color:#166534; padding:2px 8px; border-radius:6px;">RECOMMENDED</span>
-              </div>
-              <div class="nomadiq-stop-row" onclick="setNomadiqStops('1stop')" id="nomadiq-stop-1stop" style="padding:12px 14px; border:1.5px solid #E2E8F0; border-radius:10px; background:#FFFFFF; cursor:pointer; display:flex; align-items:center; justify-content:space-between;">
-                <span style="font-size:13px; font-weight:700; color:#0D1B2A;">Up to 1 stop</span>
-                <span style="font-size:10px; font-weight:800; background:#F1F5F9; color:#64748B; padding:2px 8px; border-radius:6px;">SAVE UP TO 15%</span>
-              </div>
-              <div class="nomadiq-stop-row" onclick="setNomadiqStops('2plus')" id="nomadiq-stop-2plus" style="padding:12px 14px; border:1.5px solid #E2E8F0; border-radius:10px; background:#FFFFFF; cursor:pointer; display:flex; align-items:center; justify-content:space-between;">
-                <span style="font-size:13px; font-weight:700; color:#0D1B2A;">Up to 2 stops</span>
-                <span style="font-size:10px; font-weight:800; background:#F1F5F9; color:#64748B; padding:2px 8px; border-radius:6px;">MAXIMUM VALUE</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Preferred Airline -->
-          <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:18px 20px;">
-            <div style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; color:#0D1B2A; margin-bottom:14px;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.2"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/></svg>
-              <span>Preferred Airline</span>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:8px; max-height:205px; overflow-y:auto; padding-right:4px;" id="nomadiq-airlines-container">
-              <!-- Rendered by updateNomadiqAirlinesList() -->
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. Baggage & Safeguards -->
-        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:18px 20px; margin-bottom:16px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
-            <div style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; color:#0D1B2A;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span>Baggage Allowance &amp; Transfer Rules</span>
-            </div>
-            <span style="font-size:11px; font-weight:800; background:#CCFBF1; color:#0F766E; padding:3px 8px; border-radius:6px;">GUARANTEED</span>
-          </div>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
-            <!-- Baggage -->
-            <div>
-              <label style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:6px;">Checked Baggage Minimum</label>
-              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
-                <label id="lbl-pref-bag-0" style="display:flex; flex-direction:column; align-items:center; text-align:center; padding:8px 6px; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; font-size:11px; cursor:pointer;">
-                  <input type="radio" name="nomadiq-bag" value="0" onchange="setNomadiqBaggage(0)" style="accent-color:#2E7D7E; margin-bottom:3px;">
-                  <strong style="color:#0F172A;">0kg</strong>
-                  <span style="font-size:9.5px; color:#64748B;">Cabin only</span>
-                </label>
-                <label id="lbl-pref-bag-15" style="display:flex; flex-direction:column; align-items:center; text-align:center; padding:8px 6px; background:#F0FDFA; border:1.5px solid #2E7D7E; border-radius:8px; font-size:11px; cursor:pointer;">
-                  <input type="radio" name="nomadiq-bag" value="15" checked onchange="setNomadiqBaggage(15)" style="accent-color:#2E7D7E; margin-bottom:3px;">
-                  <strong style="color:#0F766E;">15kg</strong>
-                  <span style="font-size:9.5px; color:#0F766E; font-weight:700;">Standard</span>
-                </label>
-                <label id="lbl-pref-bag-25" style="display:flex; flex-direction:column; align-items:center; text-align:center; padding:8px 6px; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; font-size:11px; cursor:pointer;">
-                  <input type="radio" name="nomadiq-bag" value="25" onchange="setNomadiqBaggage(25)" style="accent-color:#2E7D7E; margin-bottom:3px;">
-                  <strong style="color:#0F172A;">25kg</strong>
-                  <span style="font-size:9.5px; color:#64748B;">Extended</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- Interline Connection Protection -->
-            <div>
-              <label style="font-size:12px; font-weight:700; color:#334155; display:block; margin-bottom:6px;">Transfer Protection</label>
-              <label id="nomadiq-chk-protected-conn-wrap" style="display:flex; align-items:flex-start; gap:8px; padding:9px 12px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; cursor:pointer; height:42px; box-sizing:border-box;">
-                <input type="checkbox" id="nomadiq-chk-protected-conn" checked style="accent-color:#2E7D7E; margin-top:2px;">
-                <div style="font-size:11.5px; line-height:1.35;">
-                  <strong style="color:#0F172A;">Protected Interline Only</strong>
-                  <div style="font-size:10px; color:#64748B;">Exclude separate-ticket self-transfers</div>
-                </div>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 2 Actions -->
-        <div class="smart-action-row">
-          <button type="button" class="btn-smart-back" onclick="goToFunnelStep(1)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-            <span>Back to Route</span>
-          </button>
-          <button type="button" class="btn-smart-primary" onclick="handleStep2ScanFlights()">
-            <span>Scan Flights &amp; Find Lowest Smart Fare</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ======================================================== -->
-    <!-- STEP 3 PANE: OPTIMAL LOWEST LOCKED FARE                  -->
-    <!-- ======================================================== -->
-    <div id="smart-pane-3" class="smart-funnel-pane" style="display:none;">
-      <div class="smart-card">
-        
-        <div class="smart-card-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
-          <div>
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
-              <span style="font-size:11px; font-weight:800; background:#DCFCE7; color:#166534; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:4px;">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                LOWEST MATCHING FARE CALIBRATED
-              </span>
-              <span style="font-size:11px; font-weight:800; background:#E0F2FE; color:#0369A1; padding:3px 10px; border-radius:20px;">
+<!-- 2. SMART FLIGHT BOOKING FUNNEL (5-STEP STREAMLINED FLOW) -->
+<div class="smart-funnel-wrapper">
+<!-- ======================================================== -->
+<!-- STEP 1 PANE: OPTION 4 MODERN AIRY HERO & FLIGHT SEARCH   -->
+<!-- ======================================================== -->
+<div class="smart-funnel-pane" id="smart-pane-1">
+<div class="opt4-hero-container">
+<div class="opt4-hero-grid">
+<!-- LEFT COLUMN: Headline + Modern Search Card + Trust Stats -->
+<div class="opt4-hero-left">
+<div class="opt4-heading-wrap">
+<div class="opt4-eyebrow fl-hand">where are you off to?</div>
+<h1 class="opt4-hero-title">
+                Smarter booking.<br/>
+<span class="opt4-hero-highlight">Better <em>fares.</em></span>
+</h1>
+<p class="opt4-hero-sub">
+                Choose the flight you want and pay today’s fare. Flyvo <strong>watches</strong> it every day and books it at the best moment. If the price rises, we cover it.
+              </p>
+</div>
+<!-- Option 4 Search Card -->
+<div class="opt4-search-card">
+<!-- Trip type -->
+<div class="opt4-card-topbar">
+<div class="opt4-trip-tabs">
+<button class="opt4-tab-btn active" id="pill-oneway" onclick="selectOpt4TripType('oneway', this)" type="button">One-way</button>
+<button class="opt4-tab-btn" hidden="" id="pill-roundtrip" onclick="selectOpt4TripType('roundtrip', this)" style="display:none;" type="button">Round-trip</button><!-- one-way only (10 Nov 2026) -->
+</div>
+</div>
+<!-- Route Fields: FROM & TO with Central Floating Swap -->
+<div class="opt4-route-grid">
+<!-- FROM Field -->
+<div class="opt4-route-field" id="box-orig-field" onclick="document.getElementById('ota-orig-input').focus()">
+<div class="opt4-field-tag">FROM</div>
+<div class="opt4-field-main">
+<svg class="opt4-field-plane-icon" fill="none" height="15" stroke="#2E7D7E" stroke-width="2.5" viewbox="0 0 24 24" width="15"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"></path></svg>
+<div class="opt4-input-wrap">
+<input autocomplete="off" class="opt4-city-input" id="ota-orig-input" onfocus="this.select(); handleAirportSearch('', 'orig')" oninput="handleAirportSearch(this.value, 'orig')" type="text" value="New Delhi (DEL)"/>
+<span class="opt4-iata-badge" id="ota-orig-code-badge">DEL</span>
+</div>
+<input id="ota-orig-code" type="hidden" value="DEL"/>
+</div>
+<div class="opt4-subname" id="ota-orig-subname">Indira Gandhi International Airport</div>
+<div class="airport-dropdown-menu" id="orig-airport-dropdown"></div>
+</div>
+<!-- Swap Button in the center -->
+<div class="opt4-swap-cell">
+<button class="opt4-swap-btn" onclick="swapOtaRoute()" title="Swap Origin &amp; Destination" type="button">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="14">
+<path d="M7 16V4M7 4L3 8M7 4L11 8M17 8V20M17 20L21 16M17 20L13 16"></path>
+</svg>
+</button>
+</div>
+<!-- TO Field -->
+<div class="opt4-route-field" id="box-dest-field" onclick="document.getElementById('ota-dest-input').focus()">
+<div class="opt4-field-tag">TO</div>
+<div class="opt4-field-main">
+<svg class="opt4-field-plane-icon" fill="none" height="15" stroke="#2E7D7E" stroke-width="2.5" style="transform: rotate(90deg);" viewbox="0 0 24 24" width="15"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"></path></svg>
+<div class="opt4-input-wrap">
+<input autocomplete="off" class="opt4-city-input" id="ota-dest-input" onfocus="this.select(); handleAirportSearch('', 'dest')" oninput="handleAirportSearch(this.value, 'dest')" type="text" value="Dubai (DXB)"/>
+<span class="opt4-iata-badge" id="ota-dest-code-badge">DXB</span>
+</div>
+<input id="ota-dest-code" type="hidden" value="DXB"/>
+</div>
+<div class="opt4-subname" id="ota-dest-subname">Dubai International Airport</div>
+<div class="airport-dropdown-menu" id="dest-airport-dropdown"></div>
+</div>
+</div>
+<!-- Date & Travelers Row -->
+<div class="opt4-dates-row" id="nomadiq-pills-row">
+<!-- Departure Date -->
+<div class="opt4-date-field" id="ota-dep-box" onclick="openFvCalendar('departure', event)">
+<div class="opt4-field-tag">DEPARTURE</div>
+<div class="opt4-date-main">
+<svg fill="none" height="15" stroke="#2E7D7E" stroke-width="2.3" viewbox="0 0 24 24" width="15"><rect height="18" rx="2" width="18" x="3" y="4"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
+<span class="opt4-date-val" id="ota-dep-display">Fri, Nov 20, 2026</span>
+<input id="ota-departure-date" type="hidden" value="2026-11-20"/>
+</div>
+</div>
+<!-- Return Date (shown if roundtrip) -->
+<div class="opt4-date-field" id="ota-return-box" onclick="openFvCalendar('return', event)" style="display:none;">
+<div class="opt4-field-tag">RETURN</div>
+<div class="opt4-date-main">
+<svg fill="none" height="15" stroke="#2E7D7E" stroke-width="2.3" viewbox="0 0 24 24" width="15"><rect height="18" rx="2" width="18" x="3" y="4"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
+<span class="opt4-date-val" id="ota-ret-display" style="color:#94A3B8;">+ Add Return</span>
+<input id="ota-return-date" type="hidden" value=""/>
+</div>
+</div>
+<!-- Travelers -->
+<div class="opt4-date-field" id="dropdown-wrap-travelers" onclick="toggleFvDropdown('travelers', event)">
+<div class="opt4-field-tag">TRAVELLERS</div>
+<div class="opt4-date-main" style="justify-content:space-between;">
+<div style="display:flex; align-items:center; gap:8px;">
+<svg fill="none" height="15" stroke="#2E7D7E" stroke-width="2.3" viewbox="0 0 24 24" width="15"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+<span class="opt4-date-val" id="label-travelers">1 Adult</span>
+</div>
+<svg fill="none" height="12" stroke="#64748B" stroke-width="2.5" viewbox="0 0 24 24" width="12"><path d="M6 9l6 6 6-6"></path></svg>
+</div>
+<!-- Passenger Stepper Popover -->
+<div class="fv-dropdown-menu fv-passenger-popover align-right" id="menu-travelers" onclick="event.stopPropagation()" style="display:none;">
+<div class="fv-stepper-row">
+<div>
+<div class="fv-stepper-label-title">Adults</div>
+<div class="fv-stepper-label-sub">Age 12+ years</div>
+</div>
+<div class="fv-stepper-controls">
+<button class="fv-step-btn" id="btn-step-minus-adults" onclick="stepPassenger('adults', -1)" type="button">−</button>
+<span class="fv-step-val" id="count-adults">1</span>
+<button class="fv-step-btn" onclick="stepPassenger('adults', 1)" type="button">+</button>
+</div>
+</div>
+<div class="fv-stepper-row">
+<div>
+<div class="fv-stepper-label-title">Children</div>
+<div class="fv-stepper-label-sub">Age 2–11 years</div>
+</div>
+<div class="fv-stepper-controls">
+<button class="fv-step-btn" id="btn-step-minus-children" onclick="stepPassenger('children', -1)" type="button">−</button>
+<span class="fv-step-val" id="count-children">0</span>
+<button class="fv-step-btn" onclick="stepPassenger('children', 1)" type="button">+</button>
+</div>
+</div>
+<div class="fv-stepper-row">
+<div>
+<div class="fv-stepper-label-title">Infants</div>
+<div class="fv-stepper-label-sub">Under 2 years</div>
+</div>
+<div class="fv-stepper-controls">
+<button class="fv-step-btn" id="btn-step-minus-infants" onclick="stepPassenger('infants', -1)" type="button">−</button>
+<span class="fv-step-val" id="count-infants">0</span>
+<button class="fv-step-btn" onclick="stepPassenger('infants', 1)" type="button">+</button>
+</div>
+</div>
+<div style="text-align:right; margin-top:12px; padding-top:8px; border-top:1px solid #F1F5F9;">
+<button class="btn-ota-track" onclick="closeAllFvDropdowns()" style="padding:5px 14px; font-size:12px;" type="button">Done</button>
+</div>
+</div>
+</div>
+<!-- Calendar Popover -->
+<div class="fv-calendar-popover" id="flyvis-calendar-popover" onclick="event.stopPropagation()" style="display:none;">
+<div class="fv-cal-presets-strip">
+<div class="fv-cal-preset-pill" onclick="selectCalendarPreset(0)">Today</div>
+<div class="fv-cal-preset-pill" onclick="selectCalendarPreset(1)">Tomorrow</div>
+<div class="fv-cal-preset-pill" onclick="selectCalendarPreset('weekend')">Weekend</div>
+<div class="fv-cal-preset-pill" onclick="selectCalendarPreset(7)">+7 Days</div>
+<div class="fv-cal-preset-pill" onclick="selectCalendarPreset(14)">+14 Days</div>
+</div>
+<div class="fv-cal-month-nav">
+<button class="fv-cal-nav-btn" onclick="changeCalendarMonth(-1)" type="button">‹</button>
+<div class="fv-cal-month-title" id="cal-month-title">November 2026</div>
+<button class="fv-cal-nav-btn" onclick="changeCalendarMonth(1)" type="button">›</button>
+</div>
+<div class="fv-cal-weekdays-grid">
+<span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+</div>
+<div class="fv-cal-days-grid" id="cal-days-grid"></div>
+</div>
+</div>
+<!-- CTA Button -->
+<button class="opt4-cta-btn" onclick="handleStep1Continue()" type="button">
+<span>Search flights →</span>
+</button>
+</div>
+<!-- Trust Metrics beneath Card -->
+<div class="opt4-trust-strip">
+<div class="opt4-trust-cell">
+<div class="opt4-trust-icon-wrap">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2.3" viewbox="0 0 24 24" width="18">
+<circle cx="12" cy="12" r="10"></circle>
+<polyline points="12 6 12 12 16 14"></polyline>
+</svg>
+</div>
+<div>
+<div class="opt4-trust-metric">Pay today’s fare</div>
+<div class="opt4-trust-sub">For the exact flight you pick</div>
+</div>
+</div>
+<div class="opt4-trust-cell">
+<div class="opt4-trust-icon-wrap">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2.3" viewbox="0 0 24 24" width="18">
+<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+<path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+</svg>
+</div>
+<div>
+<div class="opt4-trust-metric">We pick the moment</div>
+<div class="opt4-trust-sub">Our predictor books it when it’s best</div>
+</div>
+</div>
+<div class="opt4-trust-cell">
+<div class="opt4-trust-icon-wrap">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2.3" viewbox="0 0 24 24" width="18">
+<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+<polyline points="9 12 11 14 15 10"></polyline>
+</svg>
+</div>
+<div>
+<div class="opt4-trust-metric">Price goes up?</div>
+<div class="opt4-trust-sub">We cover the difference. <a href="/refund-policy#s4" style="color:inherit;text-decoration:underline;text-underline-offset:2px">See the terms</a></div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Floating Callout Card on the Globe -->
+<div class="opt4-hero-right">
+<div class="opt4-callout-card">
+<div class="opt4-callout-icon">
+<svg fill="none" height="20" stroke="#0D9488" stroke-width="2.5" viewbox="0 0 24 24" width="20">
+<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+<polyline points="16 7 22 7 22 13"></polyline>
+</svg>
+</div>
+<div class="opt4-callout-body">
+<span class="fl-hand fl-callout-tag">our promise</span>
+<div class="opt4-callout-title">The fare you see <br/>is the fare <em>you pay.</em></div>
+<div class="opt4-callout-sub">If it rises before we book, <br/>we cover the difference.</div>
+</div>
+</div>
+</div>
+</div>
+<!-- BOTTOM FULL-WIDTH STRIP: TRUSTED FARES FROM 300+ AIRLINES -->
+<div class="opt4-airlines-bar">
+<div class="opt4-airlines-heading">
+<span class="fl-hand fl-airlines-tag">fares from airlines like</span>
+</div>
+<div class="opt4-airlines-divider"></div>
+<div class="opt4-airlines-logos">
+<!-- Emirates -->
+<div class="opt4-logo-item" title="Emirates">
+<img alt="Emirates" class="opt4-airline-img" src="assets/brand/airlines/emirates.png" style="height:22px;"/>
+</div>
+<!-- Qatar Airways -->
+<div class="opt4-logo-item" title="Qatar Airways">
+<img alt="Qatar Airways" class="opt4-airline-img" src="assets/brand/airlines/qatar.png" style="height:18px;"/>
+</div>
+<!-- Singapore Airlines -->
+<div class="opt4-logo-item" title="Singapore Airlines">
+<img alt="Singapore Airlines" class="opt4-airline-img" src="assets/brand/airlines/singapore.png" style="height:20px;"/>
+</div>
+<!-- IndiGo -->
+<div class="opt4-logo-item" title="IndiGo">
+<img alt="IndiGo" class="opt4-airline-img" src="assets/brand/airlines/indigo.png" style="height:17px;"/>
+</div>
+<!-- Air India -->
+<div class="opt4-logo-item" title="Air India">
+<img alt="Air India" class="opt4-airline-img" src="assets/brand/airlines/airindia.png" style="height:19px;"/>
+</div>
+<!-- Etihad Airways -->
+<div class="opt4-logo-item" title="Etihad Airways">
+<img alt="Etihad Airways" class="opt4-airline-img" src="assets/brand/airlines/etihad.png" style="height:17px;"/>
+</div>
+<!-- Turkish Airlines -->
+<div class="opt4-logo-item" title="Turkish Airlines">
+<img alt="Turkish Airlines" class="opt4-airline-img" src="assets/brand/airlines/turkish.png" style="height:20px;"/>
+</div>
+</div>
+<div class="opt4-airlines-divider"></div>
+<div class="opt4-airlines-more">+ many more</div>
+</div>
+</div>
+</div>
+<section aria-label="Flight results" class="exact-results-page" id="flight-exact-results" style="display:none;">
+<div class="results-search-shell">
+<!-- Main Search Bar: Unified Cohesive Flight Deck -->
+<form aria-label="Edit flight search" class="results-quick-search" id="results-quick-search">
+<!-- Route Cluster (From + Swap + To) -->
+<div class="quick-route-cluster">
+<div class="quick-field-wrap quick-field-origin">
+<label class="quick-field-label" for="quick-origin">FROM <span class="quick-route-code" hidden="" id="quick-origin-code" title="Departure airport code"></span></label>
+<div class="quick-field-input-row">
+<svg fill="none" height="14" stroke="#2D6A4F" stroke-width="2.5" viewbox="0 0 24 24" width="14"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"></path></svg>
+<input aria-autocomplete="list" aria-controls="quick-origin-options" aria-describedby="quick-origin-code" aria-expanded="false" aria-label="Departure city or airport" autocomplete="off" id="quick-origin" placeholder="Departure city or airport" required="" role="combobox"/>
+</div>
+<div aria-label="Departure airports" class="quick-airport-options" hidden="" id="quick-origin-options" role="listbox"></div>
+</div>
+<button aria-label="Swap origin and destination" class="quick-swap-btn" id="quick-swap" title="Swap origin and destination" type="button">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="14">
+<path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"></path>
+</svg>
+</button>
+<div class="quick-field-wrap quick-field-dest">
+<label class="quick-field-label" for="quick-destination">TO <span class="quick-route-code" hidden="" id="quick-destination-code" title="Arrival airport code"></span></label>
+<div class="quick-field-input-row">
+<svg fill="none" height="14" stroke="#2D6A4F" stroke-width="2.5" style="transform: rotate(90deg);" viewbox="0 0 24 24" width="14"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"></path></svg>
+<input aria-autocomplete="list" aria-controls="quick-destination-options" aria-describedby="quick-destination-code" aria-expanded="false" aria-label="Arrival city or airport" autocomplete="off" id="quick-destination" placeholder="Arrival city or airport" required="" role="combobox"/>
+</div>
+<div aria-label="Arrival airports" class="quick-airport-options" hidden="" id="quick-destination-options" role="listbox"></div>
+</div>
+</div>
+<!-- Date Cluster (Departure + Return) -->
+<div class="quick-date-cluster">
+<div class="quick-field-wrap quick-field-date">
+<label class="quick-field-label" for="quick-departure-trigger">DEPARTURE</label>
+<div class="quick-field-input-row">
+<svg fill="none" height="14" stroke="#2D6A4F" stroke-width="2" viewbox="0 0 24 24" width="14"><rect height="18" rx="2" ry="2" width="18" x="3" y="4"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
+<input id="quick-departure" type="hidden"/>
+<button aria-controls="quick-date-calendar" aria-expanded="false" aria-haspopup="dialog" aria-label="Choose departure date" class="quick-date-trigger" id="quick-departure-trigger" type="button"><span id="quick-departure-label">Choose date</span><svg fill="none" height="12" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="12"><path d="m6 9 6 6 6-6"></path></svg></button>
+</div>
+</div>
+<div class="quick-cluster-divider" style="display:none;"></div><!-- one-way only (10 Nov 2026) -->
+<div class="quick-field-wrap quick-field-return" hidden="" style="display:none;">
+<span class="quick-field-label">RETURN</span>
+<button aria-label="Edit return date" class="quick-return-btn" id="quick-return" onclick="goToFunnelStep(1)" type="button">Add return</button>
+</div>
+</div>
+<!-- Search CTA Button -->
+<button aria-label="Search flights" class="quick-search-submit" id="quick-search-submit" title="Search flights" type="submit">
+<svg aria-hidden="true" fill="none" focusable="false" height="20" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="20"><circle cx="10.5" cy="10.5" r="6.8"></circle><path d="m16 16 4.5 4.5" stroke-linecap="round"></path></svg>
+<span class="quick-search-label">Search</span></button>
+</form>
+<div aria-labelledby="quick-calendar-title" aria-modal="false" class="quick-date-calendar" hidden="" id="quick-date-calendar" role="dialog"></div>
+<p aria-live="polite" id="quick-search-status" role="status"></p>
+</div>
+<nav aria-label="Compare departure dates" class="results-date-navigation">
+<button aria-label="Previous seven days" class="date-strip-arrow" id="date-strip-previous" type="button">‹</button>
+<div class="results-date-strip" id="results-date-strip"></div>
+<button aria-label="Next seven days" class="date-strip-arrow" id="date-strip-next" type="button">›</button>
+</nav>
+<div class="exact-results-layout">
+<aside aria-label="Flight filters"><details class="results-filters-disclosure" open=""><summary>Flight filters</summary><div id="exact-results-filters"></div></details></aside>
+<div class="exact-results-main">
+<h1 class="results-visually-hidden" id="exact-results-title" tabindex="-1">Flight results</h1>
+<section aria-label="Book now or wait?" aria-live="polite" class="results-verdict" hidden="" id="results-verdict"></section><div class="exact-results-toolbar"><p aria-live="polite" id="exact-results-count" role="status"></p><div aria-label="Sort flights" class="results-sort-buttons" role="group"><button aria-pressed="true" data-results-sort="price" type="button">Lowest fare</button><button aria-pressed="false" data-results-sort="departure" type="button">Earliest</button></div></div>
+<div id="exact-results-list"></div>
+<aside id="results-fare-history" data-flight-interactive="true" aria-label="Fare insights for the leading flight" hidden=""></aside>
+</div>
+</div>
+</section>
+<!-- ======================================================== -->
+<!-- STEP 2 PANE: TRAVEL PREFERENCES & SAFEGUARDS (SINGLE FRAME) -->
+<!-- ======================================================== -->
+<div class="smart-funnel-pane" hidden="" id="smart-pane-2" inert="" style="display:none; max-width:1160px; margin:0 auto; padding:4px 16px 8px;">
+<!-- Compact Header: Title on Left, Route Summary Pill on Right (Zero wasted vertical space) -->
+<div class="pref-hub-header-row">
+<div>
+<h2 class="pref-hub-title">Set Your Travel Preferences</h2>
+<p class="pref-hub-sub">Select departure window, routing trajectory, carrier fleet, and baggage allowance</p>
+</div>
+<div class="pref-hub-route-pill">
+<span class="route-pill-dot"></span>
+<span class="route-pill-cities" id="smart-pref-route-summary">New Delhi (DEL) → Dubai (DXB)</span>
+<span class="route-pill-divider">•</span>
+<span class="route-pill-meta" id="smart-pref-details-summary">Nov 21 • 1 Passenger</span>
+<button class="route-pill-change-btn" onclick="goToFunnelStep(1)" type="button">Change</button>
+</div>
+</div>
+<!-- 4 PROGRESSIVE PREFERENCES CARDS IN A 2x2 SINGLE FRAME -->
+<div class="pref-workspace-layout">
+<div class="pref-2x2-frame">
+<!-- ROW 1: Departure Clock on the Left + Flight Stops on the Right -->
+<div class="pref-grid-row">
+<!-- Left Column: Departure Window Clock (Card 1) -->
+<div class="pref-step-card pref-grid-card is-unlocked is-active" id="pref-step-card-1">
+<div class="pref-card-head" style="margin-bottom:6px;">
+<div>
+<div class="pref-card-badge-row">
+<span class="pref-step-pill">Step 1 of 4</span>
+<span class="pref-info-pill">Departure Window</span>
+</div>
+<div class="pref-card-title-wrap">
+<div class="pref-icon-bubble">
+<svg fill="none" height="18" stroke="#2E7D7E" stroke-width="2.3" viewbox="0 0 24 24" width="18"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+</div>
+<div>
+<h3 class="pref-card-heading" style="font-size:14px; margin:0 0 1px 0;">Preferred Departure Window</h3>
+<p class="pref-card-desc" style="font-size:11px; margin:0;">Click any hour on the clock face to rotate the hand</p>
+</div>
+</div>
+</div>
+<div class="pref-card-status active" id="pref-status-1" style="font-size:11px; font-weight:700; color:#0F766E;">Any Time</div>
+</div>
+<!-- The Real Clock Face with 100% full-bleed SVG Pie Wedges (R=130 edge-to-edge) -->
+<div class="real-clock-face" id="real-clock-face">
+<!-- SVG Pie-Wedge Sector Glow Overlay (Clickable & 100% full-bleed edge-to-edge) -->
+<svg class="clock-sectors-overlay" height="260" shape-rendering="geometricPrecision" viewbox="0 0 260 260" width="260">
+<path class="clock-sector-wedge active" d="M 130.0 130.0 L 73.16 11.97 A 131.0 131.0 0 0 1 186.84 11.97 Z" id="clock-sector-any" onclick="selectChronoSlot('any')"></path>
+<path class="clock-sector-wedge" d="M 130.0 130.0 L 186.84 11.97 A 131.0 131.0 0 0 1 257.72 100.85 Z" id="clock-sector-early_morning" onclick="selectChronoSlot('early_morning')"></path>
+<path class="clock-sector-wedge" d="M 130.0 130.0 L 257.72 100.85 A 131.0 131.0 0 0 1 232.42 211.68 Z" id="clock-sector-morning" onclick="selectChronoSlot('morning')"></path>
+<path class="clock-sector-wedge" d="M 130.0 130.0 L 232.42 211.68 A 131.0 131.0 0 0 1 130.00 261.00 Z" id="clock-sector-afternoon" onclick="selectChronoSlot('afternoon')"></path>
+<path class="clock-sector-wedge" d="M 130.0 130.0 L 130.00 261.00 A 131.0 131.0 0 0 1 27.58 211.68 Z" id="clock-sector-evening" onclick="selectChronoSlot('evening')"></path>
+<path class="clock-sector-wedge" d="M 130.0 130.0 L 27.58 211.68 A 131.0 131.0 0 0 1 2.28 100.85 Z" id="clock-sector-night" onclick="selectChronoSlot('night')"></path>
+<path class="clock-sector-wedge" d="M 130.0 130.0 L 2.28 100.85 A 131.0 131.0 0 0 1 73.16 11.97 Z" id="clock-sector-midnight" onclick="selectChronoSlot('midnight')"></path>
+</svg>
+<!-- 12-Hour Rim Ticks -->
+<div class="clock-tick tick-0"></div>
+<div class="clock-tick tick-30"></div>
+<div class="clock-tick tick-60"></div>
+<div class="clock-tick tick-90"></div>
+<div class="clock-tick tick-120"></div>
+<div class="clock-tick tick-150"></div>
+<div class="clock-tick tick-180"></div>
+<div class="clock-tick tick-210"></div>
+<div class="clock-tick tick-240"></div>
+<div class="clock-tick tick-270"></div>
+<div class="clock-tick tick-300"></div>
+<div class="clock-tick tick-330"></div>
+<!-- Center Metallic Pivot Pin -->
+<div class="clock-center-pin"></div>
+<!-- Clock Hand Assembly (In front on top, z-index 11) -->
+<div class="clock-hand-assembly" id="chrono-needle" style="transform: rotate(0deg);">
+<div class="clock-hand-pointer"></div>
+<div class="clock-hand-shaft"></div>
+<div class="clock-hand-counterweight"></div>
+</div>
+<!-- 7 Typographic Timing Indices directly on clock face -->
+<div class="clock-time-mark active" id="chrono-node-any" onclick="selectChronoSlot('any')" style="top: 26px; left: 104px;" title="Any Time">
+<span class="clock-mark-icon">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2.3" viewbox="0 0 24 24" width="14"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.272-8-12.355-8-5.096 0-5.096 8 0 8 5.095 0 7.272-8 12.355-8z"></path></svg>
+</span>
+<span class="clock-mark-text">Any Time</span>
+</div>
+<div class="clock-time-mark" id="chrono-node-early_morning" onclick="selectChronoSlot('early_morning')" style="top: 58px; left: 172px;" title="Early Morning: 4AM - 8AM">
+<span class="clock-mark-icon">
+<svg fill="none" height="13" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="13"><path d="M12 2v4M4.93 4.93l2.83 2.83M2 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path><path d="M12 8a4 4 0 1 1 0 8"></path></svg>
+</span>
+<span class="clock-mark-text">4–8 AM</span>
+</div>
+<div class="clock-time-mark" id="chrono-node-morning" onclick="selectChronoSlot('morning')" style="top: 132px; left: 188px;" title="Morning: 8AM - 12PM">
+<span class="clock-mark-icon">
+<svg fill="none" height="13" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="13"><circle cx="12" cy="12" r="5"></circle><line x1="12" x2="12" y1="1" y2="3"></line><line x1="12" x2="12" y1="21" y2="23"></line><line x1="4.22" x2="5.64" y1="4.22" y2="5.64"></line><line x1="18.36" x2="19.78" y1="18.36" y2="19.78"></line><line x1="1" x2="3" y1="12" y2="12"></line><line x1="21" x2="23" y1="12" y2="12"></line></svg>
+</span>
+<span class="clock-mark-text">8–12 PM</span>
+</div>
+<div class="clock-time-mark" id="chrono-node-afternoon" onclick="selectChronoSlot('afternoon')" style="top: 194px; left: 142px;" title="Afternoon: 12PM - 4PM">
+<span class="clock-mark-icon">
+<svg fill="none" height="13" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="13"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path></svg>
+</span>
+<span class="clock-mark-text">12–4 PM</span>
+</div>
+<div class="clock-time-mark" id="chrono-node-evening" onclick="selectChronoSlot('evening')" style="top: 194px; left: 66px;" title="Evening: 4PM - 8PM">
+<span class="clock-mark-icon">
+<svg fill="none" height="13" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="13"><path d="M17 18a5 5 0 0 0-10 0"></path><line x1="12" x2="12" y1="2" y2="9"></line><line x1="4.22" x2="5.64" y1="10.22" y2="11.64"></line><line x1="1" x2="3" y1="18" y2="18"></line><line x1="21" x2="23" y1="18" y2="18"></line></svg>
+</span>
+<span class="clock-mark-text">4–8 PM</span>
+</div>
+<div class="clock-time-mark" id="chrono-node-night" onclick="selectChronoSlot('night')" style="top: 132px; left: 18px;" title="Night: 8PM - 12AM">
+<span class="clock-mark-icon">
+<svg fill="none" height="13" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="13"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+</span>
+<span class="clock-mark-text">8–12 AM</span>
+</div>
+<div class="clock-time-mark" id="chrono-node-midnight" onclick="selectChronoSlot('midnight')" style="top: 58px; left: 34px;" title="Midnight: 12AM - 4AM">
+<span class="clock-mark-icon">
+<svg fill="none" height="13" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="13"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"></path></svg>
+</span>
+<span class="clock-mark-text">12–4 AM</span>
+</div>
+</div>
+<!-- Clean Selection Text Below the Clock (Lowest fare & clutter chips removed) -->
+<div class="clock-bottom-readout">
+<div class="clock-bottom-selection">
+<span class="clock-bottom-dot"></span>
+<strong id="chrono-hub-title" style="color:#0D1B2A; font-size:13.5px; font-weight:800;">Any Time</strong>
+<span style="color:#94A3B8;">•</span>
+<span id="chrono-hub-sub" style="color:#64748B; font-size:12px;">All Departures (24h)</span>
+</div>
+</div>
+<!-- Hidden Script Compatibility Elements -->
+<div id="chrono-hub-price" style="display:none;"></div>
+<div id="departure-slots-container" style="display:none;">
+<span id="nomadiq-dep-any"></span>
+<span id="nomadiq-dep-midnight"></span>
+<span id="nomadiq-dep-early_morning"></span>
+<span id="nomadiq-dep-morning"></span>
+<span id="nomadiq-dep-afternoon"></span>
+<span id="nomadiq-dep-evening"></span>
+<span id="nomadiq-dep-night"></span>
+<span id="nomadiq-price-midnight"></span>
+<span id="nomadiq-price-early_morning"></span>
+<span id="nomadiq-price-morning"></span>
+<span id="nomadiq-price-afternoon"></span>
+<span id="nomadiq-price-evening"></span>
+<span id="nomadiq-price-night"></span>
+</div>
+</div>
+<!-- Right Column: Flight Stops / No. of Stops (Card 2 on the same row!) -->
+<div class="pref-step-card pref-grid-card is-unlocked is-active" id="pref-step-card-2">
+<div class="pref-card-head" style="margin-bottom:8px;">
+<div>
+<div class="pref-card-badge-row">
+<span class="pref-step-pill">Step 2 of 4</span>
+<span class="pref-info-pill">Routing Filter</span>
+</div>
+<div class="pref-card-title-wrap">
+<div class="pref-icon-bubble">
+<svg fill="none" height="18" stroke="#2E7D7E" stroke-width="2.3" viewbox="0 0 24 24" width="18"><circle cx="12" cy="12" r="3"></circle><path d="M3 12h6m6 0h6M12 3v6m0 6v6"></path></svg>
+</div>
+<div>
+<h3 class="pref-card-heading" style="font-size:15px;">Flight Stops &amp; Trajectory</h3>
+<p class="pref-card-desc" style="font-size:11.5px;">Additional stops may lower your fare, but usually increase your total travel time.</p>
+</div>
+</div>
+</div>
+<div class="pref-card-status active" id="pref-status-2" style="font-size:11px; font-weight:700; color:#0F766E;">Flexible</div>
+</div>
+<div class="slim-stack-container">
+<!-- Row 1: Any Routing (First Option) -->
+<div class="slim-row-card active" id="nomadiq-stop-no_preference" onclick="selectRunwayStop('no_preference')">
+<div class="row-left-grp">
+<div class="row-radio-box"><div class="row-radio-dot"></div></div>
+<span class="row-title-text">Any Routing</span>
+<span class="row-pill-badge">FLEXIBLE</span>
+</div>
+<div class="row-track-svg-box">
+<svg class="row-svg-track" viewbox="0 0 100 18">
+<path d="M 6 9 Q 50 2 94 9" fill="none" stroke="#94A3B8" stroke-dasharray="3 3" stroke-width="1.6"></path>
+<circle cx="6" cy="9" fill="#2E7D7E" r="2.5"></circle>
+<circle cx="94" cy="9" fill="#2E7D7E" r="2.5"></circle>
+</svg>
+</div>
+<div class="row-right-grp">
+<span class="row-telemetry-meta">All 24h</span>
+<span class="row-fare-num">₹2,850+</span>
+</div>
+</div>
+<!-- Row 2: Direct Non-Stop -->
+<div class="slim-row-card" id="nomadiq-stop-nonstop" onclick="selectRunwayStop('nonstop')">
+<div class="row-left-grp">
+<div class="row-radio-box"><div class="row-radio-dot"></div></div>
+<span class="row-title-text">Direct Non-Stop</span>
+<span class="row-pill-badge">FASTEST</span>
+</div>
+<div class="row-track-svg-box">
+<svg class="row-svg-track" viewbox="0 0 100 18">
+<line stroke="#CBD5E1" stroke-linecap="round" stroke-width="2" x1="6" x2="94" y1="9" y2="9"></line>
+<circle cx="6" cy="9" fill="#94A3B8" r="2.5"></circle>
+<circle cx="94" cy="9" fill="#94A3B8" r="2.5"></circle>
+<circle fill="#0D9488" filter="drop-shadow(0 0 3px rgba(13,148,136,0.5))" r="2.5">
+<animatemotion dur="1.8s" path="M 6 9 L 94 9" repeatcount="indefinite"></animatemotion>
+</circle>
+</svg>
+</div>
+<div class="row-right-grp">
+<span class="row-telemetry-meta">03h 40m</span>
+<span class="row-fare-num">₹5,499</span>
+</div>
+</div>
+<!-- Row 3: 1 Stop -->
+<div class="slim-row-card" id="nomadiq-stop-1stop" onclick="selectRunwayStop('1stop')">
+<div class="row-left-grp">
+<div class="row-radio-box"><div class="row-radio-dot"></div></div>
+<span class="row-title-text">1 Stop</span>
+<span class="row-pill-badge">RECOMMENDED</span>
+</div>
+<div class="row-track-svg-box">
+<svg class="row-svg-track" viewbox="0 0 100 18">
+<path d="M 6 11 Q 50 3 94 11" fill="none" stroke="#CBD5E1" stroke-linecap="round" stroke-width="2"></path>
+<circle cx="6" cy="11" fill="#94A3B8" r="2.5"></circle>
+<circle cx="50" cy="7" fill="#0D9488" r="2.5"></circle>
+<circle class="waypoint-beacon-ring" cx="50" cy="7" fill="none" r="5" stroke="#0D9488" stroke-width="1"></circle>
+<circle cx="94" cy="11" fill="#94A3B8" r="2.5"></circle>
+<circle fill="#0D9488" filter="drop-shadow(0 0 3px rgba(13,148,136,0.5))" r="2.5">
+<animatemotion dur="2.4s" path="M 6 11 Q 50 3 94 11" repeatcount="indefinite"></animatemotion>
+</circle>
+</svg>
+</div>
+<div class="row-right-grp">
+<span class="row-telemetry-meta">Save ₹2.2k</span>
+<span class="row-fare-num">₹3,299</span>
+</div>
+</div>
+<!-- Row 4: 2+ Stops (Mathematically aligned waypoints) -->
+<div class="slim-row-card" id="nomadiq-stop-2plus" onclick="selectRunwayStop('2plus')">
+<div class="row-left-grp">
+<div class="row-radio-box"><div class="row-radio-dot"></div></div>
+<span class="row-title-text">2+ Stops</span>
+<span class="row-pill-badge">DEEP SAVER</span>
+</div>
+<div class="row-track-svg-box">
+<svg class="row-svg-track" viewbox="0 0 100 18">
+<path d="M 5 11 Q 50 2 95 11" fill="none" stroke="#CBD5E1" stroke-linecap="round" stroke-width="1.8"></path>
+<circle cx="5" cy="11" fill="#94A3B8" r="2.5"></circle>
+<circle cx="35" cy="7" fill="#D97706" r="2.2"></circle>
+<circle cx="35" cy="7" fill="none" opacity="0.4" r="4.2" stroke="#D97706" stroke-width="0.9"></circle>
+<circle cx="65" cy="7" fill="#D97706" r="2.2"></circle>
+<circle cx="65" cy="7" fill="none" opacity="0.4" r="4.2" stroke="#D97706" stroke-width="0.9"></circle>
+<circle cx="95" cy="11" fill="#94A3B8" r="2.5"></circle>
+<circle fill="#D97706" r="2">
+<animatemotion dur="3s" path="M 5 11 Q 50 2 95 11" repeatcount="indefinite"></animatemotion>
+</circle>
+</svg>
+</div>
+<div class="row-right-grp">
+<span class="row-telemetry-meta">Save ₹2.6k</span>
+<span class="row-fare-num">₹2,850</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ROW 2: Preferred Airlines on the Left + Baggage & Safeguards on the Right -->
+<div class="pref-grid-row">
+<!-- Left Column: Preferred Airlines (Card 3) -->
+<div class="pref-step-card pref-grid-card is-unlocked is-active" id="pref-step-card-3">
+<div class="pref-card-head" style="margin-bottom:8px;">
+<div>
+<div class="pref-card-badge-row">
+<span class="pref-step-pill">Step 3 of 4</span>
+<span class="pref-info-pill">Carrier Fleet</span>
+</div>
+<div class="pref-card-title-wrap">
+<div class="pref-icon-bubble">
+<svg fill="none" height="18" stroke="#2E7D7E" stroke-width="2.3" viewbox="0 0 24 24" width="18"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"></path></svg>
+</div>
+<div>
+<h3 class="pref-card-heading" style="font-size:15px;">Preferred Airlines</h3>
+<p class="pref-card-desc" style="font-size:11px;">Select specific airlines or keep all included</p>
+</div>
+</div>
+</div>
+<div class="pref-card-status active" id="pref-status-3" style="font-size:11px; font-weight:700; color:#0F766E;">All Airlines</div>
+</div>
+<!-- Dynamic Fleet Container -->
+<div class="hangar-grid-container" id="nomadiq-airlines-container">
+<!-- Populated dynamically by updateNomadiqAirlinesList() -->
+</div>
+</div>
+<!-- Right Column: Baggage Allowance & Transfer Safeguards (Card 4, Styled Similar to Airlines!) -->
+<div class="pref-step-card pref-grid-card is-unlocked is-active" id="pref-step-card-4">
+<div class="pref-card-head" style="margin-bottom:8px;">
+<div>
+<div class="pref-card-badge-row">
+<span class="pref-step-pill">Step 4 of 4</span>
+<span class="pref-info-pill">Luggage &amp; Protection</span>
+</div>
+<div class="pref-card-title-wrap">
+<div class="pref-icon-bubble">
+<svg fill="none" height="18" stroke="#2E7D7E" stroke-width="2.3" viewbox="0 0 24 24" width="18"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+</div>
+<div>
+<h3 class="pref-card-heading" style="font-size:15px;">Baggage &amp; Connection Safeguards</h3>
+<p class="pref-card-desc" style="font-size:11px;">Select luggage allowance and transfer protection</p>
+</div>
+</div>
+</div>
+<div class="pref-card-status active" id="pref-status-4" style="font-size:11px; font-weight:700; color:#0F766E;">15kg Included</div>
+</div>
+<!-- Baggage Tiles (2-Column Grid, Matching Airline Tile Style!) -->
+<div class="baggage-hangar-container">
+<div class="baggage-tiles-grid">
+<!-- 1: 7 KG Cabin Only -->
+<div class="hangar-carrier-tile" id="lbl-pref-bag-0" onclick="selectDigitalBaggage(0)">
+<input name="nomadiq-bag" style="display:none;" type="radio" value="0"/>
+<div class="hangar-carrier-left">
+<div class="hangar-logo-bubble">
+<svg fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path><rect height="15" rx="3" width="14" x="5" y="6"></rect><line x1="9" x2="15" y1="11" y2="11"></line><line x1="5" x2="19" y1="15" y2="15"></line></svg>
+</div>
+<div class="bag-tile-text">
+<div class="bag-tile-title">7 KG <span class="bag-sub-tag">Cabin</span></div>
+<div class="bag-tile-sub">1 carry-on backpack</div>
+</div>
+</div>
+<div class="hangar-check-box"></div>
+</div>
+<!-- 2: 15 KG Standard Checked (Active by default) -->
+<div class="hangar-carrier-tile active" id="lbl-pref-bag-15" onclick="selectDigitalBaggage(15)">
+<input checked="" name="nomadiq-bag" style="display:none;" type="radio" value="15"/>
+<div class="hangar-carrier-left">
+<div class="hangar-logo-bubble">
+<svg fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><rect height="14" rx="2.5" width="14" x="5" y="7"></rect><path d="M9 7V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v3"></path><circle cx="8" cy="21" r="1"></circle><circle cx="16" cy="21" r="1"></circle><line x1="9" x2="15" y1="12" y2="12"></line></svg>
+</div>
+<div class="bag-tile-text">
+<div class="bag-tile-title">15 KG <span class="bag-badge-pill">INCLUDED</span></div>
+<div class="bag-tile-sub">1 checked bag</div>
+</div>
+</div>
+<div class="hangar-check-box">
+<svg fill="none" height="12" stroke="currentColor" stroke-width="3.5" viewbox="0 0 24 24" width="12"><polyline points="20 6 9 17 4 12"></polyline></svg>
+</div>
+</div>
+<!-- 3: 25+ KG Heavy / Extended -->
+<div class="hangar-carrier-tile" id="lbl-pref-bag-25" onclick="selectDigitalBaggage(25)">
+<input name="nomadiq-bag" style="display:none;" type="radio" value="25"/>
+<div class="hangar-carrier-left">
+<div class="hangar-logo-bubble">
+<svg fill="none" height="17" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="17"><rect height="14" rx="2.5" width="14" x="5" y="7"></rect><path d="M9 7V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v3"></path><circle cx="8" cy="21" r="1"></circle><circle cx="16" cy="21" r="1"></circle><path d="M9 11v6m6-6v6"></path></svg>
+</div>
+<div class="bag-tile-text">
+<div class="bag-tile-title">25+ KG <span class="bag-sub-tag">+₹1.2k</span></div>
+<div class="bag-tile-sub">2 bags or 25kg+</div>
+</div>
+</div>
+<div class="hangar-check-box"></div>
+</div>
+<!-- 4: Protected Transfers Only -->
+<div class="hangar-carrier-tile active" id="nomadiq-chk-protected-conn-tile" onclick="toggleSafeguardTile()">
+<input checked="" id="nomadiq-chk-protected-conn" style="display:none;" type="checkbox"/>
+<div class="hangar-carrier-left">
+<div class="hangar-logo-bubble safeguard-bubble">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+</div>
+<div class="bag-tile-text">
+<div class="bag-tile-title">Protected <span class="safeguard-badge-pill">AIRLINE BACKED</span></div>
+<div class="bag-tile-sub">Missed rebooking</div>
+</div>
+</div>
+<div class="hangar-check-box" id="safeguard-check-box">
+<svg fill="none" height="12" stroke="currentColor" stroke-width="3.5" viewbox="0 0 24 24" width="12"><polyline points="20 6 9 17 4 12"></polyline></svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside aria-label="Your preferences" class="pref-ticket">
+<h3>Your preferences</h3>
+<p id="pref-ticket-route"></p>
+<div class="pref-ticket-flight"><strong id="pref-ticket-origin">DEL</strong><span aria-hidden="true">······ ✈ ······</span><strong id="pref-ticket-destination">DXB</strong></div>
+<p class="pref-ticket-meta" id="pref-ticket-details"></p>
+<div class="pref-ticket-selections"><div class="pref-ticket-row"><span>Departure time</span><div><strong id="pref-ticket-time"></strong><small id="pref-ticket-time-detail"></small></div></div><div class="pref-ticket-row"><span>Stops</span><div><strong id="pref-ticket-stops"></strong><small id="pref-ticket-stops-detail"></small></div></div><div class="pref-ticket-row"><span>Airlines</span><div><strong id="pref-ticket-airlines"></strong><small id="pref-ticket-airlines-detail"></small></div></div><div class="pref-ticket-row"><span>Baggage</span><div><strong id="pref-ticket-bags"></strong><small id="pref-ticket-bags-detail"></small></div></div><div class="pref-ticket-row"><span>Connections</span><div><strong id="pref-ticket-connections"></strong><small id="pref-ticket-connections-detail"></small></div></div></div>
+<!-- Step 2 Actions (Centered Clean CTA) -->
+<div class="smart-action-row" style="margin-top: 8px; display:flex; justify-content:center;">
+<button class="btn-smart-primary is-ready" id="btn-step2-scan-flights" onclick="handleStep2ScanFlights()" style="height:38px; padding:0 32px; font-size:13.5px; border-radius:10px;" type="button">
+<span>Find matching flights</span>
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="18"><polyline points="9 18 15 12 9 6"></polyline></svg>
+</button>
+</div>
+<p class="pref-ticket-footnote">Review your choices before searching.</p>
+</aside>
+</div>
+</div>
+<!-- ======================================================== -->
+<!-- STEP 3 PANE: OPTIMAL LOWEST LOCKED FARE                  -->
+<!-- ======================================================== -->
+<div class="smart-funnel-pane" id="smart-pane-3" style="display:none;">
+<div class="smart-card">
+<div class="smart-card-header fare-review-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+<div>
+<div class="fare-review-labels" style="display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+<span style="font-size:11px; font-weight:800; background:#DCFCE7; color:#166534; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:4px;">
+<svg fill="none" height="12" stroke="currentColor" stroke-width="3" viewbox="0 0 24 24" width="12"><polyline points="20 6 9 17 4 12"></polyline></svg>
+<span id="flight-choice-match-label">LOWEST MATCHING FARE</span>
+</span>
+<span style="font-size:11px; font-weight:800; background:#E0F2FE; color:#0369A1; padding:3px 10px; border-radius:20px;">
                 100% PRICE LOCK GUARANTEE
               </span>
-            </div>
-            <h2 class="smart-card-title">Lowest Smart Fare Available</h2>
-            <p class="smart-card-sub" id="smart-step3-route-summary">Calibrated to verified standard retail price benchmark with zero price risk.</p>
-          </div>
-
-          <button type="button" onclick="goToFunnelStep(2)" style="background:#F1F5F9; border:1px solid #CBD5E1; color:#334155; font-size:12px; font-weight:700; padding:7px 14px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-            <span>Modify Preferences</span>
-          </button>
-        </div>
-
-
-        <!-- Dynamic Price Lock Eligibility Banner -->
-        <div id="smart-step3-eligibility-banner" style="margin-bottom:12px;">
-          <!-- Injected by renderSmartStep3EligibilityBanner() -->
-        </div>
-
-
-        <!-- 2-COLUMN SPLIT: HISTORICAL ROUTE INTEL (LEFT) & LOWEST FARE CARD (RIGHT) -->
-        <div class="smart-step3-split-layout">
-          <!-- Left Column: Historical Fare Analytics & Volatility -->
-          <div class="smart-step3-intel-col" id="smart-step3-historical-intel">
-            <!-- Rendered dynamically by renderSmartStep3HistoricalIntel() -->
-          </div>
-
-          <!-- Right Column: The Calibrated Lowest Fare Card -->
-          <div class="smart-step3-fare-col">
-            <div id="smart-step3-fare-card">
-              <!-- Rendered dynamically by renderSmartLowestFareCard() -->
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 3 Actions -->
-        <div class="smart-action-row" style="margin-top:24px;">
-          <button type="button" class="btn-smart-back" onclick="goToFunnelStep(2)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-            <span>Modify Preferences</span>
-          </button>
-          <button type="button" class="btn-smart-primary" onclick="handleStep3Proceed()">
-            <span>Lock This Fare &amp; Enter Traveler Details</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-          </button>
-        </div>
+</div>
+<h2 class="smart-card-title">Lowest Smart Fare Available</h2>
+<p class="smart-card-sub" id="smart-step3-route-summary">Calibrated to verified standard retail price benchmark with zero price risk.</p>
+</div>
+<button class="fare-review-edit" onclick="FlyvisFlightChoice.backToSelection()" style="background:#F1F5F9; border:1px solid #CBD5E1; color:#334155; font-size:12px; font-weight:700; padding:7px 14px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;" type="button">
+<svg fill="none" height="13" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="13"><polyline points="15 18 9 12 15 6"></polyline></svg>
+<span>Change selection</span>
+</button>
+</div>
+<!-- Dynamic Price Lock Eligibility Banner -->
+<div id="smart-step3-eligibility-banner" style="margin-bottom:12px;">
+<!-- Injected by renderSmartStep3EligibilityBanner() -->
+</div>
+<!-- 2-COLUMN SPLIT: HISTORICAL ROUTE INTEL (LEFT) & LOWEST FARE CARD (RIGHT) -->
+<div class="smart-step3-split-layout">
+<!-- Left Column: Historical Fare Analytics & Volatility -->
+<div class="smart-step3-intel-col" id="smart-step3-historical-intel">
+<!-- Rendered dynamically by renderSmartStep3HistoricalIntel() -->
+</div>
+<!-- Right Column: The Calibrated Lowest Fare Card -->
+<div class="smart-step3-fare-col">
+<div id="smart-step3-fare-card">
+<!-- Rendered dynamically by renderSmartLowestFareCard() -->
+</div>
+<section aria-label="Review your flight selection" class="flight-tracking-choices">
+<p id="flight-choice-note"></p>
+<div class="flight-review-actions">
+<button class="flight-choice-link" id="flight-choice-back" onclick="FlyvisFlightChoice.backToSelection()" type="button">← Back to flight selection</button>
+<button class="flight-forest-button" id="flight-choice-continue" onclick="FlyvisFlightChoice.continueSelection()" type="button">Continue to traveller details →</button>
+</div>
+<p aria-live="polite" id="flight-choice-status" role="status"></p>
+</section>
+</div>
+</div>
+<!-- Select the scope before continuing through the existing traveler flow. -->
+</div>
+</div>
+<!-- ======================================================== -->
+<!-- STEP 4 PANE: TRAVELER DETAILS & MANDATORY PASSPORT       -->
+<!-- ======================================================== -->
+<div class="smart-funnel-pane traveler-page" id="smart-pane-4" style="display:none;">
+<header class="traveler-page-header">
+<div class="traveler-title-row"><h1>Traveller details</h1><button class="traveler-text-button" onclick="addNewCoTravelerModalCard()" type="button">+ Add traveller</button></div>
+<p id="flight-tracking-review"></p>
+<p>Upload a passport to fill your details, then check them before continuing.</p>
+</header>
+<div class="traveler-vault-row" id="modal-vault-sync-banner" style="display:none;">
+<div><strong id="modal-vault-sync-title">Saved passport available</strong><span id="modal-vault-sync-desc">Use your saved details or upload a new copy.</span></div>
+<button class="traveler-text-button" id="btn-toggle-vault-fill" onclick="toggleTravelerVaultFill()" type="button"><span id="vault-fill-btn-text">Use saved passport</span></button>
+</div>
+<section aria-label="Travelers">
+<div id="modal-passengers-container"></div>
+</section>
+<section aria-labelledby="traveler-contact-heading" class="traveler-contact">
+<h2 id="traveler-contact-heading">Contact details</h2>
+<p>Your ticket and updates will be sent here.</p>
+<div class="traveler-contact-grid">
+<div class="traveler-field"><label for="modal-contact-phone">Mobile / WhatsApp number <span aria-hidden="true">*</span></label><input autocomplete="tel" id="modal-contact-phone" placeholder="+91 98765 43210" required="" type="tel"/></div>
+<div class="traveler-field"><label for="modal-contact-email">Email address <span aria-hidden="true">*</span></label><input autocomplete="email" id="modal-contact-email" placeholder="you@example.com" required="" type="email"/></div>
+</div>
+<label class="traveler-save-vault"><input id="modal-chk-save-vault" type="checkbox"/><span>Save my passport copy and these details to my Flyvo travel documents for next time. Only I and the Flyvo team can open them, and I can delete them at any time.</span></label>
+</section>
+<div class="traveler-page-actions">
+<button class="traveler-text-button" onclick="goToFunnelStep(3)" type="button">‹ Back to flight</button>
+<button class="traveler-continue" onclick="handleStep4Proceed()" type="button">Continue to payment <span aria-hidden="true">→</span></button>
+</div>
+</div>
+<!-- ======================================================== -->
+<!-- STEP 5 PANE: PAYMENT & INSTANT ISSUANCE                  -->
+<!-- ======================================================== -->
+<div class="smart-funnel-pane payment-page" id="smart-pane-5" style="display:none;">
+  <header class="payment-page-header"><div><p class="payment-eyebrow">ONE LAST STEP</p><h2 id="payment-page-title" tabindex="-1">Choose how to pay.</h2><p>Your flight and traveller details are ready to review.</p></div><span class="payment-demo-badge">FRONT-END PREVIEW</span></header>
+  <div class="payment-layout">
+    <section class="payment-main" aria-label="Payment options">
+      <div class="payment-method-tabs" role="tablist" aria-label="Payment method">
+        <button type="button" role="tab" id="pay-tab-upi" aria-controls="pay-pane-upi" aria-selected="true" tabindex="0"><svg class="payment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><path d="m10 7 5 5-5 5m-2-5h7"/></svg><span><strong>UPI</strong><small>Pay with your UPI ID</small></span><i aria-hidden="true"></i></button>
+        <button type="button" role="tab" id="pay-tab-card" aria-controls="pay-pane-card" aria-selected="false" tabindex="-1"><svg class="payment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M6 15h4"/></svg><span><strong>Card</strong><small>Credit or debit card</small></span><i aria-hidden="true"></i></button>
       </div>
-    </div>
-
-    <!-- ======================================================== -->
-    <!-- STEP 4 PANE: TRAVELER DETAILS & MANDATORY PASSPORT       -->
-    <!-- ======================================================== -->
-    <div id="smart-pane-4" class="smart-funnel-pane" style="display:none;">
-      <div class="smart-card">
-        
-        <div class="smart-card-header">
-          <h2 class="smart-card-title">Traveler Information &amp; Mandatory Passport</h2>
-          <p class="smart-card-sub">Airline and immigration regulations require passenger passport details and an official bio-page scan for ticket issuance.</p>
+      <form class="payment-form" id="payment-preview-form" autocomplete="off" novalidate>
+        <div id="payment-form-content">
+          <div class="payment-form-heading"><h3 id="payment-method-heading">Pay with UPI</h3><button type="button" class="payment-text-button" id="payment-use-sample">Use sample details</button></div>
+          <p class="payment-demo-note">Try the checkout with test details. No money will be charged.</p>
+          <div role="tabpanel" id="pay-pane-upi" aria-labelledby="pay-tab-upi" tabindex="0">
+            <div class="payment-upi-apps" aria-label="Supported UPI apps"><span>Google Pay</span><span>PhonePe</span><span>Paytm</span><span>BHIM</span></div>
+            <div class="payment-field"><label for="pay-input-upi">UPI ID</label><input id="pay-input-upi" type="text" placeholder="yourname@bank" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" aria-describedby="pay-upi-help pay-upi-error"/><p class="payment-field-help" id="pay-upi-help">You’d approve the payment in your UPI app when live payments are connected.</p><p class="payment-field-error" id="pay-upi-error"></p></div>
+            <div class="payment-upi-steps"><span><b>1</b>Enter your UPI ID</span><span><b>2</b>Approve in your app</span><span><b>3</b>Return to Flyvo</span></div>
+          </div>
+          <div role="tabpanel" id="pay-pane-card" aria-labelledby="pay-tab-card" tabindex="0" hidden>
+            <div class="payment-field"><label for="pay-input-card-num">Card number <span id="payment-card-brand"></span></label><div class="payment-card-input"><svg class="payment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M6 15h4"/></svg><input id="pay-input-card-num" type="text" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" maxlength="23" aria-describedby="pay-card-num-error"/></div><p class="payment-field-error" id="pay-card-num-error"></p></div>
+            <div class="payment-field"><label for="pay-input-card-name">Name on card</label><input id="pay-input-card-name" type="text" autocomplete="off" placeholder="As printed on the card" maxlength="100" aria-describedby="pay-card-name-error"/><p class="payment-field-error" id="pay-card-name-error"></p></div>
+            <div class="payment-card-row"><div class="payment-field"><label for="pay-input-card-exp">Expiry date</label><input id="pay-input-card-exp" type="text" inputmode="numeric" autocomplete="off" placeholder="MM / YY" maxlength="5" aria-describedby="pay-card-exp-error"/><p class="payment-field-error" id="pay-card-exp-error"></p></div><div class="payment-field"><label for="pay-input-card-cvv">CVV / CVC <svg class="payment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></label><input id="pay-input-card-cvv" type="password" inputmode="numeric" autocomplete="off" placeholder="3 or 4 digits" maxlength="4" aria-describedby="pay-card-cvv-error"/><p class="payment-field-error" id="pay-card-cvv-error"></p></div></div>
+            <p class="payment-field-help">Use sample details to try this form. Card details are not saved.</p>
+          </div>
+          <p id="payment-error-summary" class="payment-error-summary" role="alert"></p>
+          <button class="payment-submit" id="btn-pay-and-confirm" type="submit" disabled><span id="smart-btn-pay-text">Preview payment</span><svg class="payment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+          <p class="payment-preview-footnote">This is a payment preview. It won’t issue a ticket or create a booking.</p>
         </div>
-
-        <!-- Inspector Otto Passport Mascot Card (Step 4) -->
-        <div class="flyvis-step-mascot-card" id="otto-companion-step-4">
-          <div class="otto-mascot-fig-wrap">
-            <img src="assets/mascot/step4_passport.png" class="otto-mascot-fig-img" alt="Chief Inspector Otto" title="Otto inspecting passenger details!" />
-          </div>
-          <div class="otto-mascot-bubble-wrap">
-            <div class="otto-mascot-badge">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><circle cx="11" cy="14" r="3"/><line x1="13.5" y1="16.5" x2="16" y2="19"/></svg>
-              <span>Chief Inspector Otto &bull; Passport Control</span>
-            </div>
-            <div class="otto-mascot-dialogue" id="otto-bubble-step-4">
-              Hold it right there, traveler! Airlines are super strict about IDs. Make sure your passenger names and passport number match your physical document <strong>letter-for-letter</strong> so your airline PNR issues without delays! 🔎🧳
-            </div>
-          </div>
-        </div>
-
-        <!-- Vault Auto-Fill Banner -->
-        <div id="modal-vault-sync-banner" style="background:#F0FDFA; border:1px solid #99F6E4; border-radius:12px; padding:12px 16px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <div>
-              <div style="font-size:12.5px; font-weight:800; color:#0F766E;" id="modal-vault-sync-title">Travel Vault Synced</div>
-              <div style="font-size:11px; color:#115E59;" id="modal-vault-sync-desc">Passport &amp; profile details loaded from secure vault</div>
-            </div>
-          </div>
-          <button type="button" id="btn-toggle-vault-fill" onclick="toggleTravelerVaultFill()" style="font-size:11px; font-weight:700; color:#0F766E; background:#FFFFFF; border:1px solid #99F6E4; padding:5px 10px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
-            <span id="vault-fill-btn-text">Re-sync from Vault</span>
-          </button>
-        </div>
-
-        <!-- Direct Passport Upload Box (MANDATORY for airline clearance) -->
-        <div id="direct-passport-upload-box" style="background:#FFFFFF; border:1.5px dashed #2E7D7E; border-radius:14px; padding:16px 20px; margin-bottom:16px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <div style="width:40px; height:40px; border-radius:10px; background:#F0FDFA; display:flex; align-items:center; justify-content:center; color:#0D9488;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-              </div>
-              <div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <div style="font-size:13px; font-weight:800; color:#0D1B2A;">Lead Traveler Passport Bio-Page Upload</div>
-                  <span style="font-size:9.5px; font-weight:800; background:#FEE2E2; color:#DC2626; border:1px solid #FECACA; padding:1px 6px; border-radius:4px; text-transform:uppercase;">Mandatory</span>
-                </div>
-                <div style="font-size:11px; color:#64748B; margin-top:2px;">Upload lead traveler passport bio-page scan (PDF, JPG, or PNG, max 10MB) to verify identity &amp; auto-fill details</div>
-              </div>
-            </div>
-
-            <div>
-              <input type="file" id="direct-passport-file-input" accept="image/*,.pdf" onchange="handleDirectPassportUpload(this)" style="display:none;" />
-              <button type="button" onclick="document.getElementById('direct-passport-file-input').click()" style="font-size:12px; font-weight:700; color:#FFFFFF; background:#2E7D7E; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 1px 3px rgba(46,125,126,0.3);">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <span>Upload Passport Copy *</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Uploaded file banner (shown when file is picked) -->
-          <div id="direct-passport-uploaded-badge" style="display:none; margin-top:12px; padding:10px 14px; background:#F0FDF4; border:1px solid #BBF7D0; border-radius:8px; align-items:center; justify-content:space-between;">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-              <span id="direct-passport-filename" style="font-size:12px; font-weight:700; color:#166534;">Passport_Doc.pdf</span>
-              <span style="font-size:10px; font-weight:800; background:#DCFCE7; color:#15803D; padding:1px 6px; border-radius:4px; border:1px solid #BBF7D0;">VERIFIED</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <button type="button" onclick="previewPaxPassportDoc(0)" style="font-size:11px; font-weight:700; color:#0F766E; background:#FFFFFF; border:1px solid #99F6E4; padding:4px 10px; border-radius:4px; cursor:pointer;">Preview</button>
-              <button type="button" onclick="removeDirectPassportUpload()" style="font-size:11px; font-weight:700; color:#DC2626; background:#FEE2E2; border:1px solid #FECACA; padding:4px 8px; border-radius:4px; cursor:pointer;">Remove</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Passenger Cards Container -->
-        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:18px 20px; margin-bottom:16px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-            <div style="font-size:13.5px; font-weight:800; color:#0D1B2A; display:flex; align-items:center; gap:8px;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              <span>Traveler Identification</span>
-            </div>
-            <button type="button" onclick="addNewCoTravelerModalCard()" style="font-size:11.5px; font-weight:700; color:#0F766E; background:#F0FDFA; border:1px solid #99F6E4; padding:5px 12px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
-              <span>+</span> Add Traveler
-            </button>
-          </div>
-
-          <!-- Dynamic Passenger Form -->
-          <div id="modal-passengers-container" style="display:flex; flex-direction:column; gap:14px;">
-            <!-- Injected by renderModalTravelerCards() -->
-          </div>
-        </div>
-
-        <!-- Contact Details Card -->
-        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:18px 20px; margin-bottom:20px;">
-          <div style="font-size:13px; font-weight:800; color:#0D1B2A; margin-bottom:12px; display:flex; align-items:center; gap:6px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            <span>Ticket Delivery &amp; Flight Alerts</span>
-          </div>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#64748B; display:block; margin-bottom:4px;">MOBILE / WHATSAPP NUMBER *</label>
-              <input type="tel" id="modal-contact-phone" class="fv-input" style="width:100%; box-sizing:border-box; padding:9px 12px; font-size:13px; border-radius:8px; border:1px solid #CBD5E1; background:#FFF;" placeholder="+91 98765 43210" required />
-            </div>
-            <div>
-              <label style="font-size:10.5px; font-weight:700; color:#64748B; display:block; margin-bottom:4px;">EMAIL ADDRESS FOR E-TICKET *</label>
-              <input type="email" id="modal-contact-email" class="fv-input" style="width:100%; box-sizing:border-box; padding:9px 12px; font-size:13px; border-radius:8px; border:1px solid #CBD5E1; background:#FFF;" placeholder="you@domain.com" required />
-            </div>
-          </div>
-
-          <!-- Save to Travel Vault Checkbox -->
-          <label style="display:flex; align-items:center; gap:8px; margin-top:14px; font-size:12px; color:#334155; cursor:pointer;">
-            <input type="checkbox" id="modal-chk-save-vault" checked style="accent-color:#2E7D7E; width:16px; height:16px;" />
-            <span>Save / update details and passport copy in my <strong>Travel Vault</strong> for future 1-click bookings</span>
-          </label>
-        </div>
-
-        <!-- Step 4 Actions -->
-        <div class="smart-action-row">
-          <button type="button" class="btn-smart-back" onclick="goToFunnelStep(3)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-            <span>Back to Fare</span>
-          </button>
-          <button type="button" class="btn-smart-primary" onclick="handleStep4Proceed()">
-            <span>Proceed to Payment</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ======================================================== -->
-    <!-- STEP 5 PANE: PAYMENT & INSTANT ISSUANCE                  -->
-    <!-- ======================================================== -->
-    <div id="smart-pane-5" class="smart-funnel-pane" style="display:none;">
-      <div class="smart-card">
-        
-        <div class="smart-card-header">
-          <h2 class="smart-card-title">Review &amp; Authorize Booking</h2>
-          <p class="smart-card-sub">Your fare is locked. Payment authorization will instantly issue your airline PNR.</p>
-        </div>
-
-        <!-- Otto Ticket Winner Mascot Card (Step 5) -->
-        <div class="flyvis-step-mascot-card" id="otto-companion-step-5">
-          <div class="otto-mascot-fig-wrap">
-            <img src="assets/mascot/step5_ticket.png" class="otto-mascot-fig-img" alt="Otto Golden Boarding Pass" title="Your golden ticket is ready!" />
-          </div>
-          <div class="otto-mascot-bubble-wrap">
-            <div class="otto-mascot-badge">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-              <span>Otto &bull; Golden Boarding Pass</span>
-            </div>
-            <div class="otto-mascot-dialogue" id="otto-bubble-step-5">
-              This is it, your golden ticket is ready! Authorize your payment to lock your <strong>Flyvis 100% Price Protection</strong> and generate your live airline PNR. Pack your bags—you're officially taking off! 🎟️✈️
-            </div>
-          </div>
-        </div>
-
-        <!-- Summary Review Card -->
-        <div id="smart-step5-review-card" style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:18px 20px; margin-bottom:16px;">
-          <!-- Populated by JS -->
-        </div>
-
-        <!-- Payment Methods Card -->
-        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:18px 20px; margin-bottom:16px;">
-          <div style="font-size:13.5px; font-weight:800; color:#0D1B2A; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-            <span>Select Payment Method</span>
-          </div>
-
-          <!-- Payment Tabs -->
-          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:16px;" id="payment-method-selector">
-            <button type="button" onclick="selectPaymentMethod('upi')" id="pay-tab-upi" style="padding:10px 8px; border:2px solid #2E7D7E; background:#F0FDFA; border-radius:10px; cursor:pointer; text-align:center; font-weight:800; font-size:12px; color:#0F766E;">
-              UPI / QR
-            </button>
-            <button type="button" onclick="selectPaymentMethod('card')" id="pay-tab-card" style="padding:10px 8px; border:1px solid #E2E8F0; background:#FAFAFA; border-radius:10px; cursor:pointer; text-align:center; font-weight:700; font-size:12px; color:#475569;">
-              Credit / Debit Card
-            </button>
-            <button type="button" onclick="selectPaymentMethod('netbanking')" id="pay-tab-netbanking" style="padding:10px 8px; border:1px solid #E2E8F0; background:#FAFAFA; border-radius:10px; cursor:pointer; text-align:center; font-weight:700; font-size:12px; color:#475569;">
-              Net Banking
-            </button>
-          </div>
-
-          <!-- UPI Pane -->
-          <div id="pay-pane-upi" style="display:block;">
-            <div style="margin-bottom:12px;">
-              <label style="font-size:11px; font-weight:700; color:#475569; display:block; margin-bottom:6px;">ENTER UPI ID / VPA</label>
-              <div style="display:flex; gap:8px;">
-                <input type="text" id="pay-input-upi" placeholder="username@okaxis or mobile@upi" style="flex:1; padding:9px 12px; font-size:13px; border-radius:8px; border:1px solid #CBD5E1;" value="user@okhdfcbank" />
-                <button type="button" style="padding:9px 14px; background:#F1F5F9; border:1px solid #CBD5E1; border-radius:8px; font-size:12px; font-weight:700; color:#334155;">Verify</button>
-              </div>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px; font-size:11.5px; color:#64748B;">
-              <span>Instant payment via:</span>
-              <span style="font-weight:700; color:#0F172A;">Google Pay &bull; PhonePe &bull; Paytm &bull; BHIM</span>
-            </div>
-          </div>
-
-          <!-- Card Pane -->
-          <div id="pay-pane-card" style="display:none;">
-            <div style="margin-bottom:10px;">
-              <label style="font-size:11px; font-weight:700; color:#475569; display:block; margin-bottom:4px;">CARD NUMBER</label>
-              <input type="text" id="pay-input-card-num" placeholder="4532 •••• •••• 8920" maxlength="19" style="width:100%; box-sizing:border-box; padding:9px 12px; font-size:13px; border-radius:8px; border:1px solid #CBD5E1; font-family:monospace;" />
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-              <div>
-                <label style="font-size:11px; font-weight:700; color:#475569; display:block; margin-bottom:4px;">EXPIRY DATE</label>
-                <input type="text" id="pay-input-card-exp" placeholder="MM / YY" maxlength="5" style="width:100%; box-sizing:border-box; padding:9px 12px; font-size:13px; border-radius:8px; border:1px solid #CBD5E1;" />
-              </div>
-              <div>
-                <label style="font-size:11px; font-weight:700; color:#475569; display:block; margin-bottom:4px;">CVV / CVC</label>
-                <input type="password" id="pay-input-card-cvv" placeholder="123" maxlength="4" style="width:100%; box-sizing:border-box; padding:9px 12px; font-size:13px; border-radius:8px; border:1px solid #CBD5E1;" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Net Banking Pane -->
-          <div id="pay-pane-netbanking" style="display:none;">
-            <label style="font-size:11px; font-weight:700; color:#475569; display:block; margin-bottom:6px;">SELECT YOUR BANK</label>
-            <select id="pay-select-bank" style="width:100%; box-sizing:border-box; padding:9px 12px; font-size:13px; border-radius:8px; border:1px solid #CBD5E1; background:#FFF;">
-              <option value="HDFC">HDFC Bank</option>
-              <option value="ICICI">ICICI Bank</option>
-              <option value="SBI">State Bank of India (SBI)</option>
-              <option value="AXIS">Axis Bank</option>
-              <option value="KOTAK">Kotak Mahindra Bank</option>
-              <option value="OTHER">Other Banks</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Trust & Fare Guarantee Note -->
-        <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:12px; padding:12px 16px; margin-bottom:20px; font-size:11.5px; color:#166534; line-height:1.5;">
-          <div style="font-weight:800; display:flex; align-items:center; gap:6px; margin-bottom:2px; font-size:12px;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span>Instant Airline PNR &amp; 100% Price Lock Guarantee</span>
-          </div>
-          <div>Your fare is locked. Airline ticket and confirmed PNR will be issued instantly upon payment authorization. Zero hidden fees.</div>
-        </div>
-
-        <!-- Step 5 Actions -->
-        <div class="smart-action-row">
-          <button type="button" class="btn-smart-back" onclick="goToFunnelStep(4)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-            <span>Back to Details</span>
-          </button>
-          <button type="button" id="btn-pay-and-confirm" onclick="executeSmartBookingPayment()" class="btn-smart-primary">
-            <span id="smart-btn-pay-text">Authorize Fare Lock &amp; Confirm Booking</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ======================================================== -->
-    <!-- STEP CONFIRMED: BOOKING SUCCESS SCREEN                   -->
-    <!-- ======================================================== -->
-    <div id="smart-pane-confirmed" class="smart-funnel-pane" style="display:none;">
-      <div class="smart-card" style="text-align:center; padding:36px 20px;">
-        <!-- Success Icon -->
-        <div style="width:68px; height:68px; border-radius:50%; background:#DCFCE7; border:3px solid #86EFAC; display:flex; align-items:center; justify-content:center; margin:0 auto 16px auto; color:#16A34A;">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
-
-        <h2 style="font-size:24px; font-weight:900; color:#0D1B2A; margin:0 0 6px 0;">Booking Confirmed &amp; Ticket Issued!</h2>
-        <div style="font-size:13.5px; color:#64748B; margin-bottom:20px;">Your flight reservation has been locked and confirmed with the airline.</div>
-
-        <!-- Otto Confirmed Celebration Banner -->
-        <div class="otto-confirmed-banner">
-          <img src="assets/mascot/step6_party.png" class="otto-confirmed-mascot" alt="Otto celebrating vacation" />
-          <div class="otto-confirmed-bubble">
-            <div style="font-size:11px; font-weight:800; color:#0F766E; text-transform:uppercase; margin-bottom:4px; letter-spacing:0.5px;">Otto's Vacation Toast 🌴🍹</div>
-            <div style="font-size:14px; font-weight:800; color:#0D1B2A; line-height:1.45;">&ldquo;Wheels up! Your fare was hedged, price locked, and official airline PNR is issued. Pack your sunglasses, sip a cold coconut drink, and have an unbelievable vacation!&rdquo; ✈️🎉</div>
-          </div>
-        </div>
-
-        <!-- PNR Card -->
-        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:20px 24px; max-width:500px; margin:0 auto 20px auto; text-align:left;">
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E2E8F0; padding-bottom:12px; margin-bottom:12px;">
-            <div>
-              <div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">AIRLINE PNR</div>
-              <div style="font-size:22px; font-weight:900; color:#0D1B2A; letter-spacing:1px;" id="conf-pnr-val">6E-849201</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">BOOKING REF</div>
-              <div style="font-size:13.5px; font-weight:800; color:#2E7D7E;" id="conf-booking-id">BKNG-7849102</div>
-            </div>
-          </div>
-
-          <div style="font-size:13px; color:#334155; line-height:1.6;" id="conf-itinerary-desc">
-            <!-- Route & flight details -->
-          </div>
-        </div>
-
-        <!-- Delivery Note -->
-        <div style="font-size:12.5px; color:#64748B; margin-bottom:28px;" id="conf-delivery-note">
-          Official e-ticket and invoice have been dispatched to your email.
-        </div>
-
-        <!-- Confirmed Actions -->
-        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-          <a href="my-flights.html" class="btn-smart-primary" style="flex:initial; padding:12px 28px; text-decoration:none;">
-            <span>View in My Flights</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-          </a>
-          <button type="button" onclick="goToFunnelStep(1)" class="btn-smart-back">
-            <span>Book Another Flight</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
+        <section id="payment-preview-result" class="payment-preview-result" aria-labelledby="payment-result-title" hidden>
+          <span class="payment-result-icon"><svg class="payment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span><p class="payment-eyebrow">PREVIEW COMPLETE</p><h3 id="payment-result-title" tabindex="-1">That’s the payment step.</h3><p id="payment-result-detail" role="status"></p><div class="payment-result-note">No charge was made. No booking was created.</div><button type="button" id="payment-try-again" class="payment-submit">Try another method <svg class="payment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+        </section>
+      </form>
+      <div class="payment-bottom-row"><button type="button" class="payment-back" id="payment-back">‹ Back to traveller details</button><button type="button" data-open-contact class="payment-help"><svg class="payment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a9 9 0 0 1-9 9 9 9 0 0 1-4-1l-5 2 2-5a9 9 0 1 1 16-5Z"/><path d="M8 11h8"/></svg>Need a hand?</button></div>
+    </section>
+    <aside class="payment-summary" aria-label="Your flight and fare"><div id="smart-step5-review-card"></div><p class="payment-summary-caption">Your selected itinerary · INR</p></aside>
   </div>
-
-  <!-- Client Passport Document Preview Modal -->
-  <div class="ota-booking-modal-overlay" id="client-passport-preview-modal" style="display:none; z-index:10005;" onclick="if(event.target===this) closePaxPassportPreview()">
-    <div class="ota-booking-modal" style="max-width:640px; padding:0; border-radius:14px; overflow:hidden;">
-      <div class="ota-modal-head" style="background:#0F172A; color:#FFFFFF; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
-        <div>
-          <h4 style="margin:0; font-size:15px; color:#FFFFFF;" id="client-pv-title">Passport Document Preview</h4>
-          <div style="font-size:11px; color:#94A3B8;" id="client-pv-sub">Verified Bio-Page Copy</div>
+</div>
+<!-- ======================================================== -->
+<!-- STEP CONFIRMED: BOOKING SUCCESS SCREEN                   -->
+<!-- ======================================================== -->
+<div class="smart-funnel-pane" id="smart-pane-confirmed" style="display:none;">
+<div class="smart-card" style="text-align:center; padding:36px 20px;">
+<!-- Success Icon -->
+<div style="width:68px; height:68px; border-radius:50%; background:#DCFCE7; border:3px solid #86EFAC; display:flex; align-items:center; justify-content:center; margin:0 auto 16px auto; color:#16A34A;">
+<svg fill="none" height="36" stroke="currentColor" stroke-width="3" viewbox="0 0 24 24" width="36"><polyline points="20 6 9 17 4 12"></polyline></svg>
+</div>
+<h2 style="font-size:24px; font-weight:900; color:#0D1B2A; margin:0 0 6px 0;">Your booking record is saved</h2>
+<div style="font-size:13.5px; color:#64748B; margin-bottom:20px;">Review your booking record and follow its confirmation status in My Flights.</div>
+<!-- PNR Card -->
+<div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:20px 24px; max-width:500px; margin:0 auto 20px auto; text-align:left;">
+<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E2E8F0; padding-bottom:12px; margin-bottom:12px;">
+<div>
+<div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">AIRLINE CONFIRMATION</div>
+<div id="conf-pnr-val" style="font-size:22px; font-weight:900; color:#0D1B2A; letter-spacing:1px;">Awaiting confirmation</div>
+</div>
+<div style="text-align:right;">
+<div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">BOOKING REF</div>
+<div id="conf-booking-id" style="font-size:13.5px; font-weight:800; color:#2E7D7E;">—</div>
+</div>
+</div>
+<div id="conf-itinerary-desc" style="font-size:13px; color:#334155; line-height:1.6;">
+<!-- Route & flight details -->
+</div>
+</div>
+<!-- Delivery Note -->
+<div id="conf-delivery-note" style="font-size:12.5px; color:#64748B; margin-bottom:28px;">
+          Your e-ticket will be available once your flight is confirmed and ticketed.
         </div>
-        <button type="button" onclick="closePaxPassportPreview()" style="background:none; border:none; font-size:22px; cursor:pointer; color:#94A3B8;">&times;</button>
-      </div>
-      <div id="client-pv-body" style="padding:16px; background:#F8FAFC; max-height:70vh; overflow:auto; display:flex; align-items:center; justify-content:center;">
-        <!-- Image / iframe preview injected here -->
-      </div>
-      <div style="padding:12px 18px; background:#FFFFFF; border-top:1px solid #E2E8F0; text-align:right;">
-        <button type="button" onclick="closePaxPassportPreview()" style="padding:8px 16px; font-size:12px; font-weight:700; border-radius:8px; background:#2E7D7E; color:#FFFFFF; border:none; cursor:pointer;">Close Preview</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Post-Booking Ancillary Order Modal (Routes directly to Ancillary Manual Queue) -->
-  <div class="ota-booking-modal-overlay" id="ota-post-booking-ancillary-modal" style="display:none;" onclick="if(event.target===this) closePostBookingAncModal()">
-    <div class="ota-booking-modal" style="max-width:520px;">
-      <div class="ota-modal-head">
-        <div>
-          <h3 style="margin:0;">Request Post-Booking Add-on</h3>
-          <div style="font-size:12px; color:var(--fv-muted); font-weight:600;" id="post-anc-booking-subtitle">Booking: BKNG-7138781 • DEL → COK</div>
-        </div>
-        <button type="button" onclick="closePostBookingAncModal()" style="background:none; border:none; font-size:22px; cursor:pointer; color:var(--fv-muted);">&times;</button>
-      </div>
-
-      <div class="ota-modal-body" style="padding:20px;">
-        <p style="font-size:12.5px; color:#64748B; margin:0 0 16px;">
-          Select the services you wish to add to your confirmed flight. Since this flight is already ticketed, your request will be routed to the <strong>Flyvis Flight Operations Desk</strong> for manual airline GDS confirmation.
+<!-- Confirmed Actions -->
+<div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+<a class="btn-smart-primary" href="/my-flights" style="flex:initial; padding:12px 28px; text-decoration:none;">
+<span>View in My Flights</span>
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg>
+</a>
+<button class="btn-smart-back" onclick="goToFunnelStep(1)" type="button">
+<span>Book Another Flight</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Client Passport Document Preview Modal -->
+<div class="ota-booking-modal-overlay" id="client-passport-preview-modal" onclick="if(event.target===this) closePaxPassportPreview()" style="display:none; z-index:10005;">
+<div class="ota-booking-modal" style="max-width:640px; padding:0; border-radius:14px; overflow:hidden;">
+<div class="ota-modal-head" style="background:#0F172A; color:#FFFFFF; padding:14px 18px; display:flex; justify-content:space-between; align-items:center;">
+<div>
+<h4 id="client-pv-title" style="margin:0; font-size:15px; color:#FFFFFF;">Passport Document Preview</h4>
+<div id="client-pv-sub" style="font-size:11px; color:#94A3B8;">Verified Bio-Page Copy</div>
+</div>
+<button onclick="closePaxPassportPreview()" style="background:none; border:none; font-size:22px; cursor:pointer; color:#94A3B8;" type="button">×</button>
+</div>
+<div id="client-pv-body" style="padding:16px; background:#F8FAFC; max-height:70vh; overflow:auto; display:flex; align-items:center; justify-content:center;">
+<!-- Image / iframe preview injected here -->
+</div>
+<div style="padding:12px 18px; background:#FFFFFF; border-top:1px solid #E2E8F0; text-align:right;">
+<button onclick="closePaxPassportPreview()" style="padding:8px 16px; font-size:12px; font-weight:700; border-radius:8px; background:#2E7D7E; color:#FFFFFF; border:none; cursor:pointer;" type="button">Close Preview</button>
+</div>
+</div>
+</div>
+<!-- Post-Booking Ancillary Order Modal (Routes directly to Ancillary Manual Queue) -->
+<div class="ota-booking-modal-overlay" id="ota-post-booking-ancillary-modal" onclick="if(event.target===this) closePostBookingAncModal()" style="display:none;">
+<div class="ota-booking-modal" style="max-width:520px;">
+<div class="ota-modal-head">
+<div>
+<h3 style="margin:0;">Request Post-Booking Add-on</h3>
+<div id="post-anc-booking-subtitle" style="font-size:12px; color:var(--fv-muted); font-weight:600;">Booking: BKNG-7138781 • DEL → COK</div>
+</div>
+<button onclick="closePostBookingAncModal()" style="background:none; border:none; font-size:22px; cursor:pointer; color:var(--fv-muted);" type="button">×</button>
+</div>
+<div class="ota-modal-body" style="padding:20px;">
+<p style="font-size:12.5px; color:#64748B; margin:0 0 16px;">
+          Select the services you wish to add to your confirmed flight. Since this flight is already ticketed, your request will be routed to the <strong>Flyvo Flight Operations Desk</strong> for manual airline GDS confirmation.
         </p>
-
-        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;">
-          <label style="display:flex; align-items:center; gap:10px; padding:10px 14px; border:1px solid #E2E8F0; border-radius:8px; cursor:pointer; background:#F8FAFC;">
-            <input type="checkbox" name="post_anc_item" value="baggage_20kg" data-name="Extra Check-in Baggage (20kg)" data-provider="AMGS" checked />
-            <div style="flex:1;">
-              <div style="font-size:13px; font-weight:700; color:#0F172A;">Extra Check-in Baggage (20kg)</div>
-              <div style="font-size:11px; color:#64748B;">Requires airline EMD issuance • Amadeus GDS</div>
-            </div>
-          </label>
-        </div>
-
-        <div style="margin-bottom:18px;">
-          <label style="font-size:11.5px; font-weight:700; color:#475569; display:block; margin-bottom:6px;">Special Instructions / Passenger Notes</label>
-          <textarea id="post-anc-notes" rows="2" class="admin-form-textarea" placeholder="e.g. Please confirm 1 piece up to 20kg for terminal check-in." style="width:100%; box-sizing:border-box; font-size:12px; border-radius:8px; border:1px solid #CBD5E1; padding:8px 10px; font-family:inherit;"></textarea>
-        </div>
-
-        <button type="button" class="btn-primary" onclick="submitPostBookingAncillaryRequest()" style="width:100%; padding:12px; font-size:13px; font-weight:800; border-radius:8px; background:#2563EB; color:#FFF; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
-          <span>Submit Request to Operations Desk &rarr;</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- USER ACTIVITY & DASHBOARD MODAL -->
-  <div class="ota-booking-modal-overlay" id="flyvis-user-dashboard-modal" onclick="if(event.target===this) closeUserDashboard()">
-    <div class="ota-booking-modal" style="max-width:540px;">
-      <div class="ota-modal-head">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <h3 style="margin:0;">My Account &amp; Past Actions</h3>
-        </div>
-        <button type="button" onclick="closeUserDashboard()" style="background:none; border:none; font-size:22px; cursor:pointer; color:var(--fv-muted);">&times;</button>
-      </div>
-
-      <!-- Navigation Tabs -->
-      <div style="display:flex; border-bottom:1px solid #E2E8F0; background:#F8FAFC; padding:0 8px; overflow-x:auto;">
-        <button type="button" class="ud-tab-btn active" data-tab="flights" onclick="renderDashboardContent('flights')" style="padding:12px 14px; background:none; border:none; font-size:13px; font-weight:800; color:#0D1B2A; cursor:pointer; border-bottom:2px solid #2E7D7E; white-space:nowrap;">
+<div style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;">
+<label style="display:flex; align-items:center; gap:10px; padding:10px 14px; border:1px solid #E2E8F0; border-radius:8px; cursor:pointer; background:#F8FAFC;">
+<input checked="" data-name="Extra Check-in Baggage (20kg)" data-provider="AMGS" name="post_anc_item" type="checkbox" value="baggage_20kg">
+<div style="flex:1;">
+<div style="font-size:13px; font-weight:700; color:#0F172A;">Extra Check-in Baggage (20kg)</div>
+<div style="font-size:11px; color:#64748B;">Requires airline EMD issuance • Amadeus GDS</div>
+</div>
+</input></label>
+</div>
+<div style="margin-bottom:18px;">
+<label style="font-size:11.5px; font-weight:700; color:#475569; display:block; margin-bottom:6px;">Special Instructions / Passenger Notes</label>
+<textarea class="admin-form-textarea" id="post-anc-notes" placeholder="e.g. Please confirm 1 piece up to 20kg for terminal check-in." rows="2" style="width:100%; box-sizing:border-box; font-size:12px; border-radius:8px; border:1px solid #CBD5E1; padding:8px 10px; font-family:inherit;"></textarea>
+</div>
+<button class="btn-primary" onclick="submitPostBookingAncillaryRequest()" style="width:100%; padding:12px; font-size:13px; font-weight:800; border-radius:8px; background:#2563EB; color:#FFF; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;" type="button">
+<span>Submit Request to Operations Desk →</span>
+</button>
+</div>
+</div>
+</div>
+<!-- USER ACTIVITY & DASHBOARD MODAL -->
+<div class="ota-booking-modal-overlay" id="flyvis-user-dashboard-modal" onclick="if(event.target===this) closeUserDashboard()">
+<div class="ota-booking-modal" style="max-width:540px;">
+<div class="ota-modal-head">
+<div style="display:flex; align-items:center; gap:10px;">
+<h3 style="margin:0;">My Account &amp; Past Actions</h3>
+</div>
+<button onclick="closeUserDashboard()" style="background:none; border:none; font-size:22px; cursor:pointer; color:var(--fv-muted);" type="button">×</button>
+</div>
+<!-- Navigation Tabs -->
+<div style="display:flex; border-bottom:1px solid #E2E8F0; background:#F8FAFC; padding:0 8px; overflow-x:auto;">
+<button class="ud-tab-btn active" data-tab="flights" onclick="renderDashboardContent('flights')" style="padding:12px 14px; background:none; border:none; font-size:13px; font-weight:800; color:#0D1B2A; cursor:pointer; border-bottom:2px solid #2E7D7E; white-space:nowrap;" type="button">
           My Flights
         </button>
-        <button type="button" class="ud-tab-btn" data-tab="visas" onclick="renderDashboardContent('visas')" style="padding:12px 14px; background:none; border:none; font-size:13px; font-weight:800; color:#64748B; cursor:pointer; white-space:nowrap;">
+<button class="ud-tab-btn" data-tab="visas" onclick="renderDashboardContent('visas')" style="padding:12px 14px; background:none; border:none; font-size:13px; font-weight:800; color:#64748B; cursor:pointer; white-space:nowrap;" type="button">
           My Visas
         </button>
-        <button type="button" class="ud-tab-btn" data-tab="dummy" onclick="renderDashboardContent('dummy')" style="padding:12px 14px; background:none; border:none; font-size:13px; font-weight:800; color:#64748B; cursor:pointer; white-space:nowrap;">
-          My Dummy Tickets
-        </button>
-        <button type="button" class="ud-tab-btn" data-tab="wallet" onclick="renderDashboardContent('wallet')" style="padding:12px 14px; background:none; border:none; font-size:13px; font-weight:800; color:#64748B; cursor:pointer; white-space:nowrap;">
+
+<button class="ud-tab-btn" data-tab="wallet" onclick="renderDashboardContent('wallet')" style="padding:12px 14px; background:none; border:none; font-size:13px; font-weight:800; color:#64748B; cursor:pointer; white-space:nowrap;" type="button">
           My Wallet
         </button>
-      </div>
-
-      <div class="ota-modal-body" id="user-dashboard-body">
-        <!-- Injected dynamically by js/auth.js -->
-      </div>
-    </div>
-  </div>
-
-  <!-- 7. RADAR SCANNER OVERLAY -->
-  <div class="ota-scanner-overlay" id="ota-scanner-overlay">
-    <div class="ota-scanner-card">
-      <div style="width:48px; height:48px; border-radius:50%; border:3px solid var(--fv-primary-light); border-top-color:var(--fv-primary); animation:spin 0.8s linear infinite; margin:0 auto 16px;"></div>
-      <h3 style="font-size:18px; font-weight:900; color:var(--fv-navy); margin:0 0 6px;" id="scanner-title">Scanning Google Flights Live Stream...</h3>
-      <p style="font-size:13px; color:var(--fv-muted); margin:0;" id="scanner-desc">Fetching real-time carrier seat inventory &amp; credit card multipliers.</p>
-    </div>
-  </div>
-
-  <style>
+</div>
+<div class="ota-modal-body" id="user-dashboard-body">
+<!-- Injected dynamically by js/auth.js -->
+</div>
+</div>
+</div>
+<!-- 7. RADAR SCANNER OVERLAY -->
+<div class="ota-scanner-overlay" id="ota-scanner-overlay">
+<div class="ota-scanner-card">
+<div style="width:48px; height:48px; border-radius:50%; border:3px solid var(--fv-primary-light); border-top-color:var(--fv-primary); animation:spin 0.8s linear infinite; margin:0 auto 16px;"></div>
+<h3 id="scanner-title" style="font-size:18px; font-weight:900; color:var(--fv-navy); margin:0 0 6px;">Scanning Google Flights Live Stream...</h3>
+<p id="scanner-desc" style="font-size:13px; color:var(--fv-muted); margin:0;">Fetching real-time carrier seat inventory and fares.</p>
+</div>
+</div>
+<style>
     @keyframes spin { 100% { transform: rotate(360deg); } }
   </style>
-
-  <!-- Firebase & Scripts -->
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
-  <script src="js/data.js?v=200"></script>
-  <script src="js/auth.js?v=100"></script>
-  <script src="js/sidebar.js?v=100"></script>
-  <script src="js/cards_data.js"></script>
-  <script src="js/flight_wizard.js?v=20261002s"></script>
-  <script src="js/otter_mascot.js?v=9" defer></script>
-  <script>
+<!-- Firebase & Scripts -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<script src="js/data.js?v=20261124ad1"></script>
+<script src="js/auth.js?v=20261124cu1"></script>
+<script src="js/sidebar.js?v=20261124cu1"></script>
+<script src="js/booking_store.js?v=20261029bookings1"></script>
+<script src="js/fv-fares.js?v=20261106c1"></script>
+<script src="js/fv-vault-store.js?v=20261124cu1"></script>
+<script src="js/flight_wizard.js?v=20261125sb1"></script>
+<script src="js/fv-search-fix.js?v=20261107r89"></script><script defer src="js/fv-phone-airport.js?v=20261118pa1"></script>
+<script defer="" src="js/flight_review.js?v=20261126hq2"></script>
+<script defer="" src="js/fv-fare-check.js?v=20261121cf1"></script>
+<script defer="" src="js/flight_verdict.js?v=20261101sample1"></script><script defer="" src="js/flight_choice.js?v=20261121cf1"></script>
+<script defer="" src="js/flight_results_search.js?v=20261121cf1"></script>
+<script defer="" src="js/flight_search_controls.js?v=20261114ho1-motion1"></script>
+<script defer="" src="js/flight_results_motion.js?v=20261101results1"></script>
+<script defer src="js/flight_landing_motion.js?v=20261030open1"></script>
+<script defer="" src="js/passport_reader.js?v=20261029passport2"></script>
+<script defer="" src="js/flight_traveler.js?v=20261121cf1"></script>
+<script>
     const hamburger = document.getElementById('hamburger');
     const mobileNav = document.getElementById('mobile-nav');
     if (hamburger && mobileNav) {
       hamburger.addEventListener('click', () => mobileNav.classList.toggle('open'));
     }
   </script>
+<script defer src="js/flight_payment.js?v=20261126pl1"></script>
+<script defer="" src="js/site-header.js?v=20261125ck1"></script><script defer src="js/fv-consent.js?v=20261125ck1"></script><script defer src="js/fv-wallet.js?v=20261124cu1"></script><script defer src="js/flight-landing-fun.js?v=20261101fl1"></script><script defer src="js/fv-motion.js?v=20261121fm4"></script><script defer src="js/fv-flight-filters.js?v=20261103ff3"></script>
+<script defer src="js/fv-tabbar.js?v=20261124cu1"></script><script defer src="js/flight-results-phone.js?v=20261118rp1"></script><script defer src="js/fv-graph-gate.js?v=20261118gg1"></script><script defer src="js/fv-group-fares.js?v=20261121gf1"></script><script defer src="js/fv-visa-hint.js?v=20261124cu1"></script>
 </body>
 </html>

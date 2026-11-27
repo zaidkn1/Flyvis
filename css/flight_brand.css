@@ -1,0 +1,307 @@
+/* Flight-first booking in the supplied Flyvis palette. */
+body.flight-engine-wrapper {
+  --sky-mist: #EEF8F6;
+  --soft-teal: #D8EEEB;
+  --light-teal: #BFE3DF;
+  --brand-teal: #5EB7AF;
+  --deep-teal: #0F6B66;
+  --brand-navy: #0E2D37;
+  --flight-ink: var(--brand-navy);
+  --flight-secondary: #47616B;
+  --flight-border: #BFE3DF;
+  --flight-selected: #EEF8F6;
+  --flight-action: var(--deep-teal);
+  color: var(--brand-navy);
+}
+body:has(#flight-exact-results:not([style*="display: none"]):not([style*="display:none"])) {
+  background: radial-gradient(ellipse at 95% 0%,#BFE3DF99,transparent 42%),linear-gradient(180deg,#EEF8F6 0,#fff 650px);
+  background-attachment: fixed;
+}
+/* Legacy controls stay available to the booking engine, outside the customer flow. */
+#smart-pane-2,#flight-search-method { display: none !important; }
+#navbar.funnel-header-active .smart-step-title { color: #0E2D37; }
+#navbar.funnel-header-active .smart-step-sub { color: #47616B; }
+#navbar.funnel-header-active .smart-funnel-step.active .smart-step-title { color: #0F6B66; }
+#navbar.funnel-header-active .smart-step-badge.active,
+#navbar.funnel-header-active .smart-step-badge.completed { background: #0F6B66; border-color: #0F6B66; box-shadow: none; }
+#navbar.funnel-header-active .smart-funnel-step.completed .smart-step-title { color: #0F6B66; }
+
+#flight-exact-results { max-width: 1440px; padding: 12px 20px 40px; }
+#flight-exact-results .results-search-shell { padding: 12px 16px; margin-bottom: 16px; border-radius: 12px; border-color: #BFE3DF; box-shadow: 0 6px 24px #0E2D3707; }
+#flight-exact-results .results-search-topbar { margin-bottom: 10px; }
+#flight-exact-results .quick-meta-pill { color: #0E2D37; border-color: #D8EEEB; background: #EEF8F6; }
+#flight-exact-results .quick-meta-chip-badge { color: #0F6B66; border-color: #BFE3DF; background: #EEF8F6; }
+#flight-exact-results .results-pricing-note { color: #47616B; }
+#flight-exact-results .quick-search-field,
+#flight-exact-results .quick-search-group { border-color: #BFE3DF; background: #fff; }
+#flight-exact-results .results-quick-search label,
+#flight-exact-results .quick-search-field label { color: #47616B; }
+#flight-exact-results .results-quick-search input { color: #0E2D37; }
+#flight-exact-results #quick-search-submit { background: linear-gradient(120deg,#0F6B66,#0E2D37); color: #fff; }
+#flight-exact-results .results-date-navigation { border-color: #BFE3DF; background: #ffffffed; }
+#flight-exact-results .result-date-cell span { color: #47616B; }
+#flight-exact-results .result-date-cell strong { color: #0E2D37; }
+#flight-exact-results .result-date-cell:hover { background: #D8EEEB; }
+#flight-exact-results .result-date-cell.is-selected { background: #0F6B66; border-color: #0F6B66; }
+#flight-exact-results .result-date-cell.is-selected span,
+#flight-exact-results .result-date-cell.is-selected strong { color: #fff; }
+#flight-exact-results .results-date-caption { color: #47616B; margin-bottom: 14px; }
+#flight-exact-results .exact-results-header h1 { color: #0E2D37; font-size: clamp(26px,2.5vw,34px); letter-spacing: -1px; }
+#flight-exact-results .search-method-eyebrow { color: #0F6B66; margin-bottom: 6px; font-size: 10px; letter-spacing: 1.4px; }
+#flight-exact-results .exact-results-header p:not(.search-method-eyebrow),
+#flight-exact-results #exact-results-note { color: #47616B; }
+#flight-exact-results .flight-choice-link { color: #0F6B66; }
+#flight-exact-results .exact-results-layout { grid-template-columns: 205px minmax(0,1fr); gap: 20px; }
+#flight-exact-results .results-filters-disclosure { border-color: #D8EEEB; border-radius: 12px; box-shadow: 0 3px 16px #0E2D3704; }
+#flight-exact-results #exact-results-filters fieldset { border-color: #D8EEEB; }
+#flight-exact-results :is(.results-filter-title,.results-field,#exact-results-filters legend,.results-filters-disclosure > summary,.results-time-options strong) { color: #0E2D37; }
+#flight-exact-results :is(.results-airline-filter label,.results-baggage-filter label,.results-protection-filter,.results-time-options small) { color: #47616B; }
+#flight-exact-results :is(.results-time-options label:has(input:checked),.results-stops-filter span) { background: #EEF8F6; border-color: #BFE3DF; color: #0F6B66; }
+#flight-exact-results .results-stops-filter input:checked + span { background: #0F6B66; color: #fff; border-color: #0F6B66; }
+#flight-exact-results input { accent-color: #0F6B66; }
+#flight-exact-results :is(.exact-search-label,.results-field) input { border-color: #BFE3DF; color: #0E2D37; background: #fff; }
+#flight-exact-results .results-sort-buttons button { color: #0E2D37; border-color: #BFE3DF; background: #fff; }
+#flight-exact-results .results-sort-buttons button[aria-pressed=true] { background: #0F6B66; border-color: #0F6B66; color: #fff; }
+#flight-exact-results #exact-results-count { color: #0E2D37; }
+#flight-exact-results .exact-flight-card { background: #fff; border: 1px solid #D8EEEB; padding: 12px 16px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 3px 12px #0E2D3703; }
+#flight-exact-results .exact-flight-card.is-featured { background: #fff; border-color: #5EB7AF; box-shadow: 0 6px 22px #0F6B6609; }
+#flight-exact-results .results-featured-label { display: inline-flex; align-items: center; gap: 6px; background: #EEF8F6; color: #0F6B66; border-radius: 5px; padding: 5px 8px; font-size: 10px; font-weight: 650; margin-bottom: 12px; }
+#flight-exact-results :is(.result-airline strong,.result-airport strong,.result-flight-price strong,.other-results-heading) { color: #0E2D37; }
+#flight-exact-results .result-flight-price strong { font-size: 23px; font-variant-numeric: tabular-nums; }
+#flight-exact-results :is(.result-airline small,.result-airport span,.result-journey small,.result-journey > span:not(.result-flight-line),.result-inclusions,.result-flight-details,.result-flight-price small) { color: #47616B; }
+#flight-exact-results .result-airline-initials { background: #D8EEEB; color: #0F6B66; }
+#flight-exact-results .result-flight-price { border-color: #D8EEEB; }
+#flight-exact-results .result-flight-price button { background: linear-gradient(115deg,#0F6B66,#0E2D37); font-size: 11px; padding: 9px 12px; }
+#flight-exact-results .result-inclusions { border-color: #D8EEEB; padding-top: 9px; margin-top: 10px; }
+#flight-exact-results .result-flight-line { color: #5EB7AF; }
+#flight-exact-results .other-results-heading { font-size: 17px; font-weight: 650; margin: 20px 0 12px; }
+
+/* The leading flight and its history form one compact comparison surface. */
+#results-fare-history { border-top: 1px solid #D8EEEB; margin-top: 12px; padding-top: 14px; cursor: default; }
+#flight-exact-results .fare-history-inline { background: linear-gradient(135deg,#EEF8F680,#fff); border-radius: 8px; padding: 14px; }
+#flight-exact-results .fare-history-heading { align-items: flex-start; }
+#flight-exact-results .review-eyebrow { display: none; }
+#flight-exact-results .fare-history-heading h3 { color: #0E2D37; font-size: 15px; font-weight: 650; letter-spacing: -.3px; }
+#flight-exact-results .review-chart-unit { color: #47616B; font-size: 10px; }
+#flight-exact-results .fare-history-source { font-size: 10px; color: #47616B; margin: 5px 0 12px; }
+#flight-exact-results .fare-history-metrics { gap: 12px; padding-bottom: 12px; margin-bottom: 12px; border-color: #D8EEEB; }
+#flight-exact-results .fare-history-metrics > div + div { border-color: #D8EEEB; }
+#flight-exact-results .fare-history-metrics span { color: #47616B; font-size: 10px; }
+#flight-exact-results .fare-history-metrics strong { color: #0E2D37; font-size: 17px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+#flight-exact-results .fare-history-metrics > div:last-child strong { color: #0F6B66; }
+.results-fare-insight-grid { display: grid; grid-template-columns: minmax(0,1fr) 190px; gap: 18px; align-items: center; }
+#flight-exact-results .review-chart-content { position: relative; width: 100%; }
+#flight-exact-results #review-fare-chart { width: 100%; max-height: 220px; }
+#flight-exact-results .review-chart-tooltip { background: #0E2D37; color: #fff; font-size: 10px; }
+#flight-exact-results .review-chart-legend { margin: 4px 0; }
+#flight-exact-results .review-chart-legend span { color: #47616B; font-size: 9px; }
+#flight-exact-results .review-chart-legend i { background: #0F6B66; }
+#flight-exact-results .review-chart-legend i.is-reference { background: repeating-linear-gradient(90deg,#5EB7AF 0 4px,transparent 4px 7px); }
+#flight-exact-results .fare-chart-readout { color: #47616B; font-size: 10px; margin-top: 8px; min-height: 16px; }
+#flight-exact-results #review-history-table details { margin-top: 8px; padding-top: 8px; color: #47616B; border-color: #D8EEEB; }
+#flight-exact-results .fare-chart-empty { min-height: 160px; padding: 20px; color: #47616B; }
+#flight-exact-results .fare-chart-empty strong { color: #0F6B66; }
+#flight-exact-results .fare-chart-empty p { color: #47616B; font-size: 11px; }
+.results-history-context { background: #D8EEEB80; border: 1px solid #D8EEEB; border-radius: 8px; padding: 14px; }
+.results-insight-kicker { display: block; color: #0F6B66; font-size: 9px; font-weight: 650; letter-spacing: .8px; margin-bottom: 8px; }
+.results-history-context strong { display: block; color: #0E2D37; font-size: 14px; line-height: 1.45; }
+.results-history-context p { font-size: 11px; color: #47616B; line-height: 1.65; margin: 8px 0; }
+.results-history-context small { color: #47616B; font-size: 9px; }
+
+/* Review stays available after choosing a flight; keep the same brand colours. */
+#smart-pane-3 :is(.smart-card-title,.boarding-route strong,.boarding-net-fare strong) { color: #0E2D37; }
+#smart-pane-3 .boarding-ticket-header { background: linear-gradient(115deg,#0E2D37,#0F6B66); }
+#smart-pane-3 .boarding-review-ticket { border-color: #BFE3DF; }
+#smart-pane-3 :is(.smart-card-sub,.boarding-connection-note,.boarding-flight-details dt,.boarding-fare-calculation,.boarding-route-path small,.boarding-route > div > span:not([aria-hidden]),#flight-choice-note,#flight-choice-status) { color: #47616B; }
+#smart-pane-3 .boarding-flight-details dd { color: #0E2D37; }
+#smart-pane-3 .boarding-cabin { color: #D8EEEB; border-color: #5EB7AF; }
+#smart-pane-3 #flight-choice-continue { background: #0F6B66; }
+#smart-pane-3 .boarding-ticket-barcode { background: repeating-linear-gradient(90deg,#0E2D37 0 1px,transparent 1px 3px,#0E2D37 3px 5px,transparent 5px 7px,#0E2D37 7px 8px,transparent 8px 12px); }
+#flight-exact-results :is(button,input,select):focus-visible { outline: 2px solid #0F6B66; outline-offset: 3px; }
+@media(max-width:1100px) {
+  #flight-exact-results .exact-results-layout { grid-template-columns: 185px minmax(0,1fr); gap: 14px; }
+  .results-fare-insight-grid { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .results-history-context { display: none; }
+}
+@media(max-width:760px) {
+  #flight-exact-results { padding-inline: 8px; }
+  #flight-exact-results .exact-results-layout { grid-template-columns: minmax(0,1fr); }
+  #flight-exact-results .results-search-shell { padding: 12px; }
+  #flight-exact-results .fare-history-inline { padding: 10px; }
+  #flight-exact-results .fare-history-metrics strong { font-size: 15px; }
+  #flight-exact-results .fare-history-heading { gap: 8px; }
+  #flight-exact-results .review-chart-unit { white-space: normal; text-align: right; }
+}
+#flight-exact-results :is(.quick-route-cluster,.quick-date-cluster) { background: #fff; border-color: #BFE3DF; }
+#flight-exact-results .quick-field-label { color: #47616B; }
+#flight-exact-results .quick-field-input-row svg { stroke: #0F6B66; }
+#flight-exact-results .quick-swap-btn { color: #0F6B66; border-color: #BFE3DF; background: #EEF8F6; }
+#flight-exact-results .quick-return-btn { color: #0F6B66; }
+#flight-exact-results .quick-cluster-divider { background: #D8EEEB; }
+#flight-exact-results .result-flight-line { color: #5EB7AF !important; }
+#flight-exact-results :is(.results-filter-title button,.date-strip-arrow) { color: #0F6B66; }
+#flight-exact-results .results-stops-filter input:focus-visible + span { outline-color: #0F6B66; }
+#flight-exact-results .exact-flight-card:hover { transform: none; border-color: #5EB7AF; }
+#flight-exact-results .exact-results-empty { border-color: #BFE3DF; }
+#flight-exact-results .exact-results-empty h3 { color: #0E2D37; }
+#flight-exact-results .exact-results-empty p { color: #47616B; }
+#flight-exact-results .exact-results-empty button { background: #0F6B66; }
+
+/* Keep sorting aligned after removing the redundant results search field. */
+#flight-exact-results .exact-results-toolbar { justify-content: flex-end; }
+
+/* Independent, keyboard-accessible local-time windows. */
+#flight-exact-results .results-date-navigation { margin-bottom: 18px; }
+#flight-exact-results .results-time-slider output { display: block; color: #0F6B66; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+#flight-exact-results .time-range-control { position: relative; height: 30px; margin: 0 0 3px; border-radius: 5px; }
+#flight-exact-results .time-range-track { position: absolute; left: 8px; right: 8px; top: 13px; height: 4px; background: #D8EEEB; border-radius: 4px; }
+#flight-exact-results .time-range-track span { position: absolute; height: 100%; background: #0F6B66; border-radius: 4px; }
+#flight-exact-results .time-range-control input[type=range] { position: absolute; inset: 0; width: 100%; height: 30px; margin: 0; padding: 0; appearance: none; -webkit-appearance: none; border: 0; background: transparent; pointer-events: none; }
+#flight-exact-results .time-range-control input::-webkit-slider-runnable-track { height: 4px; background: transparent; }
+#flight-exact-results .time-range-control input::-moz-range-track { height: 4px; background: transparent; }
+#flight-exact-results .time-range-control input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; pointer-events: auto; cursor: ew-resize; width: 16px; height: 16px; margin-top: -6px; background: #0F6B66; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #0F6B66; }
+#flight-exact-results .time-range-control input::-moz-range-thumb { pointer-events: auto; cursor: ew-resize; width: 12px; height: 12px; background: #0F6B66; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #0F6B66; }
+#flight-exact-results .time-range-control:focus-within { outline: 2px solid #5EB7AF; outline-offset: 3px; }
+#flight-exact-results .time-range-control input:focus-visible { outline: 0; }
+#flight-exact-results .time-range-scale { display: flex; justify-content: space-between; color: #47616B; font-size: 9px; }
+
+/* One finished field surface; focus belongs to the whole section. */
+#flight-exact-results .quick-field-wrap { position: relative; min-height: 58px; padding: 9px 14px; gap: 4px; }
+#flight-exact-results .quick-field-dest { padding-left: 24px; }
+#flight-exact-results .quick-field-origin { border-radius: 10px 0 0 10px; }
+#flight-exact-results .quick-field-dest { border-radius: 0 10px 10px 0; }
+#flight-exact-results .quick-field-wrap:focus-within { background: #EEF8F6; }
+#flight-exact-results :is(.quick-route-cluster,.quick-date-cluster):focus-within { border-color: #0F6B66; box-shadow: 0 0 0 3px #5EB7AF25; }
+#flight-exact-results .quick-field-label { margin: 0; line-height: 1.2; }
+#flight-exact-results .quick-field-input-row { width: 100%; flex: 1; min-height: 26px; }
+#flight-exact-results .quick-field-input-row input:not([type=hidden]) { flex: 1; width: 100%; height: 100%; min-height: 26px; max-width: none; margin: 0; padding: 0; border: 0 !important; outline: 0 !important; border-radius: 0; box-shadow: none !important; appearance: none; background: transparent !important; color: #0E2D37; font: inherit; font-size: 14px; font-weight: 650; line-height: 1.5; }
+#flight-exact-results .quick-field-input-row input::placeholder { color: #607981; font-weight: 500; }
+#flight-exact-results .quick-field-input-row input:focus-visible { outline: 0; box-shadow: none; }
+#flight-exact-results .quick-date-trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 26px; margin: 0; padding: 0; border: 0; background: transparent; color: #0E2D37; font: inherit; font-size: 13px; font-weight: 650; text-align: left; cursor: pointer; white-space: nowrap; }
+#flight-exact-results .quick-date-trigger:focus-visible { outline: 0; }
+#flight-exact-results .quick-date-trigger > svg { color: #0F6B66; flex-shrink: 0; }
+#flight-exact-results .quick-airport-options { position: absolute; top: calc(100% + 8px); left: -1px; right: -1px; min-width: 240px; z-index: 300; max-height: min(320px,60svh); overflow-y: auto; border: 1px solid #BFE3DF; border-radius: 12px; padding: 6px; background: #fff; box-shadow: 0 12px 32px #0E2D371F; color: #0E2D37; text-align: left; }
+#flight-exact-results .quick-airport-options[hidden] { display: none; }
+#flight-exact-results .quick-airport-option { display: flex; align-items: center; gap: 10px; padding: 11px 9px; border-radius: 7px; cursor: pointer; }
+#flight-exact-results .quick-airport-option:hover,
+#flight-exact-results .quick-airport-option[aria-selected=true] { background: #EEF8F6; }
+#flight-exact-results .quick-airport-code { flex-shrink: 0; min-width: 40px; padding: 7px 4px; border-radius: 5px; background: #D8EEEB; color: #0F6B66; font-size: 11px; font-weight: 700; text-align: center; }
+#flight-exact-results .quick-airport-option strong { display: block; color: #0E2D37; font-size: 13px; font-weight: 650; line-height: 1.5; }
+#flight-exact-results .quick-airport-option small { display: block; color: #47616B; font-size: 10px; line-height: 1.5; margin-top: 2px; }
+#flight-exact-results .quick-airport-empty { padding: 14px 10px; font-size: 12px; color: #47616B; }
+
+/* Branded, non-modal calendar; no browser date-picker UI. */
+#flight-exact-results .quick-date-calendar { position: fixed; z-index: 2000; width: min(328px,calc(100vw - 24px)); max-height: calc(100svh - 24px); overflow-y: auto; padding: 18px; border: 1px solid #BFE3DF; border-radius: 16px; background: #fff; color: #0E2D37; box-shadow: 0 18px 56px #0E2D3726,0 3px 12px #0F6B6608; }
+#flight-exact-results .quick-date-calendar[hidden] { display: none; }
+.quick-calendar-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.quick-calendar-header > div > span { display: block; color: #0F6B66; font-size: 9px; font-weight: 650; letter-spacing: 1.1px; margin-bottom: 5px; }
+.quick-calendar-header h3 { margin: 0; color: #0E2D37; font-size: 18px; font-weight: 650; letter-spacing: -.4px; }
+.quick-calendar-navigation { display: flex; gap: 5px; }
+#flight-exact-results .quick-calendar-navigation button { width: 32px; height: 32px; padding: 0; border: 1px solid #D8EEEB; border-radius: 8px; background: #fff; color: #0F6B66; font-size: 23px; line-height: 1; cursor: pointer; }
+#flight-exact-results .quick-calendar-navigation button:hover:not(:disabled) { background: #EEF8F6; border-color: #5EB7AF; }
+#flight-exact-results .quick-calendar-navigation button:disabled { color: #A4BABA; cursor: default; }
+.quick-calendar-week { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 3px; margin-bottom: 4px; }
+.quick-calendar-weekdays { margin-bottom: 9px; }
+.quick-calendar-weekdays > span { color: #607981; text-align: center; font-size: 10px; font-weight: 550; padding: 3px 0; }
+#flight-exact-results .quick-calendar-week button { aspect-ratio: 1; padding: 0; border: 1px solid transparent; border-radius: 8px; background: #fff; color: #0E2D37; font: inherit; font-size: 12px; font-weight: 550; cursor: pointer; }
+#flight-exact-results .quick-calendar-week button:hover:not(:disabled) { background: #D8EEEB; }
+#flight-exact-results .quick-calendar-week button[aria-current=date] { border-color: #5EB7AF; color: #0F6B66; }
+#flight-exact-results .quick-calendar-week button[aria-selected=true] { background: #0F6B66; color: #fff; border-color: #0F6B66; box-shadow: 0 2px 8px #0F6B6620; }
+#flight-exact-results .quick-calendar-week button:disabled { color: #B1C1C5; background: #fff; cursor: default; }
+.quick-calendar-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #D8EEEB; margin-top: 12px; padding-top: 12px; }
+#flight-exact-results .quick-calendar-footer button { padding: 3px 0; border: 0; background: transparent; color: #0F6B66; font: inherit; font-size: 11px; font-weight: 650; cursor: pointer; }
+.quick-calendar-footer span { color: #607981; font-size: 9px; }
+@media(max-width:768px) {
+  #flight-exact-results .quick-field-wrap { min-height: 62px; }
+  #flight-exact-results .quick-field-dest { padding-left: 14px; }
+  #flight-exact-results .quick-field-origin { border-radius: 10px 10px 0 0; }
+  #flight-exact-results .quick-field-dest { border-radius: 0 0 10px 10px; }
+  #flight-exact-results .quick-airport-options { min-width: 0; }
+}
+
+/* Calm opening motion, without replaying when typing or changing months. */
+@keyframes flyvis-control-open {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#flight-exact-results .quick-date-calendar:not([hidden]) {
+  animation: flyvis-control-open 360ms cubic-bezier(.22,1,.36,1);
+}
+#flight-exact-results .quick-airport-options:not([hidden]) {
+  animation: flyvis-control-open 320ms cubic-bezier(.22,1,.36,1);
+}
+@media (prefers-reduced-motion: reduce) {
+  #flight-exact-results .quick-date-calendar,
+  #flight-exact-results .quick-airport-options { animation: none; }
+}
+
+/* Compact icon-only search action. */
+#flight-exact-results #quick-search-submit { width: 58px; min-width: 58px; min-height: 58px; padding: 0; gap: 0; }
+#flight-exact-results #quick-search-submit svg { flex-shrink: 0; }
+#flight-exact-results #quick-search-submit[aria-busy=true] svg { opacity: .55; }
+@media(max-width:1080px) {
+  #flight-exact-results #quick-search-submit { height: 58px; align-self: flex-end; }
+}
+
+/* Airport codes remain distinct from the editable city names. */
+#flight-exact-results .quick-route-code { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; min-width: 34px; padding: 3px 5px; border: 1px solid #BFE3DF; border-radius: 5px; background: #EEF8F6; color: #0F6B66; font-size: 10px; font-weight: 700; letter-spacing: .4px; line-height: 1.2; }
+#flight-exact-results .quick-route-code[hidden] { display: none; }
+
+/* Stronger route typography and a balanced central swap control. */
+#flight-exact-results .quick-route-cluster { display: grid; grid-template-columns: minmax(0,1fr) 40px minmax(0,1fr); align-items: stretch; }
+#flight-exact-results .quick-field-wrap { min-height: 66px; padding: 10px 16px; gap: 5px; }
+#flight-exact-results .quick-field-dest { padding-left: 16px; }
+#flight-exact-results .quick-field-label { display: inline-flex; align-items: center; gap: 6px; min-height: 16px; font-size: 10px; font-weight: 650; letter-spacing: .8px; }
+#flight-exact-results .quick-field-input-row input:not([type=hidden]) { font-size: clamp(17px,1.4vw,20px); font-weight: 650; letter-spacing: -.35px; line-height: 1.3; min-height: 28px; }
+#flight-exact-results .quick-field-input-row { gap: 10px; min-height: 28px; }
+#flight-exact-results .quick-field-input-row > svg { width: 16px; height: 16px; }
+#flight-exact-results .quick-route-code { min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; font-size: 11px; font-weight: 700; letter-spacing: .5px; }
+#flight-exact-results .quick-route-code::before { content: '·'; margin-right: 6px; color: #8AB9B3; }
+#flight-exact-results .quick-swap-btn { width: 32px; height: 32px; margin: 0; justify-self: center; align-self: center; border-width: 1px; background: #fff; box-shadow: none; }
+#flight-exact-results .quick-swap-btn:hover { transform: none; background: #EEF8F6; }
+#flight-exact-results .quick-date-trigger { font-size: 14px; font-weight: 600; }
+#flight-exact-results .quick-return-btn { font-size: 14px; }
+#flight-exact-results .quick-airport-option strong { font-size: 14px; }
+#flight-exact-results .quick-airport-option small { font-size: 11px; }
+@media(max-width:768px) {
+  #flight-exact-results .quick-route-cluster { display: flex; flex-direction: column; }
+  #flight-exact-results .quick-swap-btn { margin: -10px 0; }
+}
+
+/* Fare overview beside the chart, based on recorded observations. */
+#flight-exact-results .results-fare-insight-grid { grid-template-columns: minmax(0,1fr) 250px; gap: 20px; align-items: stretch; }
+#flight-exact-results .results-history-context { display: block; padding: 4px 0 4px 20px; background: transparent; border: 0; border-left: 1px solid #D8EEEB; border-radius: 0; }
+#flight-exact-results .results-context-current { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 18px; }
+#flight-exact-results .results-context-current > div > span { display: block; color: #47616B; font-size: 10px; margin-bottom: 4px; }
+#flight-exact-results .results-context-current strong { color: #0F6B66; font-size: 23px; font-weight: 700; letter-spacing: -.6px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+#flight-exact-results .results-fare-comparison { padding: 4px 6px; border-radius: 5px; font-size: 10px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+#flight-exact-results .results-fare-comparison.is-below { color: #0F6B66; background: #D8EEEB; }
+#flight-exact-results .results-fare-comparison:is(.is-above,.is-neutral) { color: #47616B; background: #F1F5F5; }
+#flight-exact-results .results-context-stats { display: grid; gap: 14px; margin: 0; }
+#flight-exact-results .results-context-stats > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+#flight-exact-results .results-context-stats dt { color: #47616B; font-size: 11px; }
+#flight-exact-results .results-context-stats dd { color: #0E2D37; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; margin: 0; white-space: nowrap; }
+#flight-exact-results .results-history-context .results-context-source { color: #47616B; font-size: 10px; margin: 16px 0 4px; line-height: 1.5; }
+#flight-exact-results .results-history-context .results-context-scope { color: #607981; font-size: 9px; margin: 0; line-height: 1.6; }
+@media(max-width:1100px) {
+  #flight-exact-results .results-fare-insight-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  #flight-exact-results .results-history-context { padding: 14px 0 0; border-left: 0; border-top: 1px solid #D8EEEB; }
+  #flight-exact-results .results-context-current { margin-bottom: 14px; }
+  #flight-exact-results .results-context-stats { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+  #flight-exact-results .results-context-stats > div { flex-direction: column; gap: 4px; }
+  #flight-exact-results .results-context-stats dt { font-size: 10px; }
+}
+
+/* Bare search icon with a generous click target. */
+#flight-exact-results #quick-search-submit,
+#flight-exact-results #quick-search-submit:hover,
+#flight-exact-results #quick-search-submit:active,
+#flight-exact-results #quick-search-submit:disabled {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #0F6B66;
+  transform: none;
+}
+#flight-exact-results #quick-search-submit:hover:not(:disabled) { color: #0E2D37; }
+#flight-exact-results #quick-search-submit svg { width: 26px; height: 26px; }

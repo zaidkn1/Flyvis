@@ -1,5 +1,5 @@
 /**
- * Flyvis Mascot: Otto the Groovy Travel Otter
+ * Flyvo Mascot: Otto the Groovy Travel Otter
  * Option 1: "Already Chilling" Host on Step 1 with micro-interactions
  * Option 4: 5-Step Journey Companion throughout the booking funnel
  * Step 2: Perched Scout with Interactive Hand-Scope Laser Targeting System!
@@ -11,7 +11,7 @@
   const hostQuotes = [
     "Ready to fly? Let's lock your lowest fare! ✈️",
     "I've got my sunglasses & suitcase ready! 🧳",
-    "Flyvis 100% price lock guarantee active! 🛡️",
+    "Flyvo 100% price lock guarantee active! 🛡️",
     "Sunny beach vibes ahead! Where to next? 🌴",
     "Zero price increase risk. 100% price lock! 💎"
   ];

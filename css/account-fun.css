@@ -1,0 +1,83 @@
+/* My flights + My wallet: the site's fonts, colours and voice. */
+@font-face{font-family:'Instrument Sans';src:url('../assets/fonts/instrument-sans.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('../assets/fonts/instrument-serif-italic.woff2') format('woff2');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:'Flyvis Hand';src:url('../assets/fonts/kalam.woff2') format('woff2');font-weight:400 800;font-display:swap}
+body.acc-fun{font-family:'Instrument Sans',system-ui,sans-serif!important;color:#0e2d37;background:radial-gradient(700px 460px at 0% 0%,#fde4d6 0%,transparent 70%),radial-gradient(760px 520px at 100% 6%,#e3f1f4 0%,transparent 70%),#fbfaf6!important}
+body.acc-fun :is(main,main *){font-family:inherit}
+body.acc-fun .acc-hand,body.acc-fun .mf-eyebrow{display:inline-block;font-family:'Instrument Sans',system-ui,sans-serif!important;font-style:normal!important;font-weight:600!important;font-size:12px!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:#0e2d37!important;rotate:none!important;transform:none!important;margin:0 0 4px!important}
+body.acc-fun main :is(h1,.mw-title){font-size:clamp(40px,4.6vw,64px)!important;line-height:1!important;letter-spacing:-2.4px!important;font-weight:600!important;color:#0e2d37!important;margin:2px 0 10px!important}
+body.acc-fun main h1 em{font-family:'Instrument Serif',Georgia,serif!important;font-style:italic;font-weight:400;color:#0f6b66;font-size:1.1em;letter-spacing:-1px;position:relative;white-space:nowrap}
+body.acc-fun main h1 em::after{content:'';position:absolute;left:3%;right:8%;bottom:-.02em;height:.17em;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9c40-6 92-8 194-3' fill='none' stroke='%23f6c445' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+body.acc-fun :is(.mf-subtitle,.mw-subtitle){font-size:16px!important;color:#3d5960!important;max-width:560px}
+body.acc-fun :is(.mf-header,.mw-header){border:0!important;padding-top:34px!important;align-items:flex-end}
+/* buttons */
+body.acc-fun :is(.mf-primary,.btn-mw-primary){background:linear-gradient(135deg,#14857c,#0e4d56)!important;color:#fff!important;border:0!important;border-radius:16px!important;padding:13px 20px!important;font-weight:600!important;box-shadow:0 10px 22px #0f6b6640!important;transition:translate .3s cubic-bezier(.34,1.56,.64,1)!important}
+body.acc-fun :is(.mf-primary,.btn-mw-primary):hover{translate:0 -2px}
+body.acc-fun :is(.btn-mw-secondary,.mf-refresh,.mf-outline){background:#fff!important;color:#0e2d37!important;border:1.5px solid #0e2d3726!important;border-radius:16px!important;font-weight:600!important}
+body.acc-fun .mf-refresh{border-radius:50%!important;transition:rotate .5s cubic-bezier(.34,1.56,.64,1)!important}body.acc-fun .mf-refresh:hover{rotate:180deg}
+/* tabs as pills */
+body.acc-fun :is(.mf-tabs,.mw-tabs){display:flex;flex-wrap:wrap;gap:8px;border:0!important}
+body.acc-fun :is(.mf-tabs a,.mf-tabs button,.mw-tab-btn){padding:9px 16px!important;border-radius:30px!important;border:1px solid #d8e5e2!important;background:#fff!important;color:#3d5960!important;font-size:14px!important;font-weight:550!important;box-shadow:none!important}
+body.acc-fun :is(.mf-tabs a,.mf-tabs button)::after{display:none!important}
+body.acc-fun :is(.mf-tabs [aria-current="page"],.mf-tabs .active,.mf-tabs [aria-selected="true"],.mw-tab-btn.active){background:#0e2d37!important;color:#fff!important;border-color:#0e2d37!important}
+body.acc-fun .mf-toolbar{border:0!important}
+body.acc-fun .mf-sync{font:400 15px 'Flyvis Hand',cursive!important;color:#5b737a!important}
+/* empty states: the site's ink-and-yellow card */
+body.acc-fun :is(.mf-empty,.mw-empty-hero){border:1.5px solid #0e2d37!important;border-radius:26px!important;background:linear-gradient(140deg,#fff7e0,#fffdf7 55%,#e3f3ef)!important;box-shadow:8px 9px 0 #a6d9cf!important}
+body.acc-fun :is(.mf-empty-icon,.mw-empty-icon){background:#0f6b66!important;color:#fff!important;border-radius:50%!important}
+body.acc-fun :is(.mf-empty h2,.mw-empty-title){font-size:26px!important;letter-spacing:-.8px!important;font-weight:600!important}
+/* trips: boarding-pass cards */
+body.acc-fun .mf-trip{border:1.5px solid #0e2d37!important;border-radius:22px!important;background:linear-gradient(140deg,#fffdf6,#fff7e0 55%,#e9f5f1)!important;box-shadow:6px 7px 0 #a6d9cf!important;overflow:hidden;transition:translate .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s!important}
+body.acc-fun .mf-trip:hover{translate:-2px -2px;box-shadow:8px 9px 0 #a6d9cf!important}
+body.acc-fun .mf-trip-foot{border-top:2px dashed #0e2d3733!important;background:transparent!important}
+body.acc-fun .mf-status{border-radius:20px!important;font-weight:650!important}
+/* wallet documents */
+body.acc-fun .mw-doc-card{border:1px solid #e0ebe7!important;border-radius:20px!important;background:#fff!important;box-shadow:0 12px 26px #0e2d370d!important;transition:translate .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s!important}
+body.acc-fun .mw-doc-card:hover{translate:0 -3px;box-shadow:0 18px 32px #0e2d3714!important}
+body.acc-fun .mw-doc-icon-wrap{border-radius:14px!important;background:#e3f3ef!important;color:#0f6b66!important}
+body.acc-fun .mw-doc-badge{border-radius:20px!important;background:#fff1d6!important;color:#9a6a0c!important;border:0!important}
+body.acc-fun .mw-advisory-banner{border-radius:18px!important;background:linear-gradient(120deg,#e9f6f2,#fff7e3)!important;border:1px solid #cfe5df!important}
+@media(max-width:680px){body.acc-fun main :is(h1,.mw-title){font-size:40px!important;letter-spacing:-1.6px!important}}
+
+/* Header: at the top of the page it matches the homepage (plain text in a frosted pill);
+   once you scroll it becomes the navy header with the 3D icons. */
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav{gap:2px;padding:5px;background:#ffffffb3;border:1px solid #fff;border-radius:40px;box-shadow:0 8px 24px #0e2d3712;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a{flex-direction:row;min-width:0;padding:10px 18px;border-radius:40px;transition:background .2s}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a::after{display:none}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) :is(.fv-main-nav>a,.fv-login) .fv-nav-icon-box{display:none}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a .fv-nav-label{font-size:14px;font-weight:550;color:#0e2d37}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a:hover{background:#0e2d370d}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a[aria-current=page]{background:#0e2d37}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a[aria-current=page] .fv-nav-label{color:#fff}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-menu-button .fv-nav-label{display:none}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-menu-button .fv-icon-3d-svg{width:30px;height:30px}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions{gap:10px}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login{flex-direction:row}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login .fv-nav-label{padding:11px 16px;font-size:14px;font-weight:550;color:#0e2d37}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login:hover .fv-nav-label{color:#0f6b66}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact{flex-direction:row;gap:8px;padding:6px 18px 6px 6px;background:#0f6b66;border-radius:40px;transition:background .25s,transform .3s}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact:hover{background:#0b5853;transform:translateY(-1px)}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-icon-box.fv-icon-3d{width:32px;height:32px;border-radius:50%;background:#ffffff26}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-icon-3d-svg{width:26px;height:26px;margin:3px}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-icon-3d-svg ellipse{display:none}
+body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-label{font-size:14px;font-weight:550;color:#fff}
+/* the icons pop in when the header turns navy */
+@keyframes vh-icon-in{from{opacity:0;transform:translateY(6px) scale(.85)}}
+body.acc-fun.fv-shared-nav .fv-header.scrolled :is(.fv-main-nav>a,.fv-login) .fv-nav-icon-box{animation:vh-icon-in .35s cubic-bezier(.34,1.56,.64,1) both}
+body.acc-fun.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(2) .fv-nav-icon-box{animation-delay:.04s}
+body.acc-fun.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(3) .fv-nav-icon-box{animation-delay:.08s}
+body.acc-fun.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(4) .fv-nav-icon-box{animation-delay:.12s}
+@media(max-width:680px){
+  body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login .fv-nav-label{padding:8px 4px;font-size:13px}
+  body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact{padding:4px}
+  body.acc-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-label{display:none}
+}
+@media(prefers-reduced-motion:reduce){body.acc-fun.fv-shared-nav .fv-header.scrolled .fv-nav-icon-box{animation:none}}
+body.vd-fun #section-overview{margin-top:44px}
+
+
+/* 21 Nov: link to Travel documents beside "Book a flight" on My Flights */
+.mf-docs-link{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1.5px solid #cfe5df;border-radius:999px;background:#fff;color:#0e2d37;font-weight:600;font-size:14.5px;text-decoration:none;transition:border-color .2s,transform .2s}
+.mf-docs-link:hover{border-color:#0e2d37;transform:translateY(-1px)}
+.mf-docs-link svg{color:#0f6b66}
+@media(max-width:560px){.mf-docs-link span{display:none}.mf-docs-link{width:44px;padding:0;justify-content:center}}

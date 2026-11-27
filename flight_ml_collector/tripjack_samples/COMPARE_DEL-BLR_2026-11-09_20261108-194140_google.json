@@ -1,0 +1,1633 @@
+{
+ "status": "offers_returned",
+ "http_status": 200,
+ "latency_ms": 427,
+ "offers": [
+  {
+   "canonical_flight_id": "6E6220/6E2436:DEL->BLR:2026-11-09:0500:1",
+   "route_window_id": "DEL->BLR:2026-11-09:EARLY_MORNING:1_STOP:ECONOMY",
+   "flight_number": "6E6220/6E2436",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "05:00",
+   "arrival_time": "10:00",
+   "time_window": "EARLY_MORNING",
+   "lead_days": 0,
+   "stops": 1,
+   "stops_bucket": "1_STOP",
+   "price": 9899.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BDQ",
+     "flight_number": "6E6220",
+     "departure": "05:00",
+     "arrival": "06:35",
+     "duration_min": 95,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    },
+    {
+     "from": "BDQ",
+     "to": "BLR",
+     "flight_number": "6E2436",
+     "departure": "08:00",
+     "arrival": "10:00",
+     "duration_min": 120,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E637/6E412:DEL->BLR:2026-11-09:0705:1",
+   "route_window_id": "DEL->BLR:2026-11-09:MORNING:1_STOP:ECONOMY",
+   "flight_number": "6E637/6E412",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "07:05",
+   "arrival_time": "11:50",
+   "time_window": "MORNING",
+   "lead_days": 0,
+   "stops": 1,
+   "stops_bucket": "1_STOP",
+   "price": 9899.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "UDR",
+     "flight_number": "6E637",
+     "departure": "07:05",
+     "arrival": "08:20",
+     "duration_min": 75,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    },
+    {
+     "from": "UDR",
+     "to": "BLR",
+     "flight_number": "6E412",
+     "departure": "09:30",
+     "arrival": "11:50",
+     "duration_min": 140,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E2314:DEL->BLR:2026-11-09:0515:0",
+   "route_window_id": "DEL->BLR:2026-11-09:EARLY_MORNING:NONSTOP:ECONOMY",
+   "flight_number": "6E2314",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "05:15",
+   "arrival_time": "08:05",
+   "time_window": "EARLY_MORNING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10041.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "6E2314",
+     "departure": "05:15",
+     "arrival": "08:05",
+     "duration_min": 170,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E810:DEL->BLR:2026-11-09:0645:0",
+   "route_window_id": "DEL->BLR:2026-11-09:MORNING:NONSTOP:ECONOMY",
+   "flight_number": "6E810",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "06:45",
+   "arrival_time": "09:40",
+   "time_window": "MORNING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10041.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "6E810",
+     "departure": "06:45",
+     "arrival": "09:40",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E873:DEL->BLR:2026-11-09:0815:0",
+   "route_window_id": "DEL->BLR:2026-11-09:MORNING:NONSTOP:ECONOMY",
+   "flight_number": "6E873",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "08:15",
+   "arrival_time": "11:10",
+   "time_window": "MORNING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10041.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "6E873",
+     "departure": "08:15",
+     "arrival": "11:10",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E826:DEL->BLR:2026-11-09:0930:0",
+   "route_window_id": "DEL->BLR:2026-11-09:MORNING:NONSTOP:ECONOMY",
+   "flight_number": "6E826",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "09:30",
+   "arrival_time": "12:25",
+   "time_window": "MORNING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10041.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "6E826",
+     "departure": "09:30",
+     "arrival": "12:25",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E842:DEL->BLR:2026-11-09:1045:0",
+   "route_window_id": "DEL->BLR:2026-11-09:MORNING:NONSTOP:ECONOMY",
+   "flight_number": "6E842",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "10:45",
+   "arrival_time": "13:40",
+   "time_window": "MORNING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10041.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "6E842",
+     "departure": "10:45",
+     "arrival": "13:40",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E850:DEL->BLR:2026-11-09:1200:0",
+   "route_window_id": "DEL->BLR:2026-11-09:AFTERNOON:NONSTOP:ECONOMY",
+   "flight_number": "6E850",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "12:00",
+   "arrival_time": "14:55",
+   "time_window": "AFTERNOON",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10041.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "6E850",
+     "departure": "12:00",
+     "arrival": "14:55",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E176:DEL->BLR:2026-11-09:1315:0",
+   "route_window_id": "DEL->BLR:2026-11-09:AFTERNOON:NONSTOP:ECONOMY",
+   "flight_number": "6E176",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "13:15",
+   "arrival_time": "16:10",
+   "time_window": "AFTERNOON",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10041.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "6E176",
+     "departure": "13:15",
+     "arrival": "16:10",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E2329:DEL->BLR:2026-11-09:1420:0",
+   "route_window_id": "DEL->BLR:2026-11-09:AFTERNOON:NONSTOP:ECONOMY",
+   "flight_number": "6E2329",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "14:20",
+   "arrival_time": "17:20",
+   "time_window": "AFTERNOON",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10041.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "6E2329",
+     "departure": "14:20",
+     "arrival": "17:20",
+     "duration_min": 180,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E880:DEL->BLR:2026-11-09:1545:0",
+   "route_window_id": "DEL->BLR:2026-11-09:AFTERNOON:NONSTOP:ECONOMY",
+   "flight_number": "6E880",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "15:45",
+   "arrival_time": "18:40",
+   "time_window": "AFTERNOON",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10041.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "6E880",
+     "departure": "15:45",
+     "arrival": "18:40",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E811:DEL->BLR:2026-11-09:1820:0",
+   "route_window_id": "DEL->BLR:2026-11-09:EVENING:NONSTOP:ECONOMY",
+   "flight_number": "6E811",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "18:20",
+   "arrival_time": "21:10",
+   "time_window": "EVENING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10041.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "6E811",
+     "departure": "18:20",
+     "arrival": "21:10",
+     "duration_min": 170,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E861:DEL->BLR:2026-11-09:1930:0",
+   "route_window_id": "DEL->BLR:2026-11-09:EVENING:NONSTOP:ECONOMY",
+   "flight_number": "6E861",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "19:30",
+   "arrival_time": "22:25",
+   "time_window": "EVENING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10041.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "6E861",
+     "departure": "19:30",
+     "arrival": "22:25",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E6515:DEL->BLR:2026-11-09:2045:0",
+   "route_window_id": "DEL->BLR:2026-11-09:EVENING:NONSTOP:ECONOMY",
+   "flight_number": "6E6515",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "20:45",
+   "arrival_time": "23:40",
+   "time_window": "EVENING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10041.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "6E6515",
+     "departure": "20:45",
+     "arrival": "23:40",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E846:DEL->BLR:2026-11-09:2155:0",
+   "route_window_id": "DEL->BLR:2026-11-09:EVENING:NONSTOP:ECONOMY",
+   "flight_number": "6E846",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "21:55",
+   "arrival_time": "00:55",
+   "time_window": "EVENING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10041.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "6E846",
+     "departure": "21:55",
+     "arrival": "00:55",
+     "duration_min": 180,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-10",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "6E871:DEL->BLR:2026-11-09:2330:0",
+   "route_window_id": "DEL->BLR:2026-11-09:NIGHT:NONSTOP:ECONOMY",
+   "flight_number": "6E871",
+   "carrier_code": "6E",
+   "carrier_name": "IndiGo",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "23:30",
+   "arrival_time": "02:25",
+   "time_window": "NIGHT",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10041.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.goindigo.in/baggage/baggage-allowance.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "6E871",
+     "departure": "23:30",
+     "arrival": "02:25",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-10",
+     "plane": "Airbus A321neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "AI2757:DEL->BLR:2026-11-09:0015:0",
+   "route_window_id": "DEL->BLR:2026-11-09:EARLY_MORNING:NONSTOP:ECONOMY",
+   "flight_number": "AI2757",
+   "carrier_code": "AI",
+   "carrier_name": "Air India",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "00:15",
+   "arrival_time": "03:05",
+   "time_window": "EARLY_MORNING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10155.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindia.com/in/en/travel-information/baggage-guidelines.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "AI2757",
+     "departure": "00:15",
+     "arrival": "03:05",
+     "duration_min": 170,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A320neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "AI427:DEL->BLR:2026-11-09:0825:0",
+   "route_window_id": "DEL->BLR:2026-11-09:MORNING:NONSTOP:ECONOMY",
+   "flight_number": "AI427",
+   "carrier_code": "AI",
+   "carrier_name": "Air India",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "08:25",
+   "arrival_time": "11:10",
+   "time_window": "MORNING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10155.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindia.com/in/en/travel-information/baggage-guidelines.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "AI427",
+     "departure": "08:25",
+     "arrival": "11:10",
+     "duration_min": 165,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Boeing 787"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "AI2415:DEL->BLR:2026-11-09:0930:0",
+   "route_window_id": "DEL->BLR:2026-11-09:MORNING:NONSTOP:ECONOMY",
+   "flight_number": "AI2415",
+   "carrier_code": "AI",
+   "carrier_name": "Air India",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "09:30",
+   "arrival_time": "12:20",
+   "time_window": "MORNING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10155.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindia.com/in/en/travel-information/baggage-guidelines.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "AI2415",
+     "departure": "09:30",
+     "arrival": "12:20",
+     "duration_min": 170,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A320neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "AI2485:DEL->BLR:2026-11-09:1055:0",
+   "route_window_id": "DEL->BLR:2026-11-09:MORNING:NONSTOP:ECONOMY",
+   "flight_number": "AI2485",
+   "carrier_code": "AI",
+   "carrier_name": "Air India",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "10:55",
+   "arrival_time": "13:50",
+   "time_window": "MORNING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10155.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindia.com/in/en/travel-information/baggage-guidelines.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "AI2485",
+     "departure": "10:55",
+     "arrival": "13:50",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A320neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "AI2513:DEL->BLR:2026-11-09:1300:0",
+   "route_window_id": "DEL->BLR:2026-11-09:AFTERNOON:NONSTOP:ECONOMY",
+   "flight_number": "AI2513",
+   "carrier_code": "AI",
+   "carrier_name": "Air India",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "13:00",
+   "arrival_time": "15:50",
+   "time_window": "AFTERNOON",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10155.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindia.com/in/en/travel-information/baggage-guidelines.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "AI2513",
+     "departure": "13:00",
+     "arrival": "15:50",
+     "duration_min": 170,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A320neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "AI2512:DEL->BLR:2026-11-09:1925:0",
+   "route_window_id": "DEL->BLR:2026-11-09:EVENING:NONSTOP:ECONOMY",
+   "flight_number": "AI2512",
+   "carrier_code": "AI",
+   "carrier_name": "Air India",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "19:25",
+   "arrival_time": "22:15",
+   "time_window": "EVENING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10155.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindia.com/in/en/travel-information/baggage-guidelines.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "AI2512",
+     "departure": "19:25",
+     "arrival": "22:15",
+     "duration_min": 170,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A320neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "AI2809:DEL->BLR:2026-11-09:2030:0",
+   "route_window_id": "DEL->BLR:2026-11-09:EVENING:NONSTOP:ECONOMY",
+   "flight_number": "AI2809",
+   "carrier_code": "AI",
+   "carrier_name": "Air India",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "20:30",
+   "arrival_time": "23:25",
+   "time_window": "EVENING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10155.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindia.com/in/en/travel-information/baggage-guidelines.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "AI2809",
+     "departure": "20:30",
+     "arrival": "23:25",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A320neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "AI2515:DEL->BLR:2026-11-09:2200:0",
+   "route_window_id": "DEL->BLR:2026-11-09:NIGHT:NONSTOP:ECONOMY",
+   "flight_number": "AI2515",
+   "carrier_code": "AI",
+   "carrier_name": "Air India",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "22:00",
+   "arrival_time": "00:55",
+   "time_window": "NIGHT",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10155.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindia.com/in/en/travel-information/baggage-guidelines.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "AI2515",
+     "departure": "22:00",
+     "arrival": "00:55",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-10",
+     "plane": "Airbus A320neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "IX1261:DEL->BLR:2026-11-09:0730:0",
+   "route_window_id": "DEL->BLR:2026-11-09:MORNING:NONSTOP:ECONOMY",
+   "flight_number": "IX1261",
+   "carrier_code": "IX",
+   "carrier_name": "Air India Express",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "07:30",
+   "arrival_time": "10:25",
+   "time_window": "MORNING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10302.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindiaexpress.com/products-and-services?selectedtab=baggage"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "IX1261",
+     "departure": "07:30",
+     "arrival": "10:25",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Boeing 737MAX 8 Passenger"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "IX1525:DEL->BLR:2026-11-09:0835:0",
+   "route_window_id": "DEL->BLR:2026-11-09:MORNING:NONSTOP:ECONOMY",
+   "flight_number": "IX1525",
+   "carrier_code": "IX",
+   "carrier_name": "Air India Express",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "08:35",
+   "arrival_time": "11:35",
+   "time_window": "MORNING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10302.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindiaexpress.com/products-and-services?selectedtab=baggage"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "IX1525",
+     "departure": "08:35",
+     "arrival": "11:35",
+     "duration_min": 180,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Boeing 737MAX 8 Passenger"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "IX1071:DEL->BLR:2026-11-09:2110:0",
+   "route_window_id": "DEL->BLR:2026-11-09:EVENING:NONSTOP:ECONOMY",
+   "flight_number": "IX1071",
+   "carrier_code": "IX",
+   "carrier_name": "Air India Express",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "21:10",
+   "arrival_time": "00:10",
+   "time_window": "EVENING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10302.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindiaexpress.com/products-and-services?selectedtab=baggage"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "IX1071",
+     "departure": "21:10",
+     "arrival": "00:10",
+     "duration_min": 180,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-10",
+     "plane": "Airbus A320neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "AI2819:DEL->BLR:2026-11-09:1500:0",
+   "route_window_id": "DEL->BLR:2026-11-09:AFTERNOON:NONSTOP:ECONOMY",
+   "flight_number": "AI2819",
+   "carrier_code": "AI",
+   "carrier_name": "Air India",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "15:00",
+   "arrival_time": "17:45",
+   "time_window": "AFTERNOON",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10312.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.airindia.com/in/en/travel-information/baggage-guidelines.html"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "AI2819",
+     "departure": "15:00",
+     "arrival": "17:45",
+     "duration_min": 165,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Airbus A320neo"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "QP1382:DEL->BLR:2026-11-09:1735:0",
+   "route_window_id": "DEL->BLR:2026-11-09:EVENING:NONSTOP:ECONOMY",
+   "flight_number": "QP1382",
+   "carrier_code": "QP",
+   "carrier_name": "Akasa Air",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "17:35",
+   "arrival_time": "20:30",
+   "time_window": "EVENING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10599.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.akasaair.com/add-ons/excess-baggage"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "QP1382",
+     "departure": "17:35",
+     "arrival": "20:30",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Boeing 737MAX 8 Passenger"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "QP1827:DEL->BLR:2026-11-09:1905:0",
+   "route_window_id": "DEL->BLR:2026-11-09:EVENING:NONSTOP:ECONOMY",
+   "flight_number": "QP1827",
+   "carrier_code": "QP",
+   "carrier_name": "Akasa Air",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "19:05",
+   "arrival_time": "22:00",
+   "time_window": "EVENING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10599.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.akasaair.com/add-ons/excess-baggage"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "QP1827",
+     "departure": "19:05",
+     "arrival": "22:00",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Boeing 737MAX 8 Passenger"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "QP1824:DEL->BLR:2026-11-09:2050:0",
+   "route_window_id": "DEL->BLR:2026-11-09:EVENING:NONSTOP:ECONOMY",
+   "flight_number": "QP1824",
+   "carrier_code": "QP",
+   "carrier_name": "Akasa Air",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "20:50",
+   "arrival_time": "23:40",
+   "time_window": "EVENING",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10599.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.akasaair.com/add-ons/excess-baggage"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "QP1824",
+     "departure": "20:50",
+     "arrival": "23:40",
+     "duration_min": 170,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-09",
+     "plane": "Boeing 737MAX 8 Passenger"
+    }
+   ]
+  },
+  {
+   "canonical_flight_id": "QP1812:DEL->BLR:2026-11-09:2255:0",
+   "route_window_id": "DEL->BLR:2026-11-09:NIGHT:NONSTOP:ECONOMY",
+   "flight_number": "QP1812",
+   "carrier_code": "QP",
+   "carrier_name": "Akasa Air",
+   "origin": "DEL",
+   "destination": "BLR",
+   "departure_date": "2026-11-09",
+   "departure_time": "22:55",
+   "arrival_time": "01:50",
+   "time_window": "NIGHT",
+   "lead_days": 0,
+   "stops": 0,
+   "stops_bucket": "NONSTOP",
+   "price": 10599.0,
+   "currency": "INR",
+   "baggage": {
+    "corridor": "DOMESTIC_INDIA",
+    "carry_on_included": true,
+    "carry_on_weight_kg": 7,
+    "carry_on_pieces": 1,
+    "checked_included": true,
+    "checked_weight_kg": 15,
+    "checked_pieces": 1,
+    "checked_source": "assumed",
+    "policy_url": "https://www.akasaair.com/add-ons/excess-baggage"
+   },
+   "segments": [
+    {
+     "from": "DEL",
+     "to": "BLR",
+     "flight_number": "QP1812",
+     "departure": "22:55",
+     "arrival": "01:50",
+     "duration_min": 175,
+     "departure_date": "2026-11-09",
+     "arrival_date": "2026-11-10",
+     "plane": "Boeing 737MAX 8 Passenger"
+    }
+   ]
+  }
+ ],
+ "offers_count": 32,
+ "cheapest_price": 9899.0,
+ "median_price": 10098.0,
+ "skipped_unpriced": 0,
+ "error_class": null,
+ "error_message": null,
+ "price_insights": {
+  "level_code": 3,
+  "current_price": 9899,
+  "typical_price": 9740,
+  "difference_from_typical": -159,
+  "typical_low": 8800,
+  "typical_high": 11500,
+  "history": [
+   [
+    "2026-09-08",
+    9762.0
+   ],
+   [
+    "2026-09-09",
+    8909.0
+   ],
+   [
+    "2026-09-10",
+    9762.0
+   ],
+   [
+    "2026-09-11",
+    9730.0
+   ],
+   [
+    "2026-09-12",
+    9730.0
+   ],
+   [
+    "2026-09-13",
+    9762.0
+   ],
+   [
+    "2026-09-14",
+    9592.0
+   ],
+   [
+    "2026-09-15",
+    9509.0
+   ],
+   [
+    "2026-09-16",
+    9509.0
+   ],
+   [
+    "2026-09-17",
+    9509.0
+   ],
+   [
+    "2026-09-18",
+    9509.0
+   ],
+   [
+    "2026-09-19",
+    9592.0
+   ],
+   [
+    "2026-09-20",
+    9592.0
+   ],
+   [
+    "2026-09-21",
+    9592.0
+   ],
+   [
+    "2026-09-22",
+    9592.0
+   ],
+   [
+    "2026-09-23",
+    9592.0
+   ],
+   [
+    "2026-09-24",
+    9740.0
+   ],
+   [
+    "2026-09-25",
+    9740.0
+   ],
+   [
+    "2026-09-26",
+    9740.0
+   ],
+   [
+    "2026-09-27",
+    9740.0
+   ],
+   [
+    "2026-09-28",
+    9740.0
+   ],
+   [
+    "2026-09-29",
+    9740.0
+   ],
+   [
+    "2026-09-30",
+    9508.0
+   ],
+   [
+    "2026-10-01",
+    9179.0
+   ],
+   [
+    "2026-10-02",
+    9880.0
+   ],
+   [
+    "2026-10-03",
+    9880.0
+   ],
+   [
+    "2026-10-04",
+    9880.0
+   ],
+   [
+    "2026-10-05",
+    10079.0
+   ],
+   [
+    "2026-10-06",
+    10134.0
+   ],
+   [
+    "2026-10-07",
+    10018.0
+   ],
+   [
+    "2026-10-08",
+    10018.0
+   ],
+   [
+    "2026-10-09",
+    10384.0
+   ],
+   [
+    "2026-10-10",
+    9855.0
+   ],
+   [
+    "2026-10-11",
+    10384.0
+   ],
+   [
+    "2026-10-12",
+    10384.0
+   ],
+   [
+    "2026-10-13",
+    10384.0
+   ],
+   [
+    "2026-10-14",
+    8963.0
+   ],
+   [
+    "2026-10-15",
+    10334.0
+   ],
+   [
+    "2026-10-16",
+    9144.0
+   ],
+   [
+    "2026-10-17",
+    9144.0
+   ],
+   [
+    "2026-10-18",
+    9144.0
+   ],
+   [
+    "2026-10-19",
+    9144.0
+   ],
+   [
+    "2026-10-20",
+    9417.0
+   ],
+   [
+    "2026-10-21",
+    9144.0
+   ],
+   [
+    "2026-10-22",
+    10090.0
+   ],
+   [
+    "2026-10-23",
+    10090.0
+   ],
+   [
+    "2026-10-24",
+    10090.0
+   ],
+   [
+    "2026-10-25",
+    10090.0
+   ],
+   [
+    "2026-10-26",
+    10090.0
+   ],
+   [
+    "2026-10-27",
+    10090.0
+   ],
+   [
+    "2026-10-28",
+    10090.0
+   ],
+   [
+    "2026-10-29",
+    10090.0
+   ],
+   [
+    "2026-10-30",
+    10090.0
+   ],
+   [
+    "2026-10-31",
+    10090.0
+   ],
+   [
+    "2026-11-01",
+    9682.0
+   ],
+   [
+    "2026-11-02",
+    9682.0
+   ],
+   [
+    "2026-11-03",
+    9279.0
+   ],
+   [
+    "2026-11-04",
+    9584.0
+   ],
+   [
+    "2026-11-05",
+    9584.0
+   ],
+   [
+    "2026-11-06",
+    9663.0
+   ],
+   [
+    "2026-11-07",
+    9899.0
+   ]
+  ]
+ }
+}

@@ -24,10 +24,12 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = ROOT.parent
 DB_PATH = ROOT / "live_quotes.sqlite"
 MODELS_DIR = ROOT / "frozen_models"
 
-# Strict use of frozen preprocessing pipeline
+# Strict use of frozen preprocessing pipeline & challenger imports
+sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(MODELS_DIR))
 from frozen_feature_pipeline import extract_features
@@ -71,6 +73,181 @@ def init_audit_table(conn: sqlite3.Connection):
     cur.execute("CREATE INDEX IF NOT EXISTS idx_prosp_pred_lookup ON prospective_predictions(route, departure_date, decision_time)")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_prosp_pred_run ON prospective_predictions(run_id)")
     conn.commit()
+
+
+def init_challenger_audit_table(conn: sqlite3.Connection):
+    cur = conn.cursor()
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS challenger_predictions (
+            prediction_id TEXT PRIMARY KEY,
+            run_id TEXT NOT NULL,
+            route TEXT NOT NULL,
+            origin TEXT NOT NULL,
+            destination TEXT NOT NULL,
+            departure_date TEXT NOT NULL,
+            decision_time TEXT NOT NULL,
+            model_name TEXT NOT NULL,
+            model_version TEXT NOT NULL,
+            current_price REAL NOT NULL,
+            predicted_savings_inr REAL,
+            predicted_p_wait REAL,
+            action TEXT NOT NULL,
+            hurdle_threshold REAL NOT NULL,
+            features_json TEXT NOT NULL,
+            is_backfilled INTEGER DEFAULT 0,
+            created_at TEXT NOT NULL,
+            outcome_price_24h REAL,
+            outcome_time TEXT,
+            outcome_label INTEGER,
+            outcome_status TEXT,
+            outcome_reason TEXT,
+            resolved_at TEXT
+        )
+    """)
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_chal_pred_lookup ON challenger_predictions(route, departure_date, decision_time)")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_chal_pred_run ON challenger_predictions(run_id)")
+    conn.commit()
+
+
+def score_and_audit_challengers(conn: sqlite3.Connection, run_id: str, is_backfilled: int = 0):
+    """
+    Evaluates and records prospective predictions for Challenger B (Flagship signed price-change
+    regressor with hurdle) and Challenger A (Calibrated Model 3) alongside frozen reference models.
+    """
+    init_challenger_audit_table(conn)
+    cur = conn.cursor()
+
+    obs = pd.read_sql_query("""
+        SELECT 
+            o.search_id,
+            o.total_amount as price,
+            o.currency,
+            json_extract(o.normalized_json, '$.origin') AS origin,
+            json_extract(o.normalized_json, '$.destination') AS destination,
+            json_extract(o.normalized_json, '$.departure_date') AS departure_date,
+            json_extract(o.normalized_json, '$.carrier_code') AS carrier,
+            json_extract(o.normalized_json, '$.stops') AS stops,
+            s.completed_at
+        FROM observations o
+        JOIN searches s ON o.search_id = s.id
+        WHERE s.run_id = ?
+          AND o.currency = 'INR'
+    """, conn, params=(run_id,))
+
+    if len(obs) == 0:
+        return 0
+
+    obs['stops'] = obs['stops'].fillna(0).astype(int)
+    sat = obs[obs['stops'] <= 1].copy()
+    if len(sat) == 0:
+        return 0
+
+    from flight_ml_collector.challengers.predict_engine import predict_flight_decision
+    from flight_ml_collector.challengers import live_features
+
+    # Bring the fare summary up to date, then score each search as of the moment it was made,
+    # with inputs calculated exactly as in training (same sweep for the other-dates comparison).
+    live_features.refresh_summary()
+    summary_conn = live_features.connect_summary(readonly=True)
+
+    now_utc = dt.datetime.now(dt.timezone.utc).isoformat()
+    logged = 0
+
+    grouped = sat.groupby(['origin', 'destination', 'departure_date'])
+    for (origin, destination, departure_date), group in grouped:
+        route_str = f"{origin}->{destination}"
+        cheapest_row = group.loc[group['price'].idxmin()]
+        current_price = float(cheapest_row['price'])
+        decision_time = cheapest_row['completed_at']
+
+        # Check existing
+        cur.execute("""
+            SELECT 1 FROM challenger_predictions 
+            WHERE run_id = ? AND route = ? AND departure_date = ? AND model_name = 'challenger_b'
+        """, (run_id, route_str, str(departure_date)))
+        if cur.fetchone():
+            continue
+
+        offers = [
+            {"price": float(r['price']), "code": r['carrier']}
+            for _, r in group.iterrows()
+        ]
+
+        pred = predict_flight_decision(
+            origin=origin,
+            destination=destination,
+            departure_date=str(departure_date),
+            current_price=current_price,
+            flight_offers=offers,
+            hurdle_threshold=250.0,
+            conn=summary_conn,
+            decision_time=decision_time,
+            other_dates_window=live_features.SAME_SWEEP_WINDOW
+        )
+        internal = pred['internal']
+        estimate = internal['estimate_inr']
+
+        pred_id_b = str(uuid.uuid4())
+        cur.execute("""
+            INSERT INTO challenger_predictions (
+                prediction_id, run_id, route, origin, destination,
+                departure_date, decision_time, model_name, model_version, current_price,
+                predicted_savings_inr, predicted_p_wait, action, hurdle_threshold,
+                features_json, is_backfilled, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'challenger_b', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            pred_id_b,
+            run_id,
+            route_str,
+            origin,
+            destination,
+            str(departure_date),
+            decision_time,
+            pred['model_version'],
+            current_price,
+            None if estimate is None else float(estimate),
+            float(internal['legacy_calibrated_score']),
+            pred['action'],
+            float(internal['hurdle_threshold_inr']),
+            json.dumps(internal['features']),
+            is_backfilled,
+            now_utc
+        ))
+        logged += 1
+
+        cal_prob = float(internal['legacy_calibrated_score'])
+        action_a = 'WAIT' if cal_prob >= 0.50 else 'BUY_NOW'
+        pred_id_a = str(uuid.uuid4())
+        cur.execute("""
+            INSERT INTO challenger_predictions (
+                prediction_id, run_id, route, origin, destination,
+                departure_date, decision_time, model_name, model_version, current_price,
+                predicted_savings_inr, predicted_p_wait, action, hurdle_threshold,
+                features_json, is_backfilled, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'challenger_a', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            pred_id_a,
+            run_id,
+            route_str,
+            origin,
+            destination,
+            str(departure_date),
+            decision_time,
+            pred['model_version'],
+            current_price,
+            None,
+            round(cal_prob, 4),
+            action_a,
+            0.50,
+            json.dumps(internal['features']),
+            is_backfilled,
+            now_utc
+        ))
+        logged += 1
+
+    conn.commit()
+    summary_conn.close()
+    return logged
 
 
 MAX_TIMELY_DELAY_MINUTES = 15.0  # Max permitted delay between batch completion and prediction logging
@@ -269,6 +446,15 @@ def score_and_audit_sweep(conn: sqlite3.Connection, run_id: str, is_backfilled: 
                 total_logged += 1
 
     conn.commit()
+
+    # Log Challenger A & Challenger B predictions in parallel
+    try:
+        n_chal = score_and_audit_challengers(conn, run_id, is_backfilled=actual_backfilled)
+        if n_chal > 0:
+            print(f"[Audit Notice] Run {run_id}: logged {n_chal} challenger predictions.")
+    except Exception as e:
+        print(f"[Audit Warning] Challenger logging failed: {e}")
+
     return total_logged
 
 
@@ -364,6 +550,53 @@ def reconcile_outcomes(conn: sqlite3.Connection):
             """, (now_utc, row['prediction_id']))
             reconciled_count += 1
 
+    # 2. Reconcile unresolved outcomes for Challenger Predictions
+    init_challenger_audit_table(conn)
+    chal_preds = pd.read_sql_query("""
+        SELECT prediction_id, route, origin, destination, departure_date, decision_time, current_price
+        FROM challenger_predictions
+        WHERE outcome_status IS NULL
+    """, conn)
+
+    if len(chal_preds) > 0:
+        chal_preds['decision_time'] = pd.to_datetime(chal_preds['decision_time'], utc=True)
+        chal_preds['target_24h'] = chal_preds['decision_time'] + pd.Timedelta(hours=24)
+
+        for idx, row in chal_preds.iterrows():
+            if row['decision_time'] + pd.Timedelta(hours=30) > t_max:
+                continue
+
+            c_match = cand[
+                (cand['origin'] == row['origin']) & 
+                (cand['destination'] == row['destination']) & 
+                (cand['departure_date'] == row['departure_date'])
+            ].copy()
+
+            matched_offer = None
+            if len(c_match) > 0:
+                diffs = (c_match['outcome_time'] - row['target_24h']).abs()
+                nearest_idx = diffs.idxmin()
+                if diffs.loc[nearest_idx] <= pd.Timedelta(hours=6):
+                    matched_offer = c_match.loc[nearest_idx]
+
+            if matched_offer is not None:
+                out_price = float(matched_offer['outcome_price'])
+                out_time = matched_offer['outcome_time'].isoformat()
+                out_label = 1 if out_price < row['current_price'] else 0
+                cur.execute("""
+                    UPDATE challenger_predictions
+                    SET outcome_price_24h = ?, outcome_time = ?, outcome_label = ?, outcome_status = 'VERIFIED', resolved_at = ?
+                    WHERE prediction_id = ?
+                """, (out_price, out_time, out_label, now_utc, row['prediction_id']))
+                reconciled_count += 1
+            else:
+                cur.execute("""
+                    UPDATE challenger_predictions
+                    SET outcome_status = 'UNRESOLVED', outcome_reason = 'no_search_or_match_in_window', resolved_at = ?
+                    WHERE prediction_id = ?
+                """, (now_utc, row['prediction_id']))
+                reconciled_count += 1
+
     conn.commit()
     return reconciled_count
 
@@ -372,11 +605,13 @@ if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description="Audit logger and outcome reconciler")
     parser.add_argument("--score-unscored", action="store_true", help="Score any fixed-date sweeps that lack predictions without deleting existing ones")
+    parser.add_argument("--score-challengers", action="store_true", help="Score any fixed-date sweeps for challengers (Challenger A and B)")
     parser.add_argument("--reconcile-only", action="store_true", help="Reconcile outcomes for decisions whose 36h window has elapsed")
     args = parser.parse_args()
 
     conn = sqlite3.connect(DB_PATH)
     init_audit_table(conn)
+    init_challenger_audit_table(conn)
 
     cur = conn.cursor()
     cur.execute("SELECT DISTINCT run_id FROM searches WHERE campaign_id = 'fixed-dates-12h'")
@@ -388,12 +623,17 @@ if __name__ == '__main__':
             # Check how many predictions exist for this run
             cur.execute("SELECT count(*) FROM prospective_predictions WHERE run_id = ?", (rid,))
             existing = cur.fetchone()[0]
-            if existing == 0:
+            if existing == 0 and args.score_unscored:
                 print(f"Run {rid} has 0 stored predictions. Performing historical catch-up scoring (defaults to is_backfilled=1)...")
                 n = score_and_audit_sweep(conn, rid, is_backfilled=1)
                 print(f"Run {rid}: logged {n} new auditable model predictions (is_backfilled=1).")
-            else:
-                print(f"Run {rid}: already has {existing} stored predictions (preserving original records).")
+
+            if args.score_challengers:
+                cur.execute("SELECT count(*) FROM challenger_predictions WHERE run_id = ?", (rid,))
+                chal_existing = cur.fetchone()[0]
+                if chal_existing == 0:
+                    n_chal = score_and_audit_challengers(conn, rid, is_backfilled=1)
+                    print(f"Run {rid}: logged {n_chal} new challenger predictions.")
 
     rec = reconcile_outcomes(conn)
     print(f"Reconciliation: {rec} outcomes updated.")

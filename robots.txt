@@ -1,0 +1,12 @@
+# Flyvo, 2026-11-24
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin-
+Disallow: /my-flights
+Disallow: /documents
+Disallow: /my-wallet
+Disallow: /demo-
+Disallow: /api/
+
+Sitemap: https://flyvo.co/sitemap.xml

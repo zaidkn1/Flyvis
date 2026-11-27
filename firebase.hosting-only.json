@@ -1,0 +1,151 @@
+{
+  "hosting": {
+    "site": "fly-s-8baec",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      ".git/**",
+      "**/.*/**",
+      "**/node_modules/**",
+      "flight_ml_collector/**",
+      "**/*.sqlite*",
+      "**/*.log",
+      "**/*.pyc",
+      "**/*.tar.gz",
+      "**/*.zip",
+      "backup*/**",
+      "_to_delete/**",
+      "*.command",
+      "*.csv",
+      "*.xlsx",
+      "*.pptx",
+      "admin_users.json",
+      "active_price_alerts.json",
+      "server.py",
+      "**/*.py",
+      "**/*.ipynb",
+      "**/__pycache__/**",
+      "functions/**",
+      "functions_py/**",
+      "scraper/**",
+      "offer_contract/**",
+      "scratch/**",
+      "previews/**",
+      "frontend/**",
+      "cloudflared",
+      "firestore.rules",
+      "**/*.backup.*",
+      "firestore.indexes.json",
+      "storage.rules",
+      "**/*.md",
+      "live_quotes*",
+      "data/accounting_logs.json",
+      "data/ancillaries.json",
+      "data/email_templates.json",
+      "data/flight_bookings.json",
+      "data/payment_transactions.json",
+      "data/revenue_analytics.json",
+      "tests/**",
+      "countryphotos/**",
+      "new-photos/**",
+      "*.md",
+      "firebase.hosting-only.json"
+    ],
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "redirects": [
+      {
+        "source": "/home",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/index",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/index.html",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/my-wallet",
+        "destination": "/documents",
+        "type": 301
+      },
+      {
+        "source": "/my-wallet.html",
+        "destination": "/documents",
+        "type": 301
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/flights",
+        "destination": "/flight-fares.html"
+      },
+      {
+        "source": "/visa",
+        "destination": "/visa-detail.html"
+      },
+      {
+        "source": "/documents",
+        "destination": "/my-wallet.html"
+      },
+      {
+        "source": "/accounting/logs",
+        "destination": "/admin-accounting-logs.html"
+      },
+      {
+        "source": "/reports/revenue",
+        "destination": "/admin-revenue-dashboard.html"
+      },
+      {
+        "source": "/operations/ancillaries",
+        "destination": "/admin-ancillary-queue.html"
+      },
+      {
+        "source": "/queues/ancillaries",
+        "destination": "/admin-ancillary-queue.html"
+      },
+      {
+        "source": "/email-supplier",
+        "destination": "/admin-email-templates.html"
+      },
+      {
+        "source": "/settings/email-templates",
+        "destination": "/admin-email-templates.html"
+      },
+      {
+        "source": "/fare-management/markups",
+        "destination": "/admin-markup-master.html"
+      },
+      {
+        "source": "/markup-master",
+        "destination": "/admin-markup-master.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(js|html|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(webp|png|jpg|jpeg|svg|gif|ico|woff2|mp4)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
+      }
+    ]
+  }
+}

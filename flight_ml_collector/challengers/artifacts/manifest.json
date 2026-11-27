@@ -1,0 +1,53 @@
+{
+  "production_flagship_model": "challenger_b",
+  "version": "1.0.0",
+  "trained_date": "2026-10-24",
+  "architecture": {
+    "primary": {
+      "name": "Challenger B (Direct Price Regressor)",
+      "algorithm": "HistGradientBoostingRegressor",
+      "target": "delta_p_saved_inr (P_t - P_t+24h)",
+      "file": "challenger_b_regressor.joblib",
+      "active_features": [
+        "current_price",
+        "calendar_lead_days",
+        "dep_day_of_week",
+        "is_weekend_dep",
+        "hist_n_prior_quotes",
+        "hist_min_60d",
+        "hist_max_60d",
+        "hist_mean_60d",
+        "hist_std_60d",
+        "delta_24h",
+        "ratio_to_hist_mean",
+        "ratio_to_forward_60d_median",
+        "ratio_to_same_dow_median",
+        "n_other_forward_dates",
+        "n_eligible_offers",
+        "n_distinct_carriers",
+        "spread_p2_minus_p1",
+        "spread_ratio_p2_to_p1"
+      ],
+      "default_hurdle_threshold_inr": 250.0,
+      "conservative_hurdle_threshold_inr": 500.0
+    },
+    "auxiliary_confidence": {
+      "name": "Challenger A (Calibrated Probability Model)",
+      "algorithm": "IsotonicRegression",
+      "target": "calibrated_p_drop",
+      "file": "challenger_a_calibrator.joblib",
+      "calibrated_decision_threshold": 0.3
+    },
+    "benchmark_reference": {
+      "name": "Frozen Model 3 (Reference Baseline)",
+      "decision_threshold": 0.6
+    }
+  },
+  "performance_benchmark": {
+    "test_scenarios_evaluated": 430,
+    "test_net_payoff_inr_at_hurdle_250": 135046.0,
+    "test_avg_savings_per_wait_inr": 1825.0,
+    "test_safe_outcome_rate": 0.73,
+    "test_profitable_corridors_count": "9 of 10"
+  }
+}

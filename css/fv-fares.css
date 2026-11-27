@@ -1,0 +1,128 @@
+/* Baggage on flight cards (TripJack fares), Nov 2026 */
+.fr-bag-chip{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.fr-bag-icon{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Fare check on the review screen: confirmed fare, baggage and airline rules (TripJack review), Nov 2026 */
+.fv-check{margin:14px 0 4px;padding:18px 18px 16px;border:1px solid #D8E6DF;border-radius:16px;background:#FFFFFF;color:#2F4A3A;font-size:13px;line-height:1.5}
+.fv-check[hidden]{display:none}
+.fv-check p{margin:2px 0 0}
+.fv-check-head{display:flex;gap:12px;align-items:flex-start}
+.fv-check-head strong{display:block;color:#173B2C;font-size:14px}
+.fv-check-head p{color:#5B7264;font-size:12.5px}
+.fv-check-spin{width:18px;height:18px;flex:none;margin-top:1px;border-radius:50%;border:2px solid #D8E6DF;border-top-color:#0F6B66;animation:fv-check-spin .9s linear infinite}
+@keyframes fv-check-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.fv-check-spin{animation:none;border-top-color:#5EB7AF}}
+.fv-check-tick{width:20px;height:20px;flex:none;border-radius:50%;background:#0F6B66;position:relative}
+.fv-check-tick::after{content:"";position:absolute;left:6px;top:3.5px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.fv-check-title{margin:16px 0 8px;padding-top:14px;border-top:1px dashed #D8E6DF;font-size:15px;color:#173B2C}
+.fv-check-block{margin:0 0 12px}
+.fv-check-block h4{margin:0 0 5px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6B8275;font-weight:700}
+.fv-check-bags{display:flex;flex-wrap:wrap;gap:6px}
+.fv-check-bags span{display:inline-block;padding:3px 10px;border-radius:999px;background:#EEF6F1;color:#1F4D3A;font-weight:600;font-size:12.5px}
+.fv-check-rules{margin:0;display:grid;gap:8px}
+.fv-check-rules>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px}
+.fv-check-rules dt{font-weight:700;color:#173B2C}
+.fv-check-rules dd{margin:0;display:grid;gap:2px}
+.fv-check-rules em{font-style:normal;color:#6B8275}
+.fv-check-notes{margin:0 0 10px;padding-left:18px;color:#2F4A3A}
+.fv-check-small{color:#7A8E82;font-size:11.5px}
+.fv-check-alert{padding:12px 14px;border-radius:12px;border:1px solid}
+.fv-check-alert strong{display:block;font-size:14px}
+.fv-check-alert.is-change{background:#FFF8E1;border-color:#ffe38f;color:#5C4500}
+.fv-check-alert.is-gone,.fv-check-alert.is-error{background:#FFF1EC;border-color:#F1B9A6;color:#7A2E17}
+.fv-check-btn{margin-top:8px;padding:7px 14px;border-radius:8px;border:1px solid #0F6B66;background:#0F6B66;color:#fff;font-weight:700;font-size:12.5px;cursor:pointer}
+.fv-check-btn:focus-visible{outline:2px solid #ffe38f;outline-offset:2px}
+.fv-check-alts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fv-check-alts li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border:1px solid #D8E6DF;border-radius:12px}
+.fv-check-alts li strong{display:block;color:#173B2C}
+.fv-check-alts li span{color:#5B7264;font-size:12px}
+.fv-check-alt-side{display:flex;align-items:center;gap:10px;flex:none}
+.fv-check-alt-side .fv-check-btn{margin:0}
+.fv-check-alt-side b small{display:block;font-size:10.5px;font-weight:500;color:#7A8E82}
+@media (max-width:767px){
+  .fv-check{padding:14px;border-radius:14px}
+  .fv-check-rules>div{grid-template-columns:minmax(0,1fr);gap:2px}
+  .fv-check-alts li{flex-direction:column;align-items:stretch}
+  .fv-check-alt-side{justify-content:space-between}
+}
+
+/* Review screen fits one laptop screen (desktop, Zaid's request 6 Nov): ticket left, fare check + Continue right,
+   fare history below. Class added by js/fv-fare-check.js when the fare check is shown. */
+@media (min-width:1051px){
+  #smart-pane-3.fv-review-fit .fare-review-header{margin-bottom:6px!important}
+  #smart-pane-3.fv-review-fit .smart-card-title{margin:2px 0!important}
+  #smart-pane-3.fv-review-fit #smart-step3-eligibility-banner{margin-bottom:12px!important}
+  #smart-pane-3.fv-review-fit .smart-step3-split-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"ticket check" "ticket choices" "intel intel";gap:12px 24px;align-items:start}
+  #smart-pane-3.fv-review-fit .smart-step3-fare-col{display:contents}
+  #smart-pane-3.fv-review-fit #smart-step3-fare-card{grid-area:ticket;min-width:0}
+  #smart-pane-3.fv-review-fit #fv-fare-check{grid-area:check;margin:0;min-width:0}
+  #smart-pane-3.fv-review-fit .flight-tracking-choices{grid-area:choices;margin:0!important;min-width:0}
+  #smart-pane-3.fv-review-fit .smart-step3-intel-col{grid-area:intel;margin-top:12px}
+  #smart-pane-3.fv-review-fit .boarding-ticket-header{padding:18px 24px 2px!important}
+  #smart-pane-3.fv-review-fit .boarding-ticket-header h3{font-size:22px!important}
+  #smart-pane-3.fv-review-fit .boarding-ticket-body{padding:6px 24px 16px!important}
+  #smart-pane-3.fv-review-fit .boarding-route{padding:10px 0 12px!important}
+  #smart-pane-3.fv-review-fit .boarding-route strong{font-size:36px!important;line-height:1.1}
+  #smart-pane-3.fv-review-fit .boarding-route b{margin-top:6px;font-size:19px!important}
+  #smart-pane-3.fv-review-fit .boarding-flight-details{margin:10px 0 4px!important;padding-top:6px!important}
+  #smart-pane-3.fv-review-fit .boarding-connection-note{margin:6px 0 2px!important}
+  #smart-pane-3.fv-review-fit .ticket-perforation{margin:10px 0!important}
+  #smart-pane-3.fv-review-fit .boarding-net-fare{margin-top:8px!important}
+  #smart-pane-3.fv-review-fit .boarding-review-caption{margin-top:6px!important}
+  #smart-pane-3.fv-review-fit .fv-check{padding:14px 18px 12px}
+  #smart-pane-3.fv-review-fit .fv-check-title{margin:12px 0 6px;padding-top:10px}
+  #smart-pane-3.fv-review-fit .fv-check-block{margin-bottom:8px}
+  #smart-pane-3.fv-review-fit .fv-check-rules{gap:5px}
+  #smart-pane-3.fv-review-fit .fv-check-rules>div{grid-template-columns:128px minmax(0,1fr)}
+  #smart-pane-3.fv-review-fit .fv-check-notes{margin-bottom:6px}
+  #smart-pane-3.fv-review-fit #flight-choice-note{margin:0 0 6px}
+  #smart-pane-3.fv-review-fit .fv-check-bagblock{display:none}          /* the ticket beside it already shows the baggage */
+  #smart-pane-3.fv-review-fit #smart-step3-eligibility-banner>div{padding:9px 16px!important}
+  #smart-pane-3.fv-review-fit .boarding-review-caption{display:none}
+  #smart-pane-3.fv-review-fit .boarding-ticket-header{padding-top:16px!important}
+  #smart-pane-3.fv-review-fit .boarding-route{padding:6px 0 10px!important}
+  #smart-pane-3.fv-review-fit .boarding-fare-calculation{gap:2px}
+  #smart-pane-3.fv-review-fit .boarding-net-fare strong{font-size:36px!important;line-height:1.1}
+}
+
+/* Payment: fare re-checked with the airline before paying (step 4) */
+.fv-pay-check{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.45;background:#EEF6F1;color:#1F4D3A}
+.fv-pay-check .fv-check-tick,.fv-pay-check .fv-check-spin{width:16px;height:16px}
+.fv-pay-check .fv-check-tick::after{left:5px;top:2.5px;width:4px;height:8px}
+.fv-pay-check.is-change{background:#FFF8E1;color:#5C4500;border:1px solid #ffe38f}
+.fv-pay-check.is-gone,.fv-pay-check.is-error{background:#FFF1EC;color:#7A2E17;border:1px solid #F1B9A6}
+.fv-pay-check .fv-check-btn{margin:2px 0 0}
+
+/* Review before Continue (no TripJack call yet) and the rules on the payment page */
+.fv-check-title.is-first{margin-top:0;padding-top:0;border-top:0}
+.fv-check-seats{margin:0 0 8px;color:#7A4A00;font-weight:600;font-size:12.5px}
+.fv-check-next{margin:4px 0 0;padding:9px 12px;border-radius:10px;background:#F3F8F5;color:#3D5960;font-size:12.5px}
+.fv-pay-rules{margin-top:14px;padding-top:12px;border-top:1px dashed #D8E6DF;font-size:12.5px;line-height:1.5;color:#2F4A3A}
+.fv-pay-rules .fv-check-title{font-size:14px;margin-bottom:8px}
+.fv-pay-rules .fv-check-rules>div{grid-template-columns:minmax(0,1fr);gap:1px}
+.fv-pay-rules .fv-check-block{margin-bottom:8px}
+#smart-pane-3.fv-review-fit .fv-check-title.is-first{margin-top:0;padding-top:0}
+
+/* 18 Nov (Zaid): fare history graph on the left, ticket + fare check + Continue on the right,
+   so the whole review fits on one laptop screen without scrolling. Desktop only. */
+@media (min-width:1051px){
+  #smart-pane-3.fv-review-fit .smart-step3-split-layout{grid-template-columns:minmax(0,1.12fr) minmax(470px,1fr);grid-template-rows:auto auto auto 1fr;
+    grid-template-areas:"intel ticket" "intel choices" "intel check" "intel .";gap:14px 24px}
+  /* Continue sits right under the ticket; the "Good to know" note follows it */
+  #smart-pane-3.fv-review-fit .flight-tracking-choices{margin-top:2px!important}
+  #smart-pane-3.fv-review-fit .smart-step3-intel-col{margin-top:0;align-self:stretch}
+  #smart-pane-3.fv-review-fit .smart-step3-intel-col .fare-history-panel{height:100%;margin:0!important;padding:18px 20px 14px!important;box-sizing:border-box}
+}
+@media (min-width:1051px){
+  /* a slightly tighter ticket, and the Continue button before the small print, to fit 768px-tall laptops */
+  #smart-pane-3.fv-review-fit .boarding-ticket-header{padding:14px 22px 0!important}
+  #smart-pane-3.fv-review-fit .boarding-ticket-body{padding:2px 22px 12px!important}
+  #smart-pane-3.fv-review-fit .boarding-route{padding:4px 0 8px!important}
+  #smart-pane-3.fv-review-fit .boarding-route strong{font-size:32px!important}
+  #smart-pane-3.fv-review-fit .boarding-route b{margin-top:2px;font-size:18px!important}
+  #smart-pane-3.fv-review-fit .ticket-perforation{margin:8px 0!important}
+  #smart-pane-3.fv-review-fit #step3-locked-price-val{font-size:38px!important;line-height:1.05!important}
+  #smart-pane-3.fv-review-fit .flight-tracking-choices{display:flex!important;flex-direction:column;gap:6px}
+  #smart-pane-3.fv-review-fit .flight-tracking-choices .flight-review-actions{order:-1}
+  #smart-pane-3.fv-review-fit #flight-choice-note{margin:0!important}
+}

@@ -160,7 +160,7 @@ python3 -m unittest discover -s flight_ml_collector/tests -v
 ### 4. Launch Local Web Server
 ```bash
 python3 server.py
-# Open http://localhost:8000 in your browser
+# Open http://localhost:8080 in your browser
 ```
 
 ### 5. Inspect Daemon & Model Health

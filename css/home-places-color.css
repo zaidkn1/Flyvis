@@ -1,0 +1,86 @@
+/* Homepage places (20 Nov 2026): each place brings its own colour (set by js/home-work.js as --wk-acc).
+   The background, the details card, the current place in the list and the progress bar all follow it,
+   and the colour fades from one place to the next as you scroll. Layout and scrolling are unchanged. */
+@property --wk-acc{syntax:'<color>';inherits:true;initial-value:#0f6b66}
+.wk{--wk-acc:#0f6b66;transition:--wk-acc .9s ease;
+  --wk-bg:color-mix(in srgb,var(--wk-acc) 13%,#fbf9f5);
+  --wk-glow:color-mix(in srgb,var(--wk-acc) 26%,#fff);
+  --wk-tint:color-mix(in srgb,var(--wk-acc) 9%,#fff);
+  --wk-line:color-mix(in srgb,var(--wk-acc) 26%,#fff);
+  --wk-chip:color-mix(in srgb,var(--wk-acc) 15%,#fff);
+  background:radial-gradient(46% 52% at 50% 40%,color-mix(in srgb,var(--wk-glow) 70%,transparent) 0%,transparent 100%),
+    linear-gradient(160deg,var(--wk-bg) 0%,#faf8f4 55%,var(--wk-bg) 100%)!important}
+
+/* old big rolling number and the top link: replaced by the footer */
+.wk .wk-count{display:none!important}
+
+/* ---------- details card (left) ---------- */
+.wk .wk-meta{top:50%;translate:0 -50%;width:min(340px,25%);padding:22px 22px 20px;border-radius:24px;overflow:hidden;box-sizing:border-box;
+  background:linear-gradient(170deg,#fff 0%,var(--wk-tint) 100%);border:1px solid var(--wk-line);
+  box-shadow:inset 0 1px 0 #fff,0 18px 40px -18px color-mix(in srgb,var(--wk-acc) 45%,transparent),0 2px 6px #0e2d370a}
+.wk .wk-meta dl{gap:0}
+.wk .wk-meta dl div{grid-template-columns:118px 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--wk-line)}
+.wk .wk-meta dl div:last-child{border-bottom:0}
+.wk .wk-meta dt{display:flex;align-items:center;gap:9px;color:#5e6d6e;font-size:13px}
+.wk .wk-meta dd{font-weight:650;font-size:14px;line-height:1.3;color:#0e2d37}
+.wk-ic{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--wk-chip)}
+.wk-ic svg{width:16px;height:16px;fill:none;stroke:var(--wk-acc);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wk .wk-open{position:relative;z-index:2;align-items:center;gap:10px;margin-top:14px;padding:11px 12px 11px 18px;font-size:14px}
+.wk .wk-open span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--wk-acc);font-size:12px;transition:translate .2s}
+.wk .wk-open:hover{background:#0e2d37}.wk .wk-open:hover span{translate:2px 0}
+.wk-deco{position:absolute;right:-4px;bottom:-4px;width:150px;height:84px;pointer-events:none}
+.wk-deco .d1{fill:color-mix(in srgb,var(--wk-acc) 20%,#fff)}
+.wk-deco .d2{fill:color-mix(in srgb,var(--wk-acc) 34%,#fff)}
+.wk-deco .d3{fill:none;stroke:color-mix(in srgb,var(--wk-acc) 55%,#fff)}
+.wk .wk-meta.in .wk-deco{animation:wk-deco .7s cubic-bezier(.22,1,.36,1) .1s both}
+@keyframes wk-deco{from{opacity:0;translate:0 14px}}
+
+/* ---------- list (right): the current place becomes a card ---------- */
+.wk .wk-list{width:min(320px,24%)}
+.wk .wk-item{height:170px;box-sizing:border-box;padding:0 6px;transition:background-color .35s,box-shadow .35s,border-color .35s;border:1px solid transparent;border-radius:22px}
+.wk .wk-item b{color:#616d6e}
+.wk-mk{display:none}
+.wk .wk-item.on{display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto 1fr;column-gap:14px;align-content:center;text-align:left;padding:18px 20px;
+  background:linear-gradient(170deg,#fff 0%,color-mix(in srgb,var(--wk-c) 9%,#fff) 100%);border-color:color-mix(in srgb,var(--wk-c) 26%,#fff);
+  box-shadow:inset 0 1px 0 #fff,0 18px 40px -18px color-mix(in srgb,var(--wk-c) 45%,transparent);cursor:default}
+.wk .wk-item.on .wk-mk{display:grid;place-items:center;grid-row:1/3;width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--wk-c) 15%,#fff)}
+.wk-mk svg{width:30px;height:30px;fill:none;stroke:var(--wk-c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body .wk .wk-item.on small{align-self:end;font:600 11.5px/1.2 'Instrument Sans',sans-serif!important;letter-spacing:.12em;text-transform:uppercase!important;color:var(--wk-c)!important}
+.wk .wk-item.on b{align-self:start;margin:3px 0 0;font-size:28px;font-weight:700;letter-spacing:-.4px;text-transform:none;color:#0e2d37}
+.wk .wk-item.on i{display:none}
+.wk .wk-item.on p{grid-column:1/-1;margin-top:12px;font-size:13.5px;line-height:1.5;color:#3d555b;-webkit-line-clamp:3}
+
+/* ---------- footer: counter, progress bar, one "See all" link ---------- */
+.wk-foot{position:absolute;left:clamp(20px,4%,60px);bottom:22px;z-index:420;display:flex;align-items:center;gap:12px;font:500 13px 'Instrument Sans',sans-serif;color:#5d6f72;pointer-events:none}
+.wk-foot b{font:700 16px 'Instrument Sans',sans-serif;color:#0e2d37;font-variant-numeric:tabular-nums}
+.wk-bar{width:clamp(120px,14vw,220px);height:4px;border-radius:9px;background:#0e2d3714;overflow:hidden}
+.wk-bar i{display:block;height:100%;width:5%;border-radius:9px;background:var(--wk-acc)}
+.wk .wk-all{top:auto;bottom:24px;left:auto;right:calc(clamp(16px,3%,50px) + 96px);border-bottom:2px solid var(--wk-acc)}
+.wk .wk-hint{bottom:16px;flex-direction:row;align-items:center}
+.wk .wk-hint>span{display:none}
+
+@media(max-width:1100px){.wk .wk-meta{display:none}}
+@media(max-width:760px){
+  .wk .wk-meta{display:block;width:auto;padding:0;border:0;background:none;box-shadow:none;translate:none;top:auto;overflow:visible}
+  .wk .wk-meta .wk-deco{display:none}
+  .wk .wk-open{margin:0}
+  .wk .wk-item{height:110px;padding:0}
+  .wk .wk-item.on{display:flex;background:none;border-color:transparent;box-shadow:none;padding:0;text-align:right}
+  .wk .wk-item.on .wk-mk{display:none}
+  .wk .wk-item.on b{font-size:24px}
+  html body .wk .wk-item.on small{font-size:10.5px!important}
+  .wk-foot{left:18px;bottom:30px}
+  .wk-bar{width:70px}
+}
+@media(prefers-reduced-motion:reduce){.wk{transition:none}.wk .wk-meta.in .wk-deco{animation:none}}
+
+/* quieter list: only the current place shows its description */
+.wk .wk-item:not(.on) p,.wk .wk-item:not(.on) i{display:none}
+/* the footer sits on a soft pill so it stays readable over the next photo rising behind it */
+.wk-foot{padding:8px 14px;border-radius:999px;background:#ffffffd9;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 18px #0e2d3712}
+.wk .wk-all{padding:8px 14px 6px;border-radius:999px 999px 0 0;background:#ffffffd9;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* 20 Nov: counter + progress bar removed at Zaid's request */
+.wk .wk-foot{display:none!important}
+
+/* 21 Nov 2026: text colours darkened to pass 4.5:1 contrast (#7d8c8e→#616d6e, #6b7c7e→#5e6d6e, #e8704f→#b84a2c, #c46a1e→#a05618, #b3740f→#925f0c, #b0601e→#a1581b); icons, lines and backgrounds keep the bright colours. */

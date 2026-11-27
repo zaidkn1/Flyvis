@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.flyvo.airline_backfill</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/open</string>
+        <string>-g</string>
+        <string>-a</string>
+        <string>Terminal</string>
+        <string>/Users/zaidkhaleel/Documents/visa/run_airline_backfill_auto.command</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>14</integer>
+        <key>Minute</key>
+        <integer>20</integer>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/Users/zaidkhaleel/Documents/visa/scratch/airline_backfill_launchd.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/zaidkhaleel/Documents/visa/scratch/airline_backfill_launchd.log</string>
+</dict>
+</plist>

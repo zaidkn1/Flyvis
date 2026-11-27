@@ -1,0 +1,282 @@
+/* Home page refresh (Zaid, 12 Nov 2026): option B opening ("Book the flight. We'll pick the moment.") with a subtle
+   moving background and a dashed trail that leads down into "How it works", plus the light "When should we book?"
+   card. The flowchart (.fun-roadmap) and its scroll animation are untouched. Loaded last; everything is scoped. */
+:root{--fvh-navy:#0e2d37;--fvh-teal:#2e7d7e;--fvh-ink2:#4b5d62;--fvh-mint:#cdebdc;--fvh-cream:#f8f6f0;--fvh-line:#e3e6e1;--fvh-ease:cubic-bezier(.16,.7,.25,1)}
+
+/* ---------- opening ---------- */
+.sky-home .sky-opening.fvh{position:relative;overflow:hidden!important;isolation:isolate;padding:112px 0 120px;text-align:center;
+  background:radial-gradient(760px 420px at 50% 6%,#fdf0cf 0,#fdf0cf00 70%),radial-gradient(620px 420px at 0% 100%,#e2f1ea 0,#e2f1ea00 70%),
+  radial-gradient(520px 380px at 100% 70%,#e3eff4 0,#e3eff400 70%),var(--fvh-cream)}
+.fvh-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.sky-home .sky-opening.fvh:after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;z-index:0;pointer-events:none;background:linear-gradient(180deg,#fbf8f100,#fbf8f1 90%)}
+.sky-home .sky-opening.fvh+.fun-roadmap{border-top:0;padding-top:56px}
+.fvh-dots{position:absolute;inset:-40px;background-image:radial-gradient(#0e2d37 1px,transparent 1.3px);background-size:26px 26px;opacity:.07;
+  -webkit-mask-image:radial-gradient(70% 70% at 50% 40%,#000 30%,transparent 80%);mask-image:radial-gradient(70% 70% at 50% 40%,#000 30%,transparent 80%);
+  animation:fvh-dots 60s linear infinite}
+.fvh-cloud{position:absolute;border-radius:50%;background:#fff;filter:blur(28px);opacity:.75}
+.fvh-cloud.c1{width:360px;height:110px;top:16%;left:-12%;animation:fvh-drift 70s linear infinite}
+.fvh-cloud.c2{width:260px;height:86px;top:58%;left:-20%;opacity:.6;animation:fvh-drift 95s linear infinite -30s}
+.fvh-cloud.c3{width:420px;height:120px;top:30%;left:-30%;opacity:.5;animation:fvh-drift 120s linear infinite -70s}
+.fvh-sun{position:absolute;left:50%;top:-180px;width:620px;height:420px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(closest-side,#ffe39a88,#ffe39a00);animation:fvh-breathe 9s ease-in-out infinite}
+.fvh-routes{position:absolute;inset:0;width:100%;height:100%}
+.fvh-routes path{fill:none;stroke:#2e7d7e;stroke-width:1.2;stroke-dasharray:2 10;opacity:.22;animation:fvh-flow 18s linear infinite}
+.fvh-routes path:nth-child(2){opacity:.16;animation-duration:26s;animation-direction:reverse}
+.fvh-routes path:nth-child(3){opacity:.12;animation-duration:34s}
+
+.sky-home .sky-opening.fvh>.sky-content{position:relative;z-index:2}
+.fvh-copy{max-width:900px;margin:0 auto}
+.fvh-kick{margin:0 0 10px;font-family:'Flyvis Hand','Kalam',cursive;font-size:22px;color:var(--fvh-teal);display:inline-block;transform:rotate(-2deg)}
+.sky-home .sky-opening.fvh h1{max-width:none;margin:0 auto 20px;font-size:clamp(56px,6vw,86px);line-height:1.02;letter-spacing:-2.8px;font-weight:650;color:var(--fvh-navy)}
+.sky-home .sky-opening.fvh h1 .fvh-hl{display:inline;padding:0 .14em;font-size:1.08em;letter-spacing:-1px;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  background:linear-gradient(var(--fvh-mint),var(--fvh-mint)) left 88%/0% .36em no-repeat;border-radius:20px;animation:fvh-swipe .9s var(--fvh-ease) .85s forwards}
+.sky-home .sky-opening.fvh .hero-description{max-width:620px;margin:0 auto;font-size:19px;line-height:1.55;color:var(--fvh-ink2)}
+.sky-home .sky-opening.fvh>.search-section{margin-top:40px!important;z-index:10}
+.fvh-ticks{position:relative;z-index:2;display:flex;justify-content:center;flex-wrap:wrap;gap:10px 28px;list-style:none;margin:22px auto 0;padding:0 16px;
+  font-size:15px;font-weight:550;color:var(--fvh-ink2)}
+.fvh-ticks li{display:inline-flex;align-items:center;gap:7px}
+.fvh-ticks li:before{content:"";width:16px;height:16px;flex:none;border-radius:50%;background:#d7efe4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.2 2.2 4.8-4.8' fill='none' stroke='%232e7d7e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+
+@keyframes fvh-swipe{to{background-size:100% .36em}}
+@keyframes fvh-drift{from{transform:translateX(0)}to{transform:translateX(150vw)}}
+@keyframes fvh-breathe{0%,100%{opacity:.75;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.06)}}
+@keyframes fvh-flow{to{stroke-dashoffset:-240}}
+@keyframes fvh-dots{to{background-position:26px 26px}}
+
+/* background: a soft cloud bank that melts into the flowchart, and now and then a distant plane with a fading contrail */
+.fvh-bank{position:absolute;left:-4%;bottom:0;width:108%;height:190px}
+.fvh-bank .b1{fill:#ffffff;opacity:.7;animation:fvh-sway 22s ease-in-out infinite alternate}
+.fvh-bank .b2{fill:#fbf8f1;animation:fvh-sway 30s ease-in-out infinite alternate-reverse}
+.fvh-flyby{position:absolute;left:0;top:9%;display:flex;align-items:center;opacity:0;animation:fvh-fly 26s linear 2.5s infinite}
+.fvh-contrail{width:180px;height:3px;border-radius:3px;background:linear-gradient(90deg,#2e7d7e00,#2e7d7e40);margin-right:-2px}
+.fvh-flyby svg{width:20px;height:20px;fill:#0e2d37;opacity:.55}
+@keyframes fvh-sway{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+@keyframes fvh-fly{0%{transform:translate(-220px,46px) rotate(-5deg);opacity:0}4%{opacity:1}42%{transform:translate(calc(100vw + 20px),-34px) rotate(-5deg);opacity:1}43%,100%{transform:translate(calc(100vw + 20px),-34px) rotate(-5deg);opacity:0}}
+
+/* the video now sits beside "Here's the plan", so it's seen first */
+.sky-home .fvr-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.sky-home .fvr-top .road-head{margin-bottom:0}
+.fvr-video{max-width:640px;justify-self:end;width:100%}
+
+/* opening sequence (12 Nov): sun rises, clouds come up, the kicker writes in, the headline rises word by word, the italic
+   line inks in, the highlight sweeps, the search box floats up piece by piece, a shine crosses the button, ticks pop in.
+   Uses translate / scale / rotate (not transform) on existing parts so their own positioning is never touched. */
+.fvh-bg{animation:fvh-in 1.4s ease both}
+.fvh-sun{animation:fvh-sunrise 1.9s var(--fvh-ease) both,fvh-breathe 9s ease-in-out 1.9s infinite}
+.fvh-bank{animation:fvh-bank-in 1.7s var(--fvh-ease) .15s both}
+.sky-home .sky-opening.fvh .fvh-kick{animation:fvh-write 1.1s cubic-bezier(.55,.1,.3,1) .2s both!important}
+.sky-home .sky-opening.fvh h1.fvh-split{animation:none!important;opacity:1!important}
+.fvh-w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .03em .16em;margin:0 -.03em -.16em}
+.fvh-w>span{display:inline-block;translate:0 112%;rotate:5deg;transform-origin:0 100%;animation:fvh-rise .95s var(--fvh-ease) var(--d) forwards}
+.fvh-wi{display:inline-block}
+.fvh-wi>span{display:inline-block;opacity:0;filter:blur(10px);translate:0 .3em;animation:fvh-ink 1s var(--fvh-ease) var(--d) forwards}
+.sky-home .sky-opening.fvh h1.fvh-split .fvh-hl{animation-delay:var(--hl-delay,1.2s)}
+.sky-home .sky-opening.fvh>.search-section{animation:fvh-card 1.1s var(--fvh-ease) 1.15s both!important}
+.sky-home .sky-opening.fvh .search-toolbar{animation:fvh-drop .7s var(--fvh-ease) 1.55s both}
+.sky-home .sky-opening.fvh .airport-field,.sky-home .sky-opening.fvh .date-field{animation:fvh-up .7s var(--fvh-ease) 1.45s both}
+.sky-home .sky-opening.fvh .airport-field~.airport-field{animation-delay:1.55s}
+.sky-home .sky-opening.fvh .date-field{animation-delay:1.65s}
+.sky-home .sky-opening.fvh .swap-button{animation:fvh-spin .9s var(--fvh-ease) 1.8s both}
+.sky-home .sky-opening.fvh .search-submit{position:relative;overflow:hidden;animation:fvh-up .7s var(--fvh-ease) 1.75s both}
+.sky-home .sky-opening.fvh .search-submit:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,#fff0 30%,#ffffff59 50%,#fff0 70%);translate:-120% 0;animation:fvh-shine 1.2s ease 2.45s forwards}
+.sky-home .sky-opening.fvh .fvh-ticks.enter{animation:none!important;opacity:1!important}
+.fvh-ticks li{animation:fvh-up .6s var(--fvh-ease) both}
+.fvh-ticks li:nth-child(1){animation-delay:2.05s}.fvh-ticks li:nth-child(2){animation-delay:2.18s}.fvh-ticks li:nth-child(3){animation-delay:2.31s}
+.fvh-ticks li:before{animation:fvh-pop .55s cubic-bezier(.3,1.7,.5,1) both}
+.fvh-ticks li:nth-child(1):before{animation-delay:2.15s}.fvh-ticks li:nth-child(2):before{animation-delay:2.28s}.fvh-ticks li:nth-child(3):before{animation-delay:2.41s}
+@keyframes fvh-in{from{opacity:0}}
+@keyframes fvh-sunrise{from{opacity:0;transform:translateX(-50%) translateY(160px) scale(.55)}}
+@keyframes fvh-bank-in{from{opacity:0;translate:0 70px}}
+@keyframes fvh-write{from{clip-path:inset(-20% 100% -20% 0);opacity:.4}to{clip-path:inset(-20% -2% -20% 0);opacity:1}}
+@keyframes fvh-rise{to{translate:0 0;rotate:0deg}}
+@keyframes fvh-ink{to{opacity:1;filter:blur(0);translate:0 0}}
+@keyframes fvh-card{from{opacity:0;translate:0 40px;scale:.95;filter:blur(6px)}to{opacity:1;translate:0 0;scale:1;filter:blur(0)}}
+@keyframes fvh-drop{from{opacity:0;translate:0 -16px}}
+@keyframes fvh-up{from{opacity:0;translate:0 12px}}
+@keyframes fvh-spin{from{opacity:0;rotate:-180deg;scale:.4}}
+@keyframes fvh-shine{to{translate:120% 0}}
+@keyframes fvh-pop{from{scale:0}}
+
+/* ---------- when should we book? (light card) ---------- */
+.sky-home .fvw{position:relative;padding:40px 0 30px;background:transparent}
+.fvw-card{width:min(1360px,calc(100% - 80px));margin:0 auto;border:1.5px solid var(--fvh-line);border-radius:44px;background:#fbfaf6;padding:52px 72px 42px}
+.fvw-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center}
+.fvw-copy{text-align:left}
+.sky-home .fvw h2{margin:12px 0 22px;font-size:clamp(42px,4.4vw,64px);line-height:1.04;letter-spacing:-2px;color:var(--fvh-navy);font-weight:650}
+.sky-home .fvw h2 .fvw-hl{position:relative;display:inline-block;padding:0 10px;isolation:isolate}
+.fvw-hl:before{content:"";position:absolute;left:0;right:0;bottom:.1em;height:.4em;border-radius:20px;background:var(--fvh-mint);z-index:-1;transform:scaleX(0);transform-origin:left;transition:transform .9s var(--fvh-ease) .5s}
+.fvw-card.in-view .fvw-hl:before,.fvw-card:not(.reveal) .fvw-hl:before{transform:scaleX(1)}
+.fvw-copy>p{margin:0 0 22px;max-width:520px;font-size:18px;line-height:1.6;color:var(--fvh-ink2)}
+.fvw-video{position:relative;margin:0;aspect-ratio:16/9;border-radius:24px;overflow:hidden;box-shadow:0 26px 50px -26px #0e2d3780;background:#0e2d37}
+.fvw-video img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08);transition:transform 6s ease-out}
+.fvr-video.in-view .fvw-video img,.fvr-video.in-view img{transform:scale(1)}
+.fvw-video:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0e2d3760,#0e2d3700 45%,#0e2d3780)}
+.fvw-vt{position:absolute;left:36px;top:30px;z-index:1;color:#fff;font-size:clamp(26px,2.6vw,40px);font-weight:650;letter-spacing:-1px;display:flex;align-items:center;gap:12px}
+.fvw-vt span{background:#e6f5ee;color:var(--fvh-navy);border-radius:30px;padding:0 16px;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400}
+.fvw-play{position:absolute;left:50%;top:52%;z-index:1;width:76px;height:76px;margin:-38px 0 0 -38px;border:0;border-radius:50%;background:#0e2d37b8;cursor:pointer;transition:transform .25s ease,background .25s ease;box-shadow:0 0 0 0 #ffffff66;animation:fvw-ring 2.6s ease-out 1s infinite}
+.fvw-play:hover,.fvw-play:focus-visible{transform:scale(1.08);background:#0f6b66}
+.fvw-play:focus-visible{outline:3px solid #ffe38f;outline-offset:4px}
+.fvw-player{position:absolute;inset:0;z-index:3;width:100%;height:100%;object-fit:cover;background:#0e2d37}
+.fvw-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;pointer-events:none}.fvw-loop.on{opacity:1}
+.is-playing .fvw-play,.is-playing .fvw-soon,.is-playing .fvw-vt{display:none}
+.is-playing .fvw-loop{display:none}
+@keyframes fvw-ring{0%{box-shadow:0 0 0 0 #ffffff70}80%,100%{box-shadow:0 0 0 22px #ffffff00}}
+.fvw-play:after{content:"";position:absolute;left:31px;top:24px;border-left:22px solid #fff;border-top:14px solid transparent;border-bottom:14px solid transparent}
+.fvw-soon{position:absolute;left:24px;bottom:20px;z-index:1;background:#fffdf6;color:var(--fvh-navy);font-size:13px;font-weight:650;border-radius:20px;padding:6px 12px}
+.fvw-feats{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;margin:44px 0 0;padding:30px 0 0;border-top:1px dashed #cfd6d2}
+.fvw-feats li{display:flex;gap:18px;align-items:flex-start;padding:0 26px;border-left:1px solid var(--fvh-line);text-align:left}
+.fvw-feats li:first-child{border-left:0;padding-left:0}
+.fvw-ic{flex:none;width:72px;height:72px;border-radius:20px;background:#d7efe4;display:grid;place-items:center;transform:scale(.6);opacity:0;
+  transition:transform .6s cubic-bezier(.3,1.6,.5,1),opacity .4s ease}
+.fvw-feats li:nth-child(2) .fvw-ic{transition-delay:.12s}.fvw-feats li:nth-child(3) .fvw-ic{transition-delay:.24s}
+.fvw-card.in-view .fvw-ic,.fvw-card:not(.reveal) .fvw-ic{transform:none;opacity:1}
+.fvw-ic svg{width:34px;height:34px;fill:none;stroke:var(--fvh-navy);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fvw-feats h3{margin:6px 0 6px;font-size:20px;letter-spacing:-.3px;color:var(--fvh-navy)}
+.fvw-feats p{margin:0;font-size:15.5px;line-height:1.5;color:var(--fvh-ink2)}
+
+/* "When should we book?" without the card: heading left, words right, features below */
+.fvw-plain.fvw-card{width:min(1280px,calc(100% - 160px));border:0;background:transparent;border-radius:0;padding:30px 0 10px}
+.fvw-plain .fvw-grid{grid-template-columns:1fr}
+.fvw-plain .fvw-copy{display:grid;grid-template-columns:1.1fr .9fr;column-gap:64px;align-items:end}
+.fvw-plain .fvw-copy>.fun-hand-tag{grid-column:1;grid-row:1}
+.fvw-plain .fvw-copy>h2{grid-column:1;grid-row:2;margin-bottom:0}
+.fvw-plain .fvw-copy>p:not(.fun-hand-tag){grid-column:2;grid-row:2;margin:0 0 6px}
+.fvw-plain .fvw-copy>.text-link{grid-column:2;grid-row:3;justify-self:start}
+
+/* ---------- tablet & phone ---------- */
+@media (max-width:960px){
+  .fvw-plain.fvw-card{width:calc(100% - 64px)}
+  .sky-home .fvr-top{grid-template-columns:1fr;gap:28px}.fvr-video{justify-self:stretch;max-width:none}
+  .fvw-plain .fvw-copy{display:block}.fvw-plain .fvw-copy>h2{margin-bottom:18px}
+  .fvw-card{padding:40px 36px 34px}.fvw-grid{grid-template-columns:1fr;gap:30px}
+  .fvw-feats{grid-template-columns:1fr;gap:22px}.fvw-feats li{border-left:0;padding:0}
+}
+@media (max-width:680px){
+  .sky-home .sky-opening.fvh{padding:84px 0 56px}
+  .fvh-kick{font-size:18px;margin-bottom:6px}
+  .sky-home .sky-opening.fvh h1{font-size:clamp(36px,10vw,44px);letter-spacing:-1.4px;margin-bottom:12px}
+  .sky-home .sky-opening.fvh .hero-description{font-size:15.5px;padding:0 6px}
+  .sky-home .sky-opening.fvh>.search-section{margin-top:26px!important}
+  .fvh-ticks{flex-direction:column;align-items:flex-start;gap:8px;width:max-content;max-width:calc(100% - 32px);font-size:14px}
+  .fvh-routes path:nth-child(3){display:none}.fvh-flyby{top:7%}.fvw-plain.fvw-card{width:calc(100% - 40px)}
+  .fvh-cloud.c1{width:220px;height:70px}.fvh-cloud.c3{width:260px;height:80px}
+  .sky-home .fvw{padding:26px 0 18px}
+  .fvw-card{width:calc(100% - 24px);padding:30px 20px 26px;border-radius:30px}
+  .sky-home .fvw h2{font-size:clamp(34px,10vw,42px);letter-spacing:-1.2px}
+  .fvw-copy>p{font-size:16px}
+  .fvw-vt{left:18px;top:16px;font-size:22px}.fvw-play{width:58px;height:58px;margin:-29px 0 0 -29px}.fvw-play:after{left:23px;top:17px;border-left-width:17px;border-top-width:11px;border-bottom-width:11px}
+  .fvw-soon{left:14px;bottom:12px;font-size:12px}
+  .fvw-ic{width:60px;height:60px;border-radius:18px}.fvw-ic svg{width:28px;height:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fvh-bg,.fvh-bank,.sky-home .sky-opening.fvh .fvh-kick,.fvh-w>span,.fvh-wi>span,.sky-home .sky-opening.fvh>.search-section,.sky-home .sky-opening.fvh .search-toolbar,.sky-home .sky-opening.fvh .airport-field,.sky-home .sky-opening.fvh .date-field,.sky-home .sky-opening.fvh .swap-button,.sky-home .sky-opening.fvh .search-submit,.sky-home .sky-opening.fvh .search-submit:before,.fvh-ticks li,.fvh-ticks li:before{animation:none!important;opacity:1!important;filter:none!important;translate:none!important;rotate:none!important;scale:none!important;clip-path:none!important}
+  .sky-home .sky-opening.fvh .search-submit:before{display:none}
+  .fvh-dots,.fvh-cloud,.fvh-sun,.fvh-routes path,.fvh-bank path{animation:none!important}.fvh-flyby{display:none}
+  .sky-home .sky-opening.fvh h1 .fvh-hl{animation:none!important;background-size:100% .36em}
+  .fvw-hl:before,.fvw-ic,.fvw-video img{transition:none!important;transform:none!important;opacity:1!important}
+  .fvw-play{animation:none!important}
+  .fvw-loop{display:none!important}
+}
+
+/* Hot-air balloons in the hero background (17 Nov 2026; replaced the small paper plane). */
+.fvh-balloon{position:absolute;display:block;filter:drop-shadow(0 6px 10px #0e2d371a)}
+.fvh-balloon svg{display:block;width:100%;height:auto}
+.fvh-balloon.b1{width:46px;left:9%;top:24%;animation:fvh-float 9s ease-in-out infinite,fvh-wander 60s ease-in-out infinite alternate}
+.fvh-balloon.b2{width:28px;right:12%;top:15%;opacity:.7;animation:fvh-float 11s ease-in-out infinite -4s,fvh-wander 75s ease-in-out infinite alternate-reverse}
+@keyframes fvh-float{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -14px;rotate:2deg}}
+@keyframes fvh-wander{from{transform:translateX(-30px)}to{transform:translateX(60px)}}
+@media(max-width:680px){
+  .fvh-balloon.b1{width:22px;left:4%;top:11.5%;animation:fvh-float-s 9s ease-in-out infinite,fvh-wander-s 40s ease-in-out infinite alternate}
+  .fvh-balloon.b2{width:17px;right:6%;top:21%;animation:fvh-float-s 11s ease-in-out infinite -4s,fvh-wander-s 50s ease-in-out infinite alternate-reverse}
+  @keyframes fvh-float-s{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -7px;rotate:2deg}}
+  @keyframes fvh-wander-s{from{transform:translateX(-5px)}to{transform:translateX(8px)}}
+}
+@media(prefers-reduced-motion:reduce){.fvh-balloon{animation:none!important}}
+/* 18 Nov: "How Flyvo works" as one calm caption card, bottom left (was white text on the picture + a separate pill) */
+.fvw-vt{left:24px!important;top:auto!important;bottom:22px;display:flex!important;flex-direction:column;align-items:flex-start;gap:5px!important;padding:13px 20px 15px;border-radius:18px;
+  background:#fffdf6eb;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 14px 30px -16px #0e2d3790;color:var(--fvh-navy,#0e2d37)!important;letter-spacing:0!important}
+.fvw-vt small{font:600 11.5px/1.2 'DM Sans','Instrument Sans',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#0f6b66}
+.fvw-vt b{font:650 clamp(22px,2vw,30px)/1.1 'Instrument Sans',system-ui,sans-serif;letter-spacing:-.02em;color:var(--fvh-navy,#0e2d37)}
+.fvw-vt span{background:none!important;padding:0!important;border-radius:0!important;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:1.14em;color:#0f6b66}
+@media(max-width:680px){.fvw-vt{left:10px!important;bottom:10px;padding:7px 11px 8px;border-radius:12px;gap:2px!important}.fvw-vt small{font-size:9px}.fvw-vt b{font-size:16px}}
+/* 18 Nov (option A): the video block is a calm Flyvo poster with one yellow "Watch how it works" button */
+.fvw-poster:after{background:none!important}
+.fvw-poster img{transform:none!important}
+.fvw-poster .fvw-play{top:74%!important;left:50%!important;width:auto!important;height:56px!important;margin:0!important;transform:translateX(-50%);display:inline-flex;align-items:center;gap:12px;
+  padding:0 28px 0 24px!important;border-radius:999px!important;background:#ffe38f!important;color:#0e2d37!important;white-space:nowrap;
+  font:650 18px/1 'Instrument Sans',system-ui,sans-serif!important;letter-spacing:-.01em;box-shadow:0 14px 30px -12px #0009,0 0 0 0 #ffe38f66;animation:fvw-ring-y 2.6s ease-out 1.2s infinite!important}
+.fvw-poster .fvw-play:before{content:"";width:0;height:0;border-left:15px solid #0e2d37;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.fvw-poster .fvw-play:after{display:none!important}
+.fvw-poster .fvw-play:hover,.fvw-poster .fvw-play:focus-visible{transform:translateX(-50%) scale(1.05)!important;background:#ffe38f!important}
+@keyframes fvw-ring-y{0%{box-shadow:0 14px 30px -12px #0009,0 0 0 0 #ffe38f66}70%,100%{box-shadow:0 14px 30px -12px #0009,0 0 0 16px #ffe38f00}}
+@media(max-width:680px){.fvw-poster .fvw-play{top:72%!important;height:42px!important;padding:0 18px 0 16px!important;gap:9px;font-size:14.5px!important}.fvw-poster .fvw-play:before{border-left-width:11px;border-top-width:7px;border-bottom-width:7px}}
+@media(prefers-reduced-motion:reduce){.fvw-poster .fvw-play{animation:none!important}}
+/* 18 Nov: with the lines above and below the headline gone, keep "Sorted." clear of the Flights / Visas switch */
+.fvh #hero-title{margin-bottom:62px!important}
+@media(max-width:680px){.fvh #hero-title{margin-bottom:22px!important}}
+/* 19 Nov: "See where your fare is headed." with the fare graph (desktop: text left, graph right; phone: stacked) */
+.fvw-plain .fvw-grid.fg-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
+.fvw-plain .fvw-copy.fg-copy{display:block}
+.fg-copy .fun-hand-tag{margin:0}
+.fg-copy h2{font-size:clamp(40px,4.2vw,62px)!important;line-height:1.02!important;letter-spacing:-.035em!important;margin:14px 0 18px!important}
+.fg-copy>p{font-size:19px!important;line-height:1.55!important;max-width:440px}.fg-copy>p b{color:var(--fvh-navy,#0e2d37);font-weight:650}
+.fg-card{margin:0;padding:24px 28px 20px;border-radius:28px;background:#0b3b3f;color:#fff;box-shadow:0 26px 50px -24px #0b3b3fa0}
+.fg-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.fg-route{font-size:13px;letter-spacing:.12em;font-weight:600;color:#cfe6e1}.fg-ill{font-size:12px;color:#9fc4bd;white-space:nowrap}
+.fg-card h3{margin:6px 0 4px;font-size:22px;font-weight:650;letter-spacing:-.01em;color:#fff}
+.fg-svg{display:block;width:100%;height:auto;overflow:visible}
+.fg-svg text{font-family:'Instrument Sans',system-ui,sans-serif}
+.fg-gold{fill:#ffe38f;opacity:.3}.fg-base{stroke:#cfe6e1;stroke-width:2;stroke-dasharray:7 7}
+.fg-line{fill:none;stroke:#ffe38f;stroke-width:4;stroke-linecap:round}
+.fg-start{fill:#fff}.fg-peak{fill:#ffe38f}.fg-book{fill:#14b8a6;stroke:#fff;stroke-width:3}
+.fg-t1{font-size:18px;font-weight:700;fill:#fff}.fg-t2{font-size:15px;fill:#cfe6e1}.fg-t3{font-size:16px;font-weight:700;fill:#ffe38f}
+.fg-t4{font-size:16px;font-weight:700;fill:#fff3c7}.fg-t5{font-size:17px;font-weight:700;fill:#5ee0cf}
+.fg-foot{margin:2px 0 0;font-size:14px;line-height:1.45;color:#cfe6e1}.fg-foot b{color:#ffe38f;font-weight:650}
+/* entrance: line draws in, gold fills, labels and dots arrive one after another */
+@media(prefers-reduced-motion:no-preference){
+  .reveal .fg-line{stroke-dasharray:1;stroke-dashoffset:1}
+  .reveal .fg-gold,.reveal .fg-lbl,.reveal .fg-peak,.reveal .fg-book{opacity:0}
+  .reveal .fg-book{transform-box:fill-box;transform-origin:center;scale:.3}
+  .reveal.in-view .fg-line{animation:fg-draw 1.8s cubic-bezier(.45,0,.2,1) .35s forwards}
+  .reveal.in-view .fg-gold{animation:fg-fade .8s ease 1.5s forwards}
+  .reveal.in-view .fg-peak{animation:fg-op .4s ease 1.25s forwards}
+  .reveal.in-view .fg-book{animation:fg-pop .55s cubic-bezier(.34,1.56,.64,1) 2.1s forwards}
+  .reveal.in-view .fg-lbl.l1{animation:fg-op .5s ease .3s forwards}
+  .reveal.in-view .fg-lbl.l2{animation:fg-op .5s ease 1.6s forwards}
+  .reveal.in-view .fg-lbl.l3{animation:fg-op .5s ease 2.3s forwards}
+}
+@keyframes fg-draw{to{stroke-dashoffset:0}}@keyframes fg-fade{to{opacity:.3}}@keyframes fg-op{to{opacity:1}}@keyframes fg-pop{to{opacity:1;scale:1}}
+@media(max-width:900px){
+  .fvw-plain .fvw-grid.fg-grid{grid-template-columns:1fr;gap:26px}
+  .fg-card{padding:18px 16px 16px;border-radius:22px}.fg-card h3{font-size:18px}
+  .fg-t1{font-size:26px}.fg-t2{font-size:22px}.fg-t3,.fg-t4{font-size:24px}.fg-t5{font-size:25px}
+  .fg-t2{transform:translateY(8px)}.fg-lbl.l1 .fg-t1{transform:translateY(4px)}.fg-lbl.l3 .fg-t5{transform:translateY(4px)}.fg-t4{transform:translateY(-12px)}
+}
+/* 19 Nov: "Explore destinations →" under the destinations intro */
+#destinations .dest-link{display:inline-flex;align-items:center;gap:10px;margin-top:14px;padding-bottom:5px;border-bottom:2px solid #ffe38f;font-weight:650;color:var(--fvh-navy,#0e2d37);text-decoration:none;transition:gap .25s}
+#destinations .dest-link:hover{gap:14px}
+@media(min-width:681px){#destinations .section-heading>p{max-width:340px}}
+
+/* 21 Nov: fare chart easier to read — bigger labels and line; the gold "Flyvo covers" area, dots and labels show
+   straight away, only the line draws itself */
+.fg-line{stroke-width:5.5}
+.fg-base{stroke-width:2.4}
+.fg-gold{opacity:.42}
+.fg-t1{font-size:24px}
+.fg-t2{font-size:19px}
+.fg-t3{font-size:21px}
+.fg-t4{font-size:22px}
+.fg-t5{font-size:22px}
+.fg-start{r:9px}.fg-book{r:12px}.fg-peak{r:7px}
+@media (prefers-reduced-motion:no-preference){
+  .reveal .fg-gold,.reveal .fg-lbl,.reveal .fg-peak,.reveal .fg-book{opacity:1!important;animation:none!important}
+  .reveal .fg-gold{opacity:.42!important}
+  .reveal .fg-book{scale:1!important}
+}
+@media(max-width:680px){.fg-t1{font-size:28px}.fg-t2{font-size:22px}.fg-t3{font-size:25px}.fg-t4{font-size:25px}.fg-t5{font-size:26px}}
+
+/* 21 Nov: less empty space between the hero and "How it works" */
+.sky-home .sky-opening.fvh{padding-bottom:56px!important}
+.sky-home #how-it-works{padding-top:24px!important}
+@media(max-width:680px){.sky-home .sky-opening.fvh{padding-bottom:28px!important}.sky-home #how-it-works{padding-top:20px!important}}
+.sky-home .fg-foot a.pg-inline{color:#ffe38f}

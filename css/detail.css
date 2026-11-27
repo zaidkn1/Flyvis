@@ -362,7 +362,7 @@
   margin-top: 20px;
   padding: 18px 20px;
   background: #FFFBEB;
-  border: 1px solid #FDE68A;
+  border: 1px solid #ffe38f;
   border-left: 4px solid #D97706;
   border-radius: 12px;
 }
@@ -462,7 +462,7 @@
 
 .detail-info-item.item-time {
   background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
-  border-color: #FDE68A;
+  border-color: #ffe38f;
 }
 .detail-info-item.item-time .detail-info-item-icon {
   background: #FEF3C7;

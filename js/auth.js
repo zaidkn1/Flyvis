@@ -1,3 +1,11 @@
+/* Load the Flyvo sign-in sheet alongside this file (every page with auth.js gets it). */
+(function () {
+  if (typeof document === "undefined" || document.getElementById("fv-login-js")) return;
+  var v = "20261121lg4";
+  var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/fv-login.css?v=" + v; document.head.appendChild(l);
+  var s = document.createElement("script"); s.id = "fv-login-js"; s.src = "js/fv-login.js?v=" + v; document.head.appendChild(s);
+})();
+
 /**
  * ============================================================================
  * FLYVIS USER AUTHENTICATION, PROFILE & DATA ENGINE
@@ -12,8 +20,7 @@ const FlyvisAuthState = {
     email: "",
     phone: "",
     homeAirport: "DEL",
-    nationality: "Indian",
-    savedCards: ["hdfc_infinia", "axis_atlas"]
+    nationality: "Indian"
   },
   activeAlerts: [],
   flightBookings: [],
@@ -71,6 +78,14 @@ function requireFlyvisAuth(actionCallback, featureName = "use this feature") {
 
 function openAuthGateModal(featureName, callback) {
   _pendingAuthAction = callback || null;
+  // The Flyvo sign-in sheet (Google, email, phone) replaces the old Google-only box.
+  if (window.FlyvisLogin) {
+    window.FlyvisLogin.open({ reason: featureName, onDone: (user) => {
+      const act = _pendingAuthAction; _pendingAuthAction = null;
+      if (typeof act === "function") act(user);
+    } });
+    return;
+  }
   let modal = document.getElementById("flyvis-auth-gate-modal");
   if (!modal) {
     modal = document.createElement("div");
@@ -86,7 +101,7 @@ function openAuthGateModal(featureName, callback) {
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/></svg>
           </div>
           <h3 style="margin:0 0 6px; font-size:20px; font-weight:900; color:#0D1B2A;" id="auth-gate-title">Sign In or Sign Up</h3>
-          <p style="margin:0; font-size:13.5px; color:#64748B; line-height:1.5;" id="auth-gate-desc">Please sign in with Google to ${featureName} and access your Flyvis tools.</p>
+          <p style="margin:0; font-size:13.5px; color:#64748B; line-height:1.5;" id="auth-gate-desc">Please sign in with Google to ${featureName} and access your Flyvo tools.</p>
         </div>
         
         <div style="padding:22px 28px 28px;">
@@ -94,15 +109,11 @@ function openAuthGateModal(featureName, callback) {
             <div style="font-size:12.5px; font-weight:800; color:#0D1B2A; margin-bottom:8px;">Member Access Includes:</div>
             <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:#334155; margin-bottom:6px;">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              24/7 AI Price Drop Alerts & Live Notifications
-            </div>
-            <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:#334155; margin-bottom:6px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              18+ Bank Credit Card Multiplier & Points Optimizer
+              Lock today's fare and follow your booking in My Flights
             </div>
             <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:#334155;">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              Instant Embassy-Ready Dummy Tickets & Visa Processing
+              Flight insights and visa planning in one place
             </div>
           </div>
 
@@ -116,12 +127,13 @@ function openAuthGateModal(featureName, callback) {
     document.body.appendChild(modal);
   } else {
     const descEl = document.getElementById("auth-gate-desc");
-    if (descEl) descEl.textContent = `Please sign in with Google to ${featureName} and access your Flyvis tools.`;
+    if (descEl) descEl.textContent = `Please sign in with Google to ${featureName} and access your Flyvo tools.`;
     modal.style.display = "flex";
   }
 }
 
 function closeAuthGateModal() {
+  if (window.FlyvisLogin) window.FlyvisLogin.close();
   const modal = document.getElementById("flyvis-auth-gate-modal");
   if (modal) modal.style.display = "none";
 }
@@ -141,6 +153,7 @@ async function handleAuthGateSignIn() {
  * 1-Click Google Sign-In with Popup & Mobile Redirect Fallback
  */
 async function signInWithGoogle(callback) {
+  if (window.FlyvisLogin) { window.FlyvisLogin.open({ onDone: callback }); return; }
   if (typeof firebase === "undefined" || !firebase.auth) {
     alert("Authentication service initializing. Please try again in a moment.");
     return;
@@ -227,7 +240,6 @@ async function syncUserProfileToFirestore(user) {
 
     if (!doc.exists) {
       userData.createdAt = (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString();
-      userData.savedCards = ["hdfc_infinia", "axis_atlas"];
       userData.phone = (FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.phone) || "";
       userData.homeAirport = (FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.homeAirport) || "DEL";
       userData.nationality = (FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.nationality) || "Indian";
@@ -237,10 +249,6 @@ async function syncUserProfileToFirestore(user) {
       await userRef.set(userData, { merge: true });
       const existing = doc.data() || {};
       FlyvisAuthState.userProfile = { ...FlyvisAuthState.userProfile, ...existing, ...userData };
-      if (existing.savedCards && typeof FlyvisOtaState !== 'undefined') {
-        FlyvisOtaState.filters.selectedCardIds = existing.savedCards;
-        if (typeof renderSidebarCardsList === 'function') renderSidebarCardsList();
-      }
     }
     localStorage.setItem("flyvis_user_profile_" + user.uid, JSON.stringify(FlyvisAuthState.userProfile));
   } catch (err) {
@@ -258,7 +266,7 @@ function renderAuthNavbar(user) {
   if (container) {
     if (user) {
       const firstName = user.displayName ? user.displayName.split(' ')[0] : 'My Account';
-      const avatarSrc = user.photoURL || 'assets/brand/flyvis-icon.png';
+      const avatarSrc = user.photoURL || 'assets/brand/flyvo-plane-icon.svg';
       container.innerHTML = `
         <button type="button" onclick="openUserProfileModal()" style="display:inline-flex; align-items:center; gap:8px; background:#FFFFFF; border:1px solid #CBD5E1; padding:5px 12px 5px 6px; border-radius:24px; font-size:12.5px; font-weight:800; color:#0D1B2A; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.04); transition:all 0.15s;">
           <img src="${avatarSrc}" alt="${firstName}" style="width:22px; height:22px; border-radius:50%; object-fit:cover; border:1.5px solid #2E7D7E;" />
@@ -280,7 +288,7 @@ function renderAuthNavbar(user) {
       mobileContainer.innerHTML = `
         <div style="padding:12px 16px; display:flex; align-items:center; justify-content:space-between; border-top:1px solid #E2E8F0; margin-top:8px;">
           <div style="display:flex; align-items:center; gap:8px;">
-            <img src="${user.photoURL || 'assets/brand/flyvis-icon.png'}" style="width:28px; height:28px; border-radius:50%;" />
+            <img src="${user.photoURL || 'assets/brand/flyvo-plane-icon.svg'}" style="width:28px; height:28px; border-radius:50%;" />
             <span style="font-size:13px; font-weight:800; color:#0D1B2A;">${user.displayName || 'Traveler'}</span>
           </div>
           <button type="button" onclick="signOutUser()" style="background:none; border:none; color:#E11D48; font-size:12px; font-weight:800; cursor:pointer;">Sign Out</button>
@@ -325,50 +333,20 @@ function saveLocalAlerts(uid, alerts) {
 async function loadUserActivityData(user) {
   if (!user) return;
 
-  // 1. Instant load from local storage
-  loadLocalSavedAlerts(user.uid);
+  // Price alerts were retired (Flyvo now books the lower fare itself after payment), so none are loaded.
+  FlyvisAuthState.activeAlerts = [];
   if (typeof renderSidebarMarkup === "function") renderSidebarMarkup();
   if (typeof renderMyFlightsPage === "function") renderMyFlightsPage();
 
   if (typeof db === "undefined") return;
 
   try {
-    // 2. Real-time Firestore snapshot listener
-    db.collection("price_alerts")
-      .where("uid", "==", user.uid)
-      .onSnapshot((snapshot) => {
-        const firestoreAlerts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        
-        // Merge with any local alerts
-        const existingLocal = FlyvisAuthState.activeAlerts || [];
-        const mergedMap = new Map();
-
-        firestoreAlerts.forEach(a => mergedMap.set(a.id || `${a.from}_${a.to}_${a.date}`, a));
-        existingLocal.forEach(a => {
-          const key = a.id || `${a.from}_${a.to}_${a.date}`;
-          if (!mergedMap.has(key)) mergedMap.set(key, a);
-        });
-
-        FlyvisAuthState.activeAlerts = Array.from(mergedMap.values());
-        saveLocalAlerts(user.uid, FlyvisAuthState.activeAlerts);
-
-        if (typeof renderSidebarMarkup === "function") renderSidebarMarkup();
-        if (typeof renderMyFlightsPage === "function") renderMyFlightsPage();
-      }, (err) => {
-        console.warn("Firestore real-time alerts warning:", err);
-      });
-
     // 3. Visa applications
     const visasSnap = await db.collection("visa_applications")
       .where("userId", "==", user.uid)
       .get();
     FlyvisAuthState.visaApplications = visasSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-    // 4. Dummy tickets
-    const dummySnap = await db.collection("dummy_tickets")
-      .where("userId", "==", user.uid)
-      .get();
-    FlyvisAuthState.dummyTickets = dummySnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
     if (typeof renderSidebarMarkup === "function") renderSidebarMarkup();
     if (typeof renderMyFlightsPage === "function") renderMyFlightsPage();
@@ -420,7 +398,7 @@ function openUserProfileModal() {
   body.innerHTML = `
     <form onsubmit="saveUserProfile(event)">
       <div style="display:flex; align-items:center; gap:14px; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid #E2E8F0;">
-        <img src="${user.photoURL || 'assets/brand/flyvis-icon.png'}" alt="${user.displayName}" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid #2E7D7E;" />
+        <img src="${user.photoURL || 'assets/brand/flyvo-plane-icon.svg'}" alt="${user.displayName}" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid #2E7D7E;" />
         <div>
           <div style="font-size:15px; font-weight:900; color:#0D1B2A;">${user.displayName || 'Traveler'}</div>
           <div style="font-size:12px; color:#64748B;">${user.email}</div>
@@ -436,7 +414,7 @@ function openUserProfileModal() {
       <div style="margin-bottom:14px;">
         <label style="display:block; font-size:12px; font-weight:800; color:#0D1B2A; margin-bottom:5px;">Phone / WhatsApp Number</label>
         <input type="tel" id="prof-phone" class="ota-input-field" style="width:100%; border:1.5px solid #CBD5E1; padding:10px 12px; border-radius:8px; font-size:13.5px; box-sizing:border-box;" placeholder="+91 98765 43210" value="${profile.phone || ''}" required />
-        <span style="font-size:11px; color:#64748B;">Used to receive 24/7 price drop alerts and flight booking confirmations.</span>
+        <span style="font-size:11px; color:#64748B;">Used for updates about your flight bookings.</span>
       </div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px;">
@@ -477,7 +455,7 @@ async function saveUserProfile(e) {
 
   const user = FlyvisAuthState.currentUser;
   if (!user) {
-    alert("Please sign in to save your profile.");
+    if (window.FlyvisLogin) window.FlyvisLogin.open({ reason: "save your profile" });
     return;
   }
 
@@ -493,7 +471,6 @@ async function saveUserProfile(e) {
     phone: phone,
     homeAirport: airport,
     nationality: nat,
-    savedCards: (FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.savedCards) || ["hdfc_infinia", "axis_atlas"],
     updatedAt: (typeof firebase !== "undefined" && firebase.firestore) ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString()
   };
 
@@ -544,12 +521,6 @@ function ensureUserDashboardModal() {
           <button type="button" class="ud-tab-btn" data-tab="visas" onclick="renderDashboardContent('visas')" style="padding:12px 14px; background:none; border:none; font-size:13px; font-weight:800; color:#64748B; cursor:pointer; white-space:nowrap;">
             My Visas
           </button>
-          <button type="button" class="ud-tab-btn" data-tab="dummy" onclick="renderDashboardContent('dummy')" style="padding:12px 14px; background:none; border:none; font-size:13px; font-weight:800; color:#64748B; cursor:pointer; white-space:nowrap;">
-            My Dummy Tickets
-          </button>
-          <button type="button" class="ud-tab-btn" data-tab="wallet" onclick="renderDashboardContent('wallet')" style="padding:12px 14px; background:none; border:none; font-size:13px; font-weight:800; color:#64748B; cursor:pointer; white-space:nowrap;">
-            My Wallet
-          </button>
         </div>
 
         <div class="ota-modal-body" id="user-dashboard-body">
@@ -567,7 +538,7 @@ function ensureUserDashboardModal() {
  */
 function openUserDashboard(activeTab = "flights") {
   if (activeTab === "flights") {
-    window.location.href = "my-flights.html";
+    window.location.href = "/my-flights";
     return;
   }
 
@@ -595,13 +566,10 @@ function renderDashboardContent(tab) {
   });
 
   if (tab === "flights") {
-    window.location.href = "my-flights.html";
+    window.location.href = "/my-flights";
   } else if (tab === "visas") {
     renderVisasTab(body);
-  } else if (tab === "dummy") {
-    renderDummyTicketsTab(body);
-  } else if (tab === "wallet") {
-    renderWalletTab(body);
+
   }
 }
 
@@ -614,7 +582,7 @@ function renderVisasTab(container) {
   container.innerHTML = `
     <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
       <span style="font-size:13px; font-weight:800; color:#0D1B2A;">Visa Applications (${visas.length})</span>
-      <button type="button" onclick="closeUserDashboard(); window.location.href='visas.html';" style="background:#EAF6F6; color:#2E7D7E; border:1px solid #2E7D7E; padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:800; cursor:pointer;">Apply for Visa</button>
+      <button type="button" onclick="closeUserDashboard(); window.location.href='/visas';" style="background:#EAF6F6; color:#2E7D7E; border:1px solid #2E7D7E; padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:800; cursor:pointer;">Apply for Visa</button>
     </div>
   `;
 
@@ -623,7 +591,7 @@ function renderVisasTab(container) {
       <div style="text-align:center; padding:36px 16px; color:#64748B; background:#F8FAFC; border-radius:10px;">
         <div style="font-size:14px; font-weight:800; color:#0D1B2A; margin-bottom:4px;">No Visa Applications Found</div>
         <p style="font-size:12px; margin:0 0 14px;">Apply for visas to 120+ countries with guaranteed on-time processing.</p>
-        <button type="button" onclick="closeUserDashboard(); window.location.href='visas.html';" style="padding:8px 16px; background:#2E7D7E; color:#fff; border:none; border-radius:6px; font-size:12px; font-weight:800; cursor:pointer;">Browse Visas</button>
+        <button type="button" onclick="closeUserDashboard(); window.location.href='/visas';" style="padding:8px 16px; background:#2E7D7E; color:#fff; border:none; border-radius:6px; font-size:12px; font-weight:800; cursor:pointer;">Browse Visas</button>
       </div>
     `;
     return;
@@ -644,110 +612,6 @@ function renderVisasTab(container) {
   `;
 }
 
-/**
- * TAB 3: MY DUMMY TICKETS
- */
-function renderDummyTicketsTab(container) {
-  const dummyTickets = FlyvisAuthState.dummyTickets || [];
-
-  container.innerHTML = `
-    <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
-      <span style="font-size:13px; font-weight:800; color:#0D1B2A;">Dummy Tickets &amp; Hotel Proofs (${dummyTickets.length})</span>
-      <button type="button" onclick="closeUserDashboard(); window.location.href='dummy-ticket.html';" style="background:#EAF6F6; color:#2E7D7E; border:1px solid #2E7D7E; padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:800; cursor:pointer;">Create Ticket</button>
-    </div>
-  `;
-
-  if (dummyTickets.length === 0) {
-    container.innerHTML += `
-      <div style="text-align:center; padding:36px 16px; color:#64748B; background:#F8FAFC; border-radius:10px;">
-        <div style="font-size:14px; font-weight:800; color:#0D1B2A; margin-bottom:4px;">No Dummy Tickets Created</div>
-        <p style="font-size:12px; margin:0 0 14px;">Generate verified dummy onward flight tickets for visa applications within 60 mins.</p>
-        <button type="button" onclick="closeUserDashboard(); window.location.href='dummy-ticket.html';" style="padding:8px 16px; background:#2E7D7E; color:#fff; border:none; border-radius:6px; font-size:12px; font-weight:800; cursor:pointer;">Create Dummy Ticket</button>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML += `
-    <div style="display:flex; flex-direction:column; gap:10px;">
-      ${dummyTickets.map(d => `
-        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:14px 16px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <span style="font-size:14px; font-weight:900; color:#0D1B2A;">${d.route || d.destination || 'Flight Ticket'}</span>
-            <span style="font-size:11px; background:#E0F2FE; color:#0369A1; padding:2px 8px; border-radius:4px; font-weight:800;">VERIFIED PNR</span>
-          </div>
-          <div style="font-size:12px; color:#64748B;">Date: ${d.flightDate || 'Upcoming'} • Contact: ${d.phone || '+91 92070 21258'}</div>
-        </div>
-      `).join("")}
-    </div>
-  `;
-}
-
-/**
- * TAB 4: MY WALLET (Credit Cards & Multipliers)
- */
-function renderWalletTab(container) {
-  const allCards = typeof MASTER_CREDIT_CARDS !== 'undefined' ? MASTER_CREDIT_CARDS : [];
-  const savedCards = (FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.savedCards) || ["hdfc_infinia"];
-
-  container.innerHTML = `
-    <div style="margin-bottom:12px; font-size:12.5px; color:#64748B;">
-      Select the credit cards you own. Flyvis automatically calculates your maximum bank reward points and cashback on every flight search.
-    </div>
-    <div style="max-height:260px; overflow-y:auto; padding-right:4px;">
-      ${allCards.map(c => {
-        const isSaved = savedCards.includes(c.id);
-        return `
-          <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; border:1px solid #E2E8F0; border-radius:8px; margin-bottom:6px; background:${isSaved ? '#EAF6F6' : '#fff'}; cursor:pointer;" onclick="toggleSavedCard('${c.id}')">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <div style="width:12px; height:12px; border-radius:3px; background:${c.color || '#2E7D7E'};"></div>
-              <div>
-                <div style="font-size:13px; font-weight:800; color:#0D1B2A;">${c.name} <span style="font-size:11px; color:#64748B; font-weight:500;">(${c.bank})</span></div>
-                <div style="font-size:10.5px; color:#16A34A; font-weight:700;">${c.flightMultiplier || 'Travel Benefits'}</div>
-              </div>
-            </div>
-            <span style="font-size:12px; font-weight:800; color:${isSaved ? '#2E7D7E' : '#94A3B8'};">${isSaved ? 'Saved' : 'Add'}</span>
-          </div>
-        `;
-      }).join("")}
-    </div>
-  `;
-}
-
-async function toggleSavedCard(cardId) {
-  const user = FlyvisAuthState.currentUser;
-  if (!user) return;
-
-  const profile = FlyvisAuthState.userProfile || { savedCards: [] };
-  let cards = profile.savedCards || [];
-
-  const idx = cards.indexOf(cardId);
-  if (idx > -1) {
-    cards.splice(idx, 1);
-  } else {
-    cards.push(cardId);
-  }
-
-  profile.savedCards = cards;
-  FlyvisAuthState.userProfile = profile;
-
-  try {
-    if (typeof db !== "undefined") {
-      await db.collection("users").doc(user.uid).update({ savedCards: cards });
-    }
-  } catch (e) {
-    console.warn("Could not save card to Firestore:", e);
-  }
-
-  if (typeof FlyvisOtaState !== "undefined") {
-    FlyvisOtaState.filters.selectedCardIds = [...cards];
-    if (typeof renderSidebarCardsList === "function") renderSidebarCardsList();
-    if (typeof applyFilters === "function") applyFilters();
-  }
-
-  renderDashboardContent("wallet");
-}
-
 async function deletePriceAlert(alertId) {
   const user = FlyvisAuthState.currentUser;
   FlyvisAuthState.activeAlerts = FlyvisAuthState.activeAlerts.filter(a => a.id !== alertId);
@@ -758,7 +622,6 @@ async function deletePriceAlert(alertId) {
   if (typeof db !== "undefined" && alertId && !alertId.startsWith("local_")) {
     try {
       await db.collection("price_alerts").doc(alertId).delete().catch(() => {});
-      await db.collection("flight_price_alerts").doc(alertId).delete().catch(() => {});
     } catch (err) {
       console.warn("Firestore delete alert:", err);
     }

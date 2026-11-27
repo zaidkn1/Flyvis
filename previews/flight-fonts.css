@@ -1,0 +1,6 @@
+/* Comparison-only typography. The main flight page never loads this file. */
+body[data-font-preview="inter"]{--preview-type:'Inter',sans-serif}
+body[data-font-preview="dm-sans"]{--preview-type:'Flyvis Results',sans-serif}
+body[data-font-preview="poppins"]{--preview-type:'Poppins',sans-serif}
+body[data-font-preview] #flight-exact-results,
+body[data-font-preview] #flight-exact-results :is(button,input,select,output){font-family:var(--preview-type)!important}

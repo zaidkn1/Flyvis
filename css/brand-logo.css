@@ -1,0 +1,9 @@
+/* Shared wordmark: the lettering, swoosh and aircraft are one vector asset (2.96 : 1). */
+img.flyvis-wordmark{display:block;width:150px;height:auto;max-width:100%;object-fit:contain;object-position:left center;border-radius:0;flex-shrink:0}
+.fv-header .fv-brand>img.flyvis-wordmark{width:142px;height:48px;object-fit:contain;border-radius:0}
+.sb-brand-row>img.flyvis-wordmark{width:128px;height:auto;border-radius:0;object-fit:contain}
+.site-footer .brand>img.flyvis-wordmark{width:150px;height:auto;border-radius:0}
+.footer .nav-logo>img.flyvis-wordmark{width:144px;height:auto;max-width:none;border-radius:0}
+.nav-logo-mini>img.flyvis-wordmark{width:92px;height:auto;border-radius:0}
+.brand-logo>img.flyvis-wordmark{width:200px;height:auto;border-radius:0;margin:0;filter:none}
+@media(max-width:680px){.fv-header .fv-brand>img.flyvis-wordmark{width:107px;height:36px}.site-footer .brand>img.flyvis-wordmark{width:128px}}

@@ -230,7 +230,7 @@ def scrape_and_build_fees_excel():
                     "arrival_card_req": has_arrival,
                     "arrival_card_name": arrival_name,
                     "docs_checklist": v["docs"],
-                    "rejection_insurance": "Available (100% Refund Guarantee)",
+                    "rejection_insurance": "Not offered",
                     "url": url
                 })
         elif iso2 in SCHENGEN_CODES:
@@ -249,7 +249,7 @@ def scrape_and_build_fees_excel():
                     "arrival_card_req": has_arrival,
                     "arrival_card_name": arrival_name,
                     "docs_checklist": v["docs"],
-                    "rejection_insurance": "Available (100% Refund Guarantee)",
+                    "rejection_insurance": "Not offered",
                     "url": url
                 })
         else:
@@ -299,7 +299,7 @@ def scrape_and_build_fees_excel():
                 "arrival_card_req": has_arrival,
                 "arrival_card_name": arrival_name,
                 "docs_checklist": v_docs,
-                "rejection_insurance": "Available (100% Refund Guarantee)",
+                "rejection_insurance": "Not offered",
                 "url": url
             })
 

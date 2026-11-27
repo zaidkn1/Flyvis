@@ -1,0 +1,214 @@
+/* Flight results, 1 Nov 2026: verdict strip above the list, compact one-line flight rows.
+   Loaded after the older results styles; everything is scoped to #flight-exact-results. */
+@font-face{font-family:'Instrument Sans';src:url('../assets/fonts/instrument-sans.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('../assets/fonts/instrument-serif-italic.woff2') format('woff2');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:'Flyvis Hand';src:url('../assets/fonts/kalam.woff2') format('woff2');font-weight:400 800;font-display:swap}
+#flight-exact-results{--fr-ink:#0e2d37;--fr-teal:#0f6b66;--fr-muted:#5b6f73;--fr-line:#e3ecea;--fr-sun:#ffe38f;--fr-coral:#e8704f;--fr-paper:#fffdf7}
+
+/* One column for the list now that the verdict sits on top */
+#flight-exact-results .exact-results-main{grid-template-columns:minmax(0,1fr)!important}
+#flight-exact-results #results-fare-history{display:none!important}
+
+/* ---------- Verdict strip ---------- */
+#flight-exact-results .results-verdict{grid-column:1/-1;margin:0 0 16px}
+#flight-exact-results .rv-card{position:relative;display:grid;grid-template-columns:118px minmax(0,1fr) 270px;gap:6px 22px;align-items:center;padding:16px 22px 12px;border-radius:18px;background:var(--fr-paper);border:1.5px solid var(--fr-ink);box-shadow:5px 6px 0 #5eb7af80;font-family:'Instrument Sans',system-ui,sans-serif;color:var(--fr-ink)}
+#flight-exact-results .rv-card[data-zone=pricey]{box-shadow:5px 6px 0 #ffc1aa}
+#flight-exact-results .rv-card[data-zone=fair]{box-shadow:5px 6px 0 #fde7a6}
+#flight-exact-results .rv-meter svg{display:block;width:118px;height:auto;overflow:visible}
+#flight-exact-results .rv-meter path{fill:none;stroke-width:11;stroke-linecap:round}
+#flight-exact-results .rv-good{stroke:#9fd8cf}#flight-exact-results .rv-fair{stroke:#fde7a6}#flight-exact-results .rv-pricey{stroke:#ffc1aa}
+#flight-exact-results .rv-needle{transform-box:view-box;transform-origin:60px 62px;transform:rotate(-90deg);transition:transform 1.1s cubic-bezier(.34,1.45,.5,1) .15s}
+#flight-exact-results .rv-card.is-in .rv-needle{transform:rotate(var(--rv-angle))}
+#flight-exact-results .rv-needle path{fill:var(--fr-coral);stroke:var(--fr-ink);stroke-width:1.2;stroke-linejoin:round}
+#flight-exact-results .rv-hub{fill:var(--fr-ink)}
+#flight-exact-results .rv-copy{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:12px;row-gap:2px;min-width:0}
+#flight-exact-results .rv-says{grid-column:1/-1;font-family:'Flyvis Hand',cursive;font-size:17px;color:var(--fr-teal);line-height:1}
+#flight-exact-results .rv-verdict{font-size:34px;line-height:1.05;letter-spacing:-1.2px;font-weight:600}
+#flight-exact-results .rv-verdict em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;color:var(--fr-teal);font-size:1.1em;letter-spacing:-.5px}
+#flight-exact-results .rv-card[data-zone=pricey] .rv-verdict em{color:#c2532f}
+#flight-exact-results .rv-tag{justify-self:start;font-family:'Flyvis Hand',cursive;font-size:16px;line-height:1.2;padding:2px 10px 1px;border-radius:3px;background:#c9ece4;transform:rotate(-2deg)}
+#flight-exact-results .rv-card[data-zone=fair] .rv-tag{background:#fde7a6}#flight-exact-results .rv-card[data-zone=pricey] .rv-tag{background:#ffd9c9}
+#flight-exact-results .rv-copy p{grid-column:1/-1;margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--fr-muted);max-width:560px}
+#flight-exact-results .rv-copy p b{color:var(--fr-ink);font-weight:600}
+#flight-exact-results .rv-spark{margin:0}
+#flight-exact-results .rv-spark svg{display:block;width:100%;height:64px;overflow:visible}
+#flight-exact-results .rv-line{fill:none;stroke:var(--fr-ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s cubic-bezier(.5,0,.2,1)}
+#flight-exact-results .rv-card.is-in .rv-line{stroke-dashoffset:0}
+#flight-exact-results .rv-today-line{stroke:var(--fr-coral);stroke-width:1.4;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+#flight-exact-results .rv-today-dot{fill:var(--fr-coral);stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+#flight-exact-results .rv-spark figcaption{display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--fr-muted)}
+#flight-exact-results .rv-today-label{font-family:'Flyvis Hand',cursive;font-size:14px;color:#c2532f}
+#flight-exact-results .rv-source{grid-column:1/-1;margin:4px 0 0;padding-top:8px;border-top:1px dashed #0e2d3726;font-size:11.5px;line-height:1.5;color:#7a8f93}
+#flight-exact-results .rv-quiet,#flight-exact-results .rv-loading{display:flex;align-items:center;gap:14px;grid-template-columns:none;box-shadow:4px 4px 0 #0e2d3714;padding:14px 20px}
+#flight-exact-results .rv-quiet .rv-says,#flight-exact-results .rv-loading .rv-says{font-size:18px}
+#flight-exact-results .rv-quiet p,#flight-exact-results .rv-loading p{margin:0;font-size:14px;color:var(--fr-muted)}
+#flight-exact-results .rv-loading p:after{content:'';display:inline-block;width:1em;animation:rv-dots 1.2s steps(4) infinite}
+@keyframes rv-dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+
+/* ---------- Compact flight rows ---------- */
+#flight-exact-results .fr-list-note{margin:0 0 10px;font-size:12.5px;color:var(--fr-muted)}
+#flight-exact-results .exact-flight-card.fr-row{position:relative;display:grid;grid-template-columns:minmax(150px,1.1fr) 76px minmax(150px,1.2fr) 86px minmax(120px,.9fr) 132px;align-items:center;gap:6px 18px;min-height:0;padding:14px 18px;margin:0 0 10px;border:1px solid var(--fr-line);border-radius:16px;background:#fff;box-shadow:0 2px 0 #0e2d3708;transition:border-color .2s,box-shadow .25s,transform .25s;cursor:pointer;font-family:'Instrument Sans',system-ui,sans-serif}
+#flight-exact-results .exact-flight-card.fr-row:hover{border-color:#a7cfc8;box-shadow:0 10px 24px #0e2d3712;transform:translateY(-1px)}
+#flight-exact-results .exact-flight-card.fr-row.is-featured{border:1.5px solid var(--fr-ink);background:linear-gradient(90deg,#fff8e6,#fff 55%);box-shadow:4px 4px 0 #a6d9cf;margin-top:12px}
+#flight-exact-results .fr-featured-tag{position:absolute;left:16px;top:-12px;font-family:'Flyvis Hand',cursive;font-size:15px;line-height:1;padding:4px 10px 3px;border-radius:3px;background:var(--fr-sun);color:var(--fr-ink);transform:rotate(-2deg);box-shadow:1px 2px 0 #0e2d371f}
+#flight-exact-results .fr-airline{display:flex;align-items:center;gap:10px;min-width:0}
+#flight-exact-results .fr-airline img,#flight-exact-results .fr-airline .result-airline-initials{flex:none;width:34px;height:34px;border-radius:9px;object-fit:contain;background:#f6f8f8;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--fr-ink)}
+#flight-exact-results .fr-airline strong{display:block;font-size:14.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#flight-exact-results .fr-airline small{display:block;font-size:11.5px;color:var(--fr-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#flight-exact-results .fr-time strong{display:block;font-size:21px;font-weight:600;letter-spacing:-.5px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#flight-exact-results .fr-time span{font-size:11.5px;font-weight:600;letter-spacing:.8px;color:var(--fr-muted)}
+#flight-exact-results .fr-plus{margin-left:2px;font-size:11px;font-weight:700;color:#c2532f;letter-spacing:0;vertical-align:super}
+#flight-exact-results .fr-journey{display:grid;justify-items:center;gap:3px;text-align:center;min-width:0}
+#flight-exact-results .fr-duration{font-size:12.5px;font-weight:600;color:var(--fr-ink)}
+#flight-exact-results .fr-line{display:flex;align-items:center;gap:4px;width:100%}
+#flight-exact-results .fr-line i{flex:1;height:1.5px;background:#c6d7d5}
+#flight-exact-results .fr-stop-dot{width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid var(--fr-coral)}
+#flight-exact-results .fr-stops{font-size:11.5px;color:var(--fr-muted);line-height:1.35}
+#flight-exact-results .fr-stops.is-nonstop{color:var(--fr-teal);font-weight:600}
+#flight-exact-results .fr-stops small{display:block;font-size:11px;color:#c2532f}
+#flight-exact-results .fr-extras{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#flight-exact-results .fr-chip{font-size:11px;font-weight:600;line-height:1.2;padding:4px 8px;border-radius:20px;background:#f1f5f5;color:var(--fr-muted)}
+#flight-exact-results .fr-chip.is-good{background:#e3f3ef;color:var(--fr-teal)}
+#flight-exact-results .fr-chip.is-warn{background:#fff1e9;color:#b3461f}
+#flight-exact-results .fr-details-toggle{appearance:none;border:0;background:none;padding:2px 0;font:600 12px/1.2 'Instrument Sans',sans-serif;color:var(--fr-teal);cursor:pointer;text-decoration:underline;text-decoration-style:dashed;text-underline-offset:3px}
+#flight-exact-results .fr-details-toggle:after{content:' ▾';display:inline-block;transition:transform .2s}
+#flight-exact-results .fr-row.is-open .fr-details-toggle:after{transform:rotate(180deg)}
+#flight-exact-results .fr-price{display:grid;justify-items:end;gap:6px}
+#flight-exact-results .fr-price strong{font-size:22px;font-weight:600;letter-spacing:-.6px;line-height:1;font-variant-numeric:tabular-nums}
+#flight-exact-results .fr-price button{appearance:none;border:0;border-radius:30px;padding:8px 18px;background:var(--fr-ink);color:#fff;font:600 13px/1 'Instrument Sans',sans-serif;cursor:pointer;transition:background .2s,transform .2s}
+#flight-exact-results .fr-price button:hover{background:var(--fr-teal);transform:translateY(-1px)}
+#flight-exact-results .fr-row.is-featured .fr-price button{background:var(--fr-teal);box-shadow:2px 2px 0 #a6d9cf}
+#flight-exact-results .fr-price button:disabled{background:#c7d3d3;cursor:not-allowed;transform:none}
+#flight-exact-results .fr-row :is(button):focus-visible{outline:2px solid var(--fr-teal);outline-offset:3px}
+#flight-exact-results .fr-details{grid-column:1/-1;margin-top:6px;padding-top:12px;border-top:1px dashed var(--fr-line);cursor:default}
+#flight-exact-results .fr-legs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#flight-exact-results .fr-legs li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font-size:13px}
+#flight-exact-results .fr-legs li strong{font-weight:600}
+#flight-exact-results .fr-legs li small{color:var(--fr-muted);font-size:12px}
+#flight-exact-results .fr-legs .fr-layover{font-size:12px;color:#c2532f;padding-left:14px;border-left:2px dotted var(--fr-coral)}
+#flight-exact-results .fr-legs sup{color:#c2532f;font-weight:700}
+#flight-exact-results .fr-detail-empty{margin:0;font-size:12.5px;color:var(--fr-muted)}
+#flight-exact-results .other-results-heading{display:none}
+
+@media(max-width:1180px){
+  #flight-exact-results .exact-flight-card.fr-row{grid-template-columns:minmax(140px,1fr) 70px minmax(130px,1.1fr) 80px 126px}
+  #flight-exact-results .fr-extras{grid-column:1/-2;grid-row:2;order:2}
+  #flight-exact-results .fr-price{grid-row:1/3;grid-column:5}
+  #flight-exact-results .rv-card{grid-template-columns:100px minmax(0,1fr)}
+  #flight-exact-results .rv-spark{grid-column:1/-1}
+}
+@media(max-width:760px){
+  #flight-exact-results .exact-flight-card.fr-row{grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;padding:16px 14px 12px}
+  #flight-exact-results .fr-airline{grid-column:1/3;grid-row:1}
+  #flight-exact-results .fr-price{grid-column:3;grid-row:1;align-self:start;display:flex;align-items:center;gap:10px}
+  #flight-exact-results .fr-row>.fr-time:nth-of-type(2){grid-column:1;grid-row:2}
+  #flight-exact-results .fr-journey{grid-column:2;grid-row:2}
+  #flight-exact-results .fr-row>.fr-time:nth-of-type(4){grid-column:3;grid-row:2;text-align:right}
+  #flight-exact-results .fr-extras{grid-column:1/-1;grid-row:3}
+  #flight-exact-results .fr-time strong{font-size:19px}
+  #flight-exact-results .fr-price strong{font-size:18px}
+  #flight-exact-results .fr-price button{padding:8px 14px}
+  #flight-exact-results .rv-card{grid-template-columns:76px minmax(0,1fr);padding:14px 14px 10px;gap:6px 12px}
+  #flight-exact-results .rv-meter svg{width:76px}
+  #flight-exact-results .rv-verdict{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){
+  #flight-exact-results .rv-needle,#flight-exact-results .rv-line{transition:none}
+  #flight-exact-results .exact-flight-card.fr-row{transition:none}
+}
+
+/* =====================================================================
+   Colour pass (1 Nov 2026): the homepage palette on the flight pages.
+   ===================================================================== */
+body.flight-engine-wrapper{background:radial-gradient(60% 40% at 0% 0%,#d6f0ea 0%,transparent 70%),radial-gradient(50% 40% at 100% 10%,#ffe6d6 0%,transparent 70%),radial-gradient(60% 50% at 50% 100%,#fff1c9 0%,transparent 70%),#f7f8f4;background-attachment:fixed}
+
+/* Search deck: brand green with a route map, white fields */
+#flight-exact-results .results-search-shell{position:relative;overflow:visible;background:transparent;border:0;border-radius:20px;padding:0;box-shadow:none}
+#flight-exact-results .results-search-shell:before{display:none;content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.14;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100'%3E%3Cg fill='none' stroke='%23fff' stroke-dasharray='3 6'%3E%3Cpath d='M10 90Q200 0 420 70'/%3E%3Cpath d='M160 100Q360 20 590 30'/%3E%3C/g%3E%3C/svg%3E") center/cover}
+#flight-exact-results .results-quick-search{position:relative;background:#fff;border-radius:18px;box-shadow:0 0 0 1px #e0ebe7,0 14px 34px #0e2d3712}
+body.fv-shared-nav #flight-exact-results #quick-search-submit{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:0;min-height:48px;height:48px;margin:0 8px 0 4px;padding:0 20px 0 16px;border:0!important;border-radius:14px;background:linear-gradient(135deg,#14857c,#0e4d56)!important;color:#fff!important;box-shadow:0 8px 18px #0f6b6640;font:600 14px/1 'Instrument Sans',system-ui,sans-serif;transition:transform .25s,box-shadow .25s}
+body.fv-shared-nav #flight-exact-results #quick-search-submit:hover{background:linear-gradient(135deg,#17958b,#0e4d56)!important;color:#fff!important;transform:translateY(-1px);box-shadow:0 12px 22px #0f6b6650}
+body.fv-shared-nav #flight-exact-results #quick-search-submit svg{width:18px;height:18px;color:var(--fr-sun)!important;stroke:var(--fr-sun)}
+#flight-exact-results .quick-search-label{white-space:nowrap}
+@media(max-width:760px){body.fv-shared-nav #flight-exact-results #quick-search-submit{width:100%;margin:4px 0 0}}
+#flight-exact-results .quick-route-code{display:inline-block;padding:1px 7px!important;border-radius:5px;background:#fde7a6!important;color:var(--fr-ink)!important;line-height:1.5}
+#flight-exact-results .quick-swap-btn{background:#e3f3ef!important;color:var(--fr-teal)!important;border-color:#bfe3dc!important}
+
+/* Date strip: today in sunny yellow, warm hover */
+#flight-exact-results .results-date-navigation{border:0;border-radius:16px;background:#fff;box-shadow:0 6px 18px #0e2d370d;overflow:hidden}
+#flight-exact-results .result-date-cell:hover:not(.is-selected){background:#fff7e0}
+body.fv-shared-nav #flight-exact-results .result-date-cell.is-selected,body.fv-shared-nav #flight-exact-results .result-date-cell[aria-pressed=true]{background:var(--fr-sun)!important;border-color:var(--fr-sun)!important;box-shadow:inset 0 -4px #e8a92a!important}
+body.fv-shared-nav #flight-exact-results .result-date-cell.is-selected :is(strong,span,small),body.fv-shared-nav #flight-exact-results .result-date-cell[aria-pressed=true] :is(strong,span,small){color:var(--fr-ink)!important}
+#flight-exact-results .date-strip-arrow{color:var(--fr-teal)}
+
+/* Filters: coloured sections and chips */
+#flight-exact-results .exact-results-layout>aside .results-filters-disclosure{background:#fff;border:0;border-radius:18px;box-shadow:0 6px 18px #0e2d370d;overflow:hidden}
+#flight-exact-results .results-filter-title{margin:-2px -2px 16px;padding:12px 14px;border-radius:12px;background:linear-gradient(110deg,#e3f3ef,#fff7e0);color:var(--fr-ink)}
+#flight-exact-results .results-filter-title button{color:#c2532f}
+#flight-exact-results #exact-results-filters legend{display:flex;align-items:center;gap:7px}
+#flight-exact-results #exact-results-filters legend:before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--fr-teal)}
+#flight-exact-results #exact-results-filters fieldset:nth-of-type(2) legend:before{background:var(--fr-coral)}
+#flight-exact-results #exact-results-filters fieldset:nth-of-type(3) legend:before{background:#3b5bdb}
+#flight-exact-results #exact-results-filters fieldset:nth-of-type(4) legend:before{background:#7a4cc2}
+#flight-exact-results #exact-results-filters fieldset:nth-of-type(5) legend:before{background:var(--fr-sun)}
+#flight-exact-results .results-stops-filter input:checked+span{background:var(--fr-teal)!important;color:#fff!important;border-color:var(--fr-teal)!important}
+#flight-exact-results .fr-air-dot{display:inline-block;width:9px;height:9px;margin:0 7px 0 2px;border-radius:50%;background:var(--air);box-shadow:0 0 0 2px color-mix(in srgb,var(--air) 22%,transparent);vertical-align:middle}
+#flight-exact-results .time-range-track span{background:linear-gradient(90deg,var(--fr-teal),#2bb39a)!important}
+
+/* Sort: pill buttons in brand colours */
+#flight-exact-results .results-sort-buttons{background:#fff;border:0;border-radius:30px;padding:4px;box-shadow:0 4px 12px #0e2d370d}
+#flight-exact-results .results-sort-buttons button{border-radius:30px}
+#flight-exact-results .results-sort-buttons button[aria-pressed=true]{background:var(--fr-ink)!important;color:#fff!important;box-shadow:2px 2px 0 #a6d9cf!important}
+#flight-exact-results #exact-results-count{font-family:'Instrument Sans',system-ui,sans-serif;font-size:20px;font-weight:600;letter-spacing:-.4px}
+
+/* Verdict: tinted by the reading */
+#flight-exact-results .rv-card[data-zone=good]{background:linear-gradient(110deg,#d9f2ea 0%,#f3fbf8 55%,#fffdf7 100%)}
+#flight-exact-results .rv-card[data-zone=fair]{background:linear-gradient(110deg,#fff1c9 0%,#fffaf0 55%,#fffdf7 100%)}
+#flight-exact-results .rv-card[data-zone=pricey]{background:linear-gradient(110deg,#ffe1d6 0%,#fff6f1 55%,#fffdf7 100%)}
+
+/* Flight rows: airline colour stripe, coloured stops, price bands */
+#flight-exact-results .exact-flight-card.fr-row{overflow:hidden;border-left:0;padding-left:24px}
+#flight-exact-results .exact-flight-card.fr-row:before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--air,#0f6b66)}
+#flight-exact-results .exact-flight-card.fr-row.is-featured{overflow:visible}
+#flight-exact-results .exact-flight-card.fr-row.is-featured:before{left:-1.5px;top:-1.5px;bottom:-1.5px;width:7.5px;border-radius:16px 0 0 16px}
+#flight-exact-results .exact-flight-card.fr-row:not(.is-featured):before{border-radius:16px 0 0 16px}
+#flight-exact-results .exact-flight-card.fr-row:hover{border-color:color-mix(in srgb,var(--air) 35%,#e3ecea);box-shadow:0 12px 26px color-mix(in srgb,var(--air) 14%,transparent)}
+#flight-exact-results .fr-airline img,#flight-exact-results .fr-airline .result-airline-initials{background:color-mix(in srgb,var(--air) 10%,#fff);border:1.5px solid color-mix(in srgb,var(--air) 22%,#fff)}
+#flight-exact-results .fr-airline .result-airline-initials{color:var(--air)}
+#flight-exact-results .fr-stops.is-nonstop{display:inline-block;padding:2px 10px;border-radius:20px;background:#d9f2ea;color:#0b5853}
+#flight-exact-results .fr-stops.is-one,#flight-exact-results .fr-stops.is-multi{display:inline-block;padding:2px 10px;border-radius:12px;background:#fff1e9;color:#a8431f}
+#flight-exact-results .fr-stops.is-multi{background:#f1e9ff;color:#5b3aa0}
+#flight-exact-results .fr-stops small{color:inherit;opacity:.85}
+#flight-exact-results .fr-line i{background:color-mix(in srgb,var(--air) 35%,#d7e3e1)}
+#flight-exact-results .fr-row.is-cheap .fr-price strong{color:#0b7a5f}
+#flight-exact-results .fr-row.is-cheap .fr-price strong:before{content:'●';font-size:9px;vertical-align:middle;margin-right:6px;color:#2bb39a}
+#flight-exact-results .fr-row.is-high .fr-price strong{color:#a8431f}
+#flight-exact-results .fr-price button{background:var(--fr-teal)}
+#flight-exact-results .fr-price button:hover{background:var(--fr-ink);box-shadow:2px 2px 0 #a6d9cf}
+#flight-exact-results .fr-chip.is-good{background:#d9f2ea;color:#0b5853}
+#flight-exact-results .fr-chip:not(.is-good):not(.is-warn){background:#eef0ff;color:#3b4fb0}
+#flight-exact-results .fr-list-note{display:inline-block;padding:6px 12px;border-radius:30px;background:#ffffffb3;border:1px dashed #0e2d3726}
+
+#flight-exact-results .fr-list-note b{color:var(--fr-teal);font-weight:650}
+#flight-exact-results .rv-says{font-size:16px}
+/* Sample-data preview of the verdict card (see USE_SAMPLE_WHEN_MISSING in flight_verdict.js) */
+#flight-exact-results .rv-card.rv-is-sample{position:relative}
+#flight-exact-results .rv-sample-tag{position:absolute;right:14px;top:-11px;z-index:2;padding:2px 10px;border-radius:20px;background:#fde7dc;border:1px solid #e8704f66;color:#b4492a;font:600 11px/1.6 'Instrument Sans',sans-serif;letter-spacing:.3px}
+#flight-exact-results .rv-sample-note b{color:#b4492a}
+
+/* 18 Nov: flight row labels (Nonstop / 1 stop / baggage) as plain coloured text, no pill boxes */
+#flight-exact-results .fr-stops.is-nonstop,
+#flight-exact-results .fr-stops.is-one,
+#flight-exact-results .fr-stops.is-multi{display:inline-block;padding:0;border-radius:0;background:none}
+#flight-exact-results .fr-stops.is-nonstop{color:#0b7a6e;font-weight:600}
+#flight-exact-results .fr-stops.is-one{color:#c2532f;font-weight:600}
+#flight-exact-results .fr-stops.is-multi{color:#6a46b8;font-weight:600}
+#flight-exact-results .fr-stops small{font-weight:500;color:var(--fr-muted);opacity:1}
+#flight-exact-results .fr-chip{padding:0;border-radius:0;background:none;color:#4b6168;font-weight:500}
+#flight-exact-results .fr-chip.is-good{background:none;color:#0b6b62}
+#flight-exact-results .fr-chip.is-warn{background:none;color:#b3461f;font-weight:600}
+#flight-exact-results .fr-chip .fr-bag-icon{color:#14a394}
+#flight-exact-results .fr-chip:not(.is-good):not(.is-warn){background:none;color:#4b6168}
+
+/* airline logos: no box around the picture (initials fallback keeps its chip) */
+#flight-exact-results .fr-airline img{background:none;border:0;border-radius:0;width:36px;height:36px}

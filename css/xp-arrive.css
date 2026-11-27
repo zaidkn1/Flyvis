@@ -1,0 +1,10 @@
+/* the scene opening out into the Explore page */
+.wk-to-explore{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;
+  background:radial-gradient(640px 420px at 0% 0%,#fde4d6 0%,transparent 70%),radial-gradient(700px 460px at 100% 6%,#e3f1f4 0%,transparent 70%),radial-gradient(800px 600px at 50% 60%,#fff4dc 0%,transparent 70%),#fbfaf6;
+  display:grid;place-items:center}
+.wk-te-pics{position:absolute;left:50%;top:50%;width:0;height:0}
+.wk-te-pics img{position:absolute;width:clamp(150px,17vw,250px);aspect-ratio:1.28/1;object-fit:cover;left:0;top:0;margin:calc(clamp(150px,17vw,250px) / -2.56) 0 0 calc(clamp(150px,17vw,250px) / -2);box-shadow:0 18px 40px #0e2d3726;border-radius:4px}
+.wk-to-explore p{position:relative;margin:0;font:600 clamp(40px,6.4vw,92px)/1 'Instrument Sans',sans-serif;letter-spacing:-3px;color:#0e2d37;text-align:center}
+@media(max-width:760px){.wk-to-explore p{font-size:38px;letter-spacing:-1.5px;max-width:9em}.wk-te-pics img{width:130px;margin:-51px 0 0 -65px}}
+.wk-to-explore p em{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;color:#0f6b66;letter-spacing:-1px}
+html.xp-arriving::after{content:'';position:fixed;inset:0;z-index:9999;background:#fbfaf6}

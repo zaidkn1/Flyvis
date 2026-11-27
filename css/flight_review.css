@@ -1,0 +1,161 @@
+/* Compact fare review, consistent with the white / forest / muted-gold theme. */
+body:has(#smart-pane-3:not([style*="display: none"]):not([style*="display:none"])) { background: #fff; }
+#smart-pane-3 { max-width: 1400px; margin: 0 auto; padding: 8px 16px 32px; }
+#smart-pane-3 > .smart-card { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+#smart-pane-3 .fare-review-header { margin-bottom: 12px; gap: 12px !important; align-items: center !important; }
+#smart-pane-3 .smart-card-title { font-size: clamp(23px,2.3vw,30px); font-weight: 650; color: #163c2b; letter-spacing: -.8px; margin: 6px 0; }
+#smart-pane-3 .smart-card-sub { font-size: 12px; color: #7b8977; line-height: 1.6; }
+#smart-pane-3 .fare-review-labels > span { background: transparent !important; border: 0 !important; padding: 0 !important; color: #678466 !important; font-size: 10px !important; font-weight: 600 !important; letter-spacing: .7px; }
+#smart-pane-3 .fare-review-labels > span + span { display: none; }
+#smart-pane-3 .fare-review-edit { background: transparent !important; border: 0 !important; box-shadow: none; color: #4c6b50 !important; font-size: 12px !important; font-weight: 500 !important; padding: 5px 0 !important; }
+#smart-pane-3 #smart-step3-eligibility-banner { margin-bottom: 18px !important; }
+#smart-pane-3 #smart-step3-eligibility-banner > div { background: #f5f8f2 !important; border: 1px solid #e2e9da !important; padding: 12px 16px !important; border-radius: 9px !important; gap: 10px !important; }
+#smart-pane-3 #smart-step3-eligibility-banner > div > div:first-child { display: none !important; }
+#smart-pane-3 #smart-step3-eligibility-banner > div > div:last-child > div:first-child { font-size: 12px !important; color: #386140 !important; font-weight: 600 !important; }
+#smart-pane-3 #smart-step3-eligibility-banner > div > div:last-child > div:last-child { font-size: 11px !important; color: #738469 !important; line-height: 1.6 !important; }
+#smart-pane-3 #smart-step3-eligibility-banner span[style] { background: transparent !important; border: 0 !important; color: #698360 !important; padding: 0 !important; font-size: 9px !important; }
+#smart-pane-3 .smart-step3-split-layout { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(380px,1fr); gap: 24px; align-items: start; margin: 0; }
+#smart-pane-3 .smart-step3-intel-col,#smart-pane-3 .smart-step3-fare-col { min-width: 0; }
+#smart-pane-3 .fare-history-panel { border: 1px solid #e0e7dc; border-radius: 14px; padding: 22px; background: #fff; }
+.fare-history-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.review-eyebrow { display: block; font-size: 9px; letter-spacing: 1.5px; color: #8b9c83; font-weight: 650; margin-bottom: 7px; }
+.fare-history-heading h3 { font-size: 18px; font-weight: 600; letter-spacing: -.5px; color: #274932; margin: 0; }
+.review-chart-unit { color: #99a491; font-size: 10px; white-space: nowrap; }
+.fare-history-source { font-size: 10px; line-height: 1.6; color: #97a18e; margin: 10px 0 20px; }
+.fare-history-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; padding-bottom: 20px; margin-bottom: 10px; border-bottom: 1px solid #edf0e8; }
+.fare-history-metrics > div + div { border-left: 1px solid #e5ebde; padding-left: 12px; }
+.fare-history-metrics span { display: block; font-size: 10px; color: #8d9b82; line-height: 1.6; }
+.fare-history-metrics strong { display: block; margin-top: 5px; color: #34593b; font-size: 19px; letter-spacing: -.5px; font-weight: 600; }
+.fare-history-metrics > div:nth-child(2) strong { color: #597c50; }
+#smart-pane-3 .review-chart-content { position: relative; width: 100%; height: auto; min-height: 0; padding: 0; }
+#review-fare-chart { display: block; width: 100%; height: auto; aspect-ratio: 680 / 255; touch-action: pan-y; }
+#review-fare-chart:focus-visible { outline: 1px solid #7c946c; outline-offset: 4px; border-radius: 4px; }
+.review-chart-tooltip { position: absolute; top: 3px; transform: translateX(-50%); background: #234b33; color: #fff; font-size: 11px; border-radius: 5px; padding: 7px 10px; white-space: nowrap; pointer-events: none; }
+.review-chart-tooltip[hidden] { display: none; }
+.review-chart-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 9px 0; }
+.review-chart-legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 9px; color: #8b9981; }
+.review-chart-legend i { width: 15px; height: 2px; background: #285b3b; }
+.review-chart-legend i.is-reference { background: repeating-linear-gradient(90deg,#b79856 0 4px,transparent 4px 7px); }
+.fare-chart-readout { font-size: 10px; color: #99a48f; min-height: 16px; margin: 16px 0 0; }
+#review-history-table details { border-top: 1px solid #edf0e8; padding-top: 12px; margin-top: 12px; font-size: 10px; color: #809375; }
+#review-history-table summary { cursor: pointer; }
+#review-history-table table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10px; }
+#review-history-table th,#review-history-table td { padding: 7px; border-bottom: 1px solid #edf0e8; text-align: left; }
+#review-history-table td:last-child,#review-history-table th:last-child { text-align: right; }
+.fare-chart-empty { min-height: 230px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 30px; color: #9ca891; }
+.fare-chart-empty > span { font-size: 28px; color: #a4b49a; margin-bottom: 12px; }
+.fare-chart-empty strong { color: #59764e; font-size: 14px; font-weight: 500; }
+.fare-chart-empty p { max-width: 300px; font-size: 11px; line-height: 1.8; margin-top: 10px; }
+#smart-pane-3 .ticket-card-lock-wrap-outer { margin-top: 0; }
+#smart-pane-3 .boarding-review-ticket { border: 1px solid #d2decc; border-radius: 14px; background: #fff; overflow: hidden; box-shadow: 0 8px 24px #264c2c07; }
+.boarding-ticket-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; background: #1b422e; padding: 18px 24px; color: #f9f8e9; }
+.boarding-ticket-header .review-eyebrow { color: #acbea3; font-size: 8px; margin-bottom: 6px; }
+.boarding-ticket-header h3 { font-size: 18px; font-weight: 600; margin: 0 0 3px; letter-spacing: -.4px; }
+.boarding-ticket-header p { font-size: 10px; color: #b5c7aa; }
+.boarding-cabin { font-size: 10px; color: #eddfb8; border: 1px solid #788d66; border-radius: 5px; padding: 5px 8px; }
+.boarding-ticket-body { padding: 20px 24px 14px; }
+.boarding-route { display: grid; grid-template-columns: minmax(0,1fr) minmax(100px,.9fr) minmax(0,1fr); gap: 12px; align-items: center; }
+.boarding-route > div:last-child { text-align: right; }
+.boarding-route strong { display: block; color: #21462e; font-size: 35px; font-weight: 650; letter-spacing: -1.7px; line-height: 1.2; }
+.boarding-route > div > span:not([aria-hidden]) { display: block; color: #91a184; font-size: 10px; margin-top: 4px; }
+.boarding-route b { display: block; margin-top: 10px; font-size: 17px; font-weight: 600; color: #3e5c37; }
+.boarding-route-path { text-align: center; }
+.boarding-route-path small { display: block; font-size: 9px; color: #90a081; line-height: 1.7; }
+.boarding-route-path > span { color: #b69d62; font-size: 15px; letter-spacing: 1.5px; margin: 5px 0; }
+.boarding-flight-details { display: grid; grid-template-columns: 1.4fr .7fr 1.2fr; gap: 12px; margin: 22px 0 10px; }
+.boarding-flight-details dt { font-size: 9px; color: #94a289; margin-bottom: 5px; }
+.boarding-flight-details dd { margin: 0; font-size: 11px; color: #4e6b42; font-weight: 550; }
+.boarding-connection-note { color: #91a184; font-size: 9px; margin: 0 0 18px; }
+.ticket-perforation { position: relative; border-top: 1px dashed #b8c8aa; margin: 0 0 18px; }
+.ticket-perforation::before,.ticket-perforation::after { content: ''; position: absolute; width: 22px; height: 22px; top: -12px; background: #fff; border: 1px solid #d2decc; border-radius: 50%; }
+.ticket-perforation::before { left: -36px; }.ticket-perforation::after { right: -36px; }
+.boarding-fare-calculation { display: grid; gap: 6px; font-size: 10px; color: #8d9c80; }
+.boarding-fare-calculation > div { display: flex; justify-content: space-between; gap: 12px; }
+#smart-pane-3 .boarding-fare-calculation .smart-step3-savings-pill { background: transparent; border: 0; border-radius: 0; padding: 0; font-size: 10px; color: #68894f; }
+.boarding-net-fare { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-top: 16px; }
+.boarding-net-fare span { display: block; color: #8fa17f; font-size: 9px; }
+.boarding-net-fare strong { display: block; margin-top: 3px; font-size: 31px; color: #214d32; letter-spacing: -1px; font-weight: 650; }
+.boarding-ticket-barcode { width: 100px; height: 28px; opacity: .45; background: repeating-linear-gradient(90deg,#44623b 0 1px,transparent 1px 3px,#44623b 3px 5px,transparent 5px 7px,#44623b 7px 8px,transparent 8px 12px); }
+.boarding-review-caption { margin-top: 12px; font-size: 8px; text-transform: uppercase; letter-spacing: 1.4px; color: #a3af97; }
+#smart-pane-3 .flight-tracking-choices { margin-top: 12px; border: 0; padding: 0; }
+#smart-pane-3 #flight-choice-note { font-size: 10px; color: #93a187; margin: 0 0 10px; line-height: 1.7; }
+#smart-pane-3 #flight-choice-status { font-size: 9px; color: #9ca98f; margin: 8px 0 0; }
+#smart-pane-3 .flight-review-actions { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 14px; }
+#smart-pane-3 .flight-review-actions .flight-choice-link { font-size: 10px; text-decoration: none; color: #7f9770; }
+#smart-pane-3 #flight-choice-continue { border-radius: 8px; padding: 12px 16px; font-size: 12px; background: #214d32; }
+#smart-pane-3 .smart-card-lock-back { border-radius: 14px; background: #214d32; color: #f5edcf; }
+@media(max-width:1050px) { #smart-pane-3 .smart-step3-split-layout { grid-template-columns: minmax(0,1fr); } #smart-pane-3 .smart-step3-fare-col { max-width: 650px; width: 100%; margin: 0 auto; } }
+@media(max-width:600px) { #smart-pane-3 { padding-inline: 0; } #smart-pane-3 .fare-history-panel { padding: 16px; } .fare-history-metrics { gap: 8px; }.fare-history-metrics strong { font-size: 16px; }.fare-history-metrics span { font-size: 9px; } .boarding-ticket-body { padding-inline: 18px; } .boarding-ticket-header { padding-inline: 18px; } .boarding-route strong { font-size: 30px; } .boarding-route { gap: 8px; } .ticket-perforation::before { left: -30px; }.ticket-perforation::after { right: -30px; } #smart-pane-3 .flight-review-actions { grid-template-columns: minmax(0,1fr); gap: 8px; } .fare-history-heading h3 { font-size: 16px; } }
+
+/* Gentle atmospheric depth on a white base; keep supporting copy readable. */
+body:has(#smart-pane-3:not([style*="display: none"]):not([style*="display:none"])) {
+  background-color: #fff;
+  background-image: radial-gradient(ellipse at 100% 0,rgba(202,222,198,.45),transparent 48%),radial-gradient(ellipse at 0 85%,rgba(236,229,207,.22),transparent 40%),linear-gradient(145deg,#fff 25%,#f8fbf6 75%,#fff);
+}
+#smart-pane-3 .fare-history-panel { background: rgba(255,255,255,.96); box-shadow: 0 6px 24px #28523305; }
+#smart-pane-3 .review-eyebrow { font-size: 10px; color: #64785b; letter-spacing: 1.1px; }
+#smart-pane-3 .smart-card-sub,
+#smart-pane-3 .fare-history-source { font-size: 12px; color: #60715a; line-height: 1.7; }
+#smart-pane-3 .review-chart-unit,
+#smart-pane-3 .fare-history-metrics span { color: #65765e; font-size: 11px; }
+#smart-pane-3 .fare-history-metrics strong { font-size: 21px; color: #2d5032; }
+#smart-pane-3 .review-chart-legend span { font-size: 11px; color: #61745a; }
+#smart-pane-3 .fare-chart-readout { font-size: 11px; color: #61745a; line-height: 1.6; min-height: 20px; }
+#smart-pane-3 #review-history-table details,
+#smart-pane-3 #review-history-table table { font-size: 11px; color: #52694c; }
+#smart-pane-3 .fare-chart-empty p { color: #65785b; font-size: 12px; }
+#smart-pane-3 .boarding-ticket-header { background: linear-gradient(115deg,#173d29,#2d5638); }
+#smart-pane-3 .boarding-ticket-header .review-eyebrow { color: #d0ddc4; font-size: 10px; }
+#smart-pane-3 .boarding-ticket-header p { color: #d0ddc4; font-size: 12px; }
+#smart-pane-3 .boarding-cabin { color: #f2e5be; font-size: 11px; }
+#smart-pane-3 .boarding-route > div > span:not([aria-hidden]),
+#smart-pane-3 .boarding-route-path small { color: #617657; font-size: 11px; }
+#smart-pane-3 .boarding-flight-details dt { color: #64785c; font-size: 11px; }
+#smart-pane-3 .boarding-flight-details dd { color: #345333; font-size: 12px; line-height: 1.5; }
+#smart-pane-3 .boarding-connection-note { color: #65785b; font-size: 11px; line-height: 1.6; }
+#smart-pane-3 .boarding-fare-calculation { color: #627657; font-size: 12px; }
+#smart-pane-3 .boarding-fare-calculation .smart-step3-savings-pill { color: #416c34; font-size: 12px; }
+#smart-pane-3 .boarding-net-fare span { color: #5c7350; font-size: 11px; }
+#smart-pane-3 .boarding-review-caption { color: #6a7d5d; font-size: 10px; letter-spacing: .9px; }
+#smart-pane-3 #flight-choice-note { color: #5d7252; font-size: 12px; }
+#smart-pane-3 #flight-choice-status { color: #65765b; font-size: 11px; }
+#smart-pane-3 .flight-review-actions .flight-choice-link { color: #4c6e40; font-size: 12px; }
+#smart-pane-3 #flight-choice-continue { font-size: 13px; }
+#smart-pane-3 #smart-step3-eligibility-banner > div > div:last-child > div:last-child { color: #5e7351 !important; font-size: 12px !important; }
+/* Remove legacy pulses, tumbling prices, ripples and novelty flip effects. */
+#smart-pane-3,
+#smart-pane-3 .smart-ticket-flip-inner,
+#smart-pane-3 .smart-lowest-fare-card,
+#smart-pane-3 .smart-step3-price-tumble,
+#smart-pane-3 .smart-step3-savings-pill { animation: none !important; }
+#smart-pane-3 .card-wrapping-lock-system,
+#smart-pane-3 .lock-ripple-ring,
+#smart-pane-3 .otto-companion,
+#smart-pane-3 .otto-flying-particle { display: none !important; }
+@media(prefers-reduced-motion:reduce) { #smart-pane-3 * { animation: none !important; transition: none !important; } }
+
+/* More visible travel atmosphere, with a white centre behind the content. */
+body:has(#smart-pane-3:not([style*="display: none"]):not([style*="display:none"])) {
+  background-color: #fff;
+  background-image: url('../assets/brand/fare-review-contours-soft.svg');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  min-height: 100svh;
+}
+#smart-pane-3 .fare-history-panel {
+  background: #fff;
+  border-color: #d9e4cf;
+  box-shadow: 0 12px 38px rgba(49,81,36,.06);
+}
+#smart-pane-3 #smart-step3-eligibility-banner > div { background: rgba(245,249,239,.95) !important; }
+@media (max-width: 600px) {
+  body:has(#smart-pane-3:not([style*="display: none"]):not([style*="display:none"])) { background-size: 100% 100%; background-position: center; }
+}
+
+/* Fare history still being collected (26 Nov 2026): a quiet status pill next to the source line */
+.fare-history-gap{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:2px 9px 2px 8px;border-radius:999px;background:#eef5f4;color:#3f6662;font-size:12px;font-weight:500;line-height:1.6;vertical-align:1px;white-space:nowrap}
+.fare-history-gap[hidden]{display:none}
+.fare-history-gap i{width:6px;height:6px;border-radius:50%;background:#2e8b82;box-shadow:0 0 0 0 rgba(46,139,130,.45);animation:fvHistPulse 1.8s ease-out infinite}
+@keyframes fvHistPulse{0%{box-shadow:0 0 0 0 rgba(46,139,130,.45)}70%{box-shadow:0 0 0 6px rgba(46,139,130,0)}100%{box-shadow:0 0 0 0 rgba(46,139,130,0)}}
+@media(prefers-reduced-motion:reduce){.fare-history-gap i{animation:none}}
+@media(max-width:560px){.fare-history-gap{margin:6px 0 0;display:flex;width:max-content}}

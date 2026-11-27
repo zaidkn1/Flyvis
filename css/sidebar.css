@@ -402,3 +402,48 @@
   color: #2E7D7E !important;
   border-bottom: 2.5px solid #2E7D7E !important;
 }
+
+/* ===================== Flyvis theme + smooth opening ===================== */
+@font-face{font-family:'Instrument Sans';src:url('../assets/fonts/instrument-sans.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('../assets/fonts/instrument-serif-italic.woff2') format('woff2');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:'Flyvis Hand';src:url('../assets/fonts/kalam.woff2') format('woff2');font-weight:400 800;font-display:swap}
+.flyvis-sb-backdrop{background:#0e2d3759!important;backdrop-filter:blur(6px) saturate(.9)!important;-webkit-backdrop-filter:blur(6px);transition:opacity .45s ease,visibility .45s!important}
+.flyvis-sidebar{width:330px!important;max-width:88vw!important;font-family:'Instrument Sans',system-ui,sans-serif!important;color:#0e2d37;
+  background:radial-gradient(260px 220px at 0% 0%,#fde4d6 0%,transparent 75%),radial-gradient(300px 260px at 100% 100%,#e3f1f4 0%,transparent 75%),#fbfaf6!important;
+  border-right:1.5px solid #0e2d37;border-radius:0 28px 28px 0;box-shadow:8px 0 0 #a6d9cf,24px 0 50px #0e2d3733!important;
+  transform:translateX(calc(-100% - 20px))!important;transition:transform .42s cubic-bezier(.55,0,.75,0),visibility 0s .42s!important}
+.flyvis-sidebar.open{transform:translateX(0)!important;transition:transform .7s cubic-bezier(.16,1,.3,1),visibility 0s!important}
+.flyvis-sidebar *{font-family:inherit}
+.flyvis-sidebar .sb-header{border-bottom:0!important;padding:20px 20px 8px!important}
+.flyvis-sidebar .sb-brand-row svg.fv-logo,.flyvis-sidebar .sb-brand-row img{width:122px!important;height:41px!important}
+.flyvis-sidebar .sb-close-btn{width:38px!important;height:38px!important;border-radius:50%!important;border:1.5px solid #0e2d3726!important;background:#fff!important;color:#0e2d37!important;font-size:20px;transition:rotate .4s cubic-bezier(.34,1.56,.64,1),background .2s!important}
+.flyvis-sidebar .sb-close-btn:hover{rotate:90deg;background:#0e2d37!important;color:#fff!important}
+/* account card */
+.flyvis-sidebar .sb-user-card{margin:10px 16px 6px;padding:14px 16px!important;border-radius:20px;border:1.5px solid #0e2d37!important;background:linear-gradient(140deg,#fff7e0,#fffdf7 55%,#e3f3ef)!important;box-shadow:5px 6px 0 #a6d9cf;transition:translate .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s!important}
+.flyvis-sidebar .sb-user-card:hover{translate:-2px -2px;box-shadow:7px 8px 0 #a6d9cf}
+.flyvis-sidebar .sb-user-role{font:600 12px 'Instrument Sans',sans-serif!important;color:#0e2d37!important;letter-spacing:.05em!important;text-transform:uppercase!important}
+.flyvis-sidebar .sb-user-name{font-weight:650!important;font-size:16px!important}
+.flyvis-sidebar .sb-avatar-img{border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #0e2d37}
+/* sections */
+.flyvis-sidebar .sb-body{padding:14px 14px!important;gap:10px!important}
+.flyvis-sidebar .sb-section-label{font:600 11px 'Instrument Sans',sans-serif!important;color:#0e2d37!important;letter-spacing:.11em!important;text-transform:uppercase!important;padding:4px 10px 2px!important;display:inline-block;rotate:none!important;transform-origin:left}
+.flyvis-sidebar .sb-nav-link{padding:9px 10px!important;border-radius:16px!important;font-size:15px!important;font-weight:550!important;color:#0e2d37!important;transition:background .25s,translate .3s cubic-bezier(.34,1.56,.64,1),color .2s!important}
+.flyvis-sidebar .sb-nav-link:hover{background:#ffffffb3!important;translate:4px 0}
+.flyvis-sidebar .sb-nav-icon{width:34px!important;height:34px!important;border-radius:12px;background:#e3f3ef;color:#0f6b66}
+.flyvis-sidebar .sb-nav-item:nth-child(4n+2) .sb-nav-icon{background:#fff1d6;color:#9a6a0c}
+.flyvis-sidebar .sb-nav-item:nth-child(4n+3) .sb-nav-icon{background:#fde7dc;color:#c4532f}
+.flyvis-sidebar .sb-nav-item:nth-child(4n+4) .sb-nav-icon{background:#e3ecfb;color:#2f7de1}
+.flyvis-sidebar .sb-nav-link.active{background:#0e2d37!important;color:#fff!important}
+.flyvis-sidebar .sb-nav-link.active .sb-nav-icon{background:#ffe38f;color:#0e2d37}
+.flyvis-sidebar .sb-badge{background:#ffe38f!important;color:#0e2d37!important;border:0!important;border-radius:20px!important;font-weight:650!important}
+.flyvis-sidebar .sb-footer{border-top:1.5px dashed #0e2d3726!important;font:500 12.5px 'Instrument Sans',sans-serif!important;color:#5b737a!important;padding:14px 20px 18px!important}
+/* everything inside eases in a beat after the drawer, one item after another */
+@keyframes sb-item-in{from{opacity:0;translate:-26px 0}}
+.flyvis-sidebar.open :is(.sb-header,.sb-user-card,.sb-section-label,.sb-nav-item,.sb-footer){animation:sb-item-in .6s cubic-bezier(.16,1,.3,1) both}
+.flyvis-sidebar.open .sb-user-card{animation-delay:.08s}
+.flyvis-sidebar.open .sb-body>*:nth-child(1){animation-delay:.12s}
+.flyvis-sidebar.open .sb-nav-item:nth-child(1){animation-delay:.16s}.flyvis-sidebar.open .sb-nav-item:nth-child(2){animation-delay:.2s}
+.flyvis-sidebar.open .sb-nav-item:nth-child(3){animation-delay:.24s}.flyvis-sidebar.open .sb-nav-item:nth-child(4){animation-delay:.28s}
+.flyvis-sidebar.open .sb-nav-item:nth-child(5){animation-delay:.32s}.flyvis-sidebar.open .sb-nav-item:nth-child(6){animation-delay:.36s}
+.flyvis-sidebar.open .sb-footer{animation-delay:.4s}
+@media(prefers-reduced-motion:reduce){.flyvis-sidebar,.flyvis-sidebar.open{transition:none!important}.flyvis-sidebar.open *{animation:none!important}}

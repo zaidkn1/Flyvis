@@ -1,0 +1,449 @@
+/* Step 2 background and geometry; existing card skins and states are retained. */
+body.flight-engine-wrapper:has(#smart-pane-2:not([style*="display: none"]):not([style*="display:none"])) {
+  background: radial-gradient(ellipse at 95% 12%, #d8f5f3 0, transparent 48%), radial-gradient(ellipse at 0 80%, #dff3f7 0, transparent 45%), #f6fbfa;
+  min-height: 100svh;
+}
+#smart-pane-2 { max-width: 1480px !important; padding: 24px 16px 40px !important; }
+#smart-pane-2 .pref-hub-header-row { gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+#smart-pane-2 .pref-hub-route-pill { flex-wrap: wrap; }
+#smart-pane-2 .pref-workspace-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+#smart-pane-2 .pref-2x2-frame { min-width: 0; gap: 24px; }
+#smart-pane-2 .pref-grid-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+#smart-pane-2 .pref-grid-card { min-width: 0; padding: 20px !important; justify-content: flex-start; gap: 16px; }
+#smart-pane-2 .pref-card-head { flex-wrap: wrap; row-gap: 10px; }
+#smart-pane-2 .pref-card-heading { line-height: 1.4; }
+#smart-pane-2 .pref-card-status { white-space: normal; }
+#smart-pane-2 .real-clock-face { margin-top: 0; margin-bottom: -66px; }
+#smart-pane-2 .slim-stack-container { gap: 10px; }
+#smart-pane-2 .slim-row-card { min-height: 52px; height: auto; flex-wrap: wrap; row-gap: 6px; }
+#smart-pane-2 .hangar-carriers-grid { max-height: none; overflow: visible; gap: 10px; }
+#smart-pane-2 .hangar-carrier-tile { min-height: 48px; padding: 10px; }
+#smart-pane-2 .baggage-tiles-grid { gap: 10px; }
+#smart-pane-2 .hangar-hero-card { min-height: 62px; height: auto; padding-block: 12px; }
+#smart-pane-2 .pref-ticket { position: sticky; top: 96px; min-width: 0; background: linear-gradient(150deg,#f5fcfb,#eaf8f6); border: 1px solid #c8e9e5; border-radius: 18px; padding: 24px; color: #102333; box-shadow: 0 8px 30px #214a4a08; }
+#smart-pane-2 .pref-ticket h3 { font-size: 23px; margin: 0 0 4px; }
+#smart-pane-2 .pref-ticket p { color: #60798b; font-size: 12px; line-height: 1.6; }
+#smart-pane-2 .pref-ticket-flight { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 26px 0 12px; }
+#smart-pane-2 .pref-ticket-flight strong { font-size: 28px; letter-spacing: -1px; }
+#smart-pane-2 .pref-ticket-flight span { color: #16858a; white-space: nowrap; }
+#smart-pane-2 .pref-ticket-selections { margin: 22px 0; padding: 22px 0; border-block: 1px dashed #b7d4d2; display: grid; gap: 24px; }
+#smart-pane-2 .pref-ticket-row { display: grid; grid-template-columns: 95px minmax(0,1fr); gap: 12px; font-size: 12px; }
+#smart-pane-2 .pref-ticket-row strong { display: block; font-size: 13px; overflow-wrap: anywhere; }
+#smart-pane-2 .pref-ticket-row small { display: block; margin-top: 4px; color: #6b8193; font-size: 11px; line-height: 1.5; }
+#smart-pane-2 .pref-ticket .smart-action-row { margin: 0 !important; }
+#smart-pane-2 .pref-ticket #btn-step2-scan-flights { width: 100%; height: auto !important; min-height: 46px; padding: 12px !important; font-size: 13px !important; }
+#smart-pane-2 .pref-ticket-footnote { text-align: center; margin: 12px 0 0; font-size: 11px !important; }
+@media (max-width: 1279px) {
+  #smart-pane-2 .pref-grid-row { grid-template-columns: minmax(0,1fr); }
+  #smart-pane-2 .pref-grid-card { padding: 24px !important; }
+}
+@media (max-width: 900px) {
+  #smart-pane-2 .pref-workspace-layout { grid-template-columns: minmax(0,1fr); }
+  #smart-pane-2 .pref-ticket { position: static; }
+}
+@media (max-width: 480px) {
+  #smart-pane-2 { padding-inline: 0 !important; }
+  #smart-pane-2 .pref-grid-card { padding: 16px !important; }
+  #smart-pane-2 .hangar-carriers-grid, #smart-pane-2 .baggage-tiles-grid { grid-template-columns: minmax(0,1fr); }
+  #smart-pane-2 .pref-hub-route-pill { max-width: 100%; }
+}
+
+/* Selection details are already visible in the controls and right summary. */
+#smart-pane-2 .pref-card-badge-row,
+#smart-pane-2 .pref-card-status {
+  display: none !important;
+}
+
+/* Open booking progress on the page, without a separate header surface. */
+#navbar.funnel-header-active {
+  position: relative;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+#navbar.funnel-header-active .nav-inner {
+  max-width: 1480px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 24px 16px 12px !important;
+  height: auto !important;
+  min-height: 76px;
+  display: flex;
+  gap: 20px;
+}
+#navbar.funnel-header-active .nav-right,
+#navbar.funnel-header-active .nav-logo-mini { display: none !important; }
+#navbar.funnel-header-active .nav-funnel-left { flex: 0 0 44px; }
+#navbar.funnel-header-active .funnel-top-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #163449;
+  transform: none;
+}
+#navbar.funnel-header-active .funnel-top-back-btn svg { width: 24px; height: 24px; }
+#navbar.funnel-header-active .funnel-top-back-btn:hover { color: #0f766e; background: transparent; transform: none; }
+#navbar.funnel-header-active .funnel-top-back-btn:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+#navbar.funnel-header-active #smart-funnel-steps-bar { flex: 1; min-width: 0; gap: 0; justify-content: space-between; }
+#navbar.funnel-header-active .smart-funnel-step { flex: 1 1 0; justify-content: center; }
+#navbar.funnel-header-active .smart-step-divider { display: none; }
+@media (max-width: 760px) {
+  #navbar.funnel-header-active .nav-inner { gap: 4px; padding-inline: 8px !important; }
+  #navbar.funnel-header-active .smart-funnel-step { flex-direction: column; gap: 8px; text-align: center; }
+  #navbar.funnel-header-active .smart-step-title { font-size: 10px; white-space: normal; }
+  #navbar.funnel-header-active .smart-step-sub { display: none; }
+  #navbar.funnel-header-active .nav-funnel-left { flex-basis: 36px; }
+  #navbar.funnel-header-active .funnel-top-back-btn { width: 36px; }
+}
+
+/* Give the clock its own visual presence and let the workspace fill the screen. */
+#smart-pane-2 .pref-2x2-frame {
+  display: grid;
+  grid-template-rows: minmax(420px, 1.1fr) minmax(320px, 1fr);
+  min-height: calc(100svh - 220px);
+  align-content: stretch;
+}
+#smart-pane-2 .pref-grid-row { height: 100%; }
+#smart-pane-2 #pref-step-card-1 {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  overflow: visible;
+  gap: 20px;
+}
+#smart-pane-2 #pref-step-card-1 .real-clock-face {
+  /* Keep the dial's 260px coordinate system so wedges and hands stay aligned. */
+  transform: scale(1.22);
+  transform-origin: top center;
+  margin: 8px auto 68px;
+  border: 3px solid #448f92;
+  outline: 1px solid #ffffff;
+  outline-offset: 7px;
+  box-shadow: 0 0 0 9px rgba(126,192,197,.15), 0 18px 38px rgba(31,95,96,.13), inset 0 0 0 5px #f6fbfa;
+}
+#smart-pane-2 #pref-step-card-1 .clock-bottom-readout { justify-content: center; margin-top: 0; }
+#smart-pane-2 .clock-bottom-selection { font-size: 14px; }
+#smart-pane-2 .pref-card-heading { font-size: 17px !important; font-weight: 650; letter-spacing: -.35px; }
+#smart-pane-2 .pref-card-desc { font-size: 12px !important; line-height: 1.6; }
+#smart-pane-2 .pref-hub-title { font-size: 26px; letter-spacing: -.8px; font-weight: 700; }
+#smart-pane-2 .pref-ticket h3 { letter-spacing: -.6px; font-weight: 700; }
+#smart-pane-2 #pref-step-card-2 .slim-stack-container { flex: 1; justify-content: space-evenly; gap: 14px; }
+#smart-pane-2 #pref-step-card-2 .slim-row-card { min-height: 60px; }
+#smart-pane-2 #pref-step-card-3 .hangar-carriers-grid { gap: 12px; }
+#smart-pane-2 #pref-step-card-3 .hangar-carrier-tile { min-height: 56px; }
+#smart-pane-2 #pref-step-card-4 .baggage-hangar-container { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+#smart-pane-2 #pref-step-card-4 .baggage-tiles-grid { gap: 16px; }
+#smart-pane-2 #pref-step-card-4 .hangar-carrier-tile { min-height: 84px; }
+@media (max-width: 1279px) {
+  #smart-pane-2 .pref-2x2-frame { min-height: 0; grid-template-rows: auto auto; }
+  #smart-pane-2 .pref-grid-row { height: auto; }
+  #smart-pane-2 #pref-step-card-1 { min-height: 450px; }
+}
+@media (max-width: 480px) {
+  #smart-pane-2 #pref-step-card-1 .real-clock-face { transform: scale(.92); margin: 8px auto -10px; }
+  #smart-pane-2 #pref-step-card-1 { min-height: 360px; padding-inline: 0 !important; }
+  #smart-pane-2 .pref-card-heading { font-size: 16px !important; }
+}
+
+/* Sleek stops and luggage selectors; airline selection tiles stay intact. */
+#smart-pane-2 #pref-step-card-2,
+#smart-pane-2 #pref-step-card-4 {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#smart-pane-2 #pref-step-card-2 .slim-stack-container {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 0;
+  border: 1px solid #dce6e4;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(255,255,255,.85);
+}
+#smart-pane-2 #pref-step-card-2 .slim-row-card {
+  margin: 0;
+  min-height: 58px;
+  padding: 14px;
+  border: 0 !important;
+  border-bottom: 1px solid #e5ecea !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  background: transparent;
+  transform: none;
+}
+#smart-pane-2 #pref-step-card-2 .slim-row-card:last-child { border-bottom: 0 !important; }
+#smart-pane-2 #pref-step-card-2 .slim-row-card.active { background: #e8f4f0; }
+#smart-pane-2 #pref-step-card-2 .slim-row-card:hover { background: #f1f7f5; }
+#smart-pane-2 #pref-step-card-2 .row-pill-badge { display: none; }
+#smart-pane-2 #pref-step-card-3 {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+#smart-pane-2 #pref-step-card-4 .baggage-hangar-container { justify-content: flex-start; }
+#smart-pane-2 #pref-step-card-4 .baggage-tiles-grid {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 0;
+  border-radius: 10px;
+  background: rgba(255,255,255,.85);
+  border: 1px solid #dce6e4;
+  overflow: hidden;
+}
+#smart-pane-2 #pref-step-card-4 [id^="lbl-pref-bag-"] {
+  position: relative;
+  min-width: 0;
+  min-height: 148px;
+  padding: 18px 8px;
+  border: 0 !important;
+  border-right: 1px solid #e5ecea !important;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none !important;
+  justify-content: center;
+  transform: none;
+}
+#smart-pane-2 #pref-step-card-4 #lbl-pref-bag-25 { border-right: 0 !important; }
+#smart-pane-2 #pref-step-card-4 [id^="lbl-pref-bag-"].active { background: #e8f4f0; }
+#smart-pane-2 #pref-step-card-4 [id^="lbl-pref-bag-"]:hover { background: #f1f7f5; }
+#smart-pane-2 #pref-step-card-4 [id^="lbl-pref-bag-"] .hangar-carrier-left { flex-direction: column; gap: 12px; text-align: center; min-width: 0; }
+#smart-pane-2 #pref-step-card-4 [id^="lbl-pref-bag-"] .hangar-logo-bubble { background: transparent; border-radius: 0; width: 42px; height: 44px; }
+#smart-pane-2 #pref-step-card-4 #lbl-pref-bag-0 .hangar-logo-bubble svg { width: 25px; height: 32px; }
+#smart-pane-2 #pref-step-card-4 #lbl-pref-bag-15 .hangar-logo-bubble svg { width: 32px; height: 40px; }
+#smart-pane-2 #pref-step-card-4 #lbl-pref-bag-25 .hangar-logo-bubble svg { width: 40px; height: 44px; }
+#smart-pane-2 #pref-step-card-4 [id^="lbl-pref-bag-"] .hangar-check-box { position: absolute; top: 10px; right: 10px; width: 14px; height: 14px; border-radius: 50%; }
+#smart-pane-2 #pref-step-card-4 .bag-tile-title { line-height: 1.6; }
+#smart-pane-2 #pref-step-card-4 .bag-tile-sub { white-space: normal; line-height: 1.5; }
+#smart-pane-2 #pref-step-card-4 .bag-badge-pill,
+#smart-pane-2 #pref-step-card-4 .safeguard-badge-pill { display: none; }
+#smart-pane-2 #nomadiq-chk-protected-conn-tile {
+  grid-column: 1 / -1;
+  border: 0 !important;
+  border-top: 1px solid #dce6e4 !important;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  min-height: 66px;
+  padding: 14px;
+}
+#smart-pane-2 #nomadiq-chk-protected-conn-tile .hangar-check-box {
+  width: 34px; height: 20px; border-radius: 12px; position: relative; background: #cbd5d1; border: 0;
+}
+#smart-pane-2 #nomadiq-chk-protected-conn-tile .hangar-check-box svg { display: none; }
+#smart-pane-2 #nomadiq-chk-protected-conn-tile .hangar-check-box::after {
+  content: ''; position: absolute; width: 16px; height: 16px; top: 2px; left: 2px; border-radius: 50%; background: white; transition: transform .15s;
+}
+#smart-pane-2 #nomadiq-chk-protected-conn-tile.active .hangar-check-box { background: #26796f; }
+#smart-pane-2 #nomadiq-chk-protected-conn-tile.active .hangar-check-box::after { transform: translateX(14px); }
+@media (max-width: 480px) {
+  #smart-pane-2 #pref-step-card-4 [id^="lbl-pref-bag-"] { padding-inline: 6px; }
+  #smart-pane-2 #pref-step-card-4 .bag-tile-title { font-size: 12px; }
+  #smart-pane-2 #pref-step-card-4 .bag-tile-sub { font-size: 10px; }
+}
+
+/* Approved warm ivory / forest colourway. */
+body.flight-engine-wrapper:has(#smart-pane-2:not([style*="display: none"]):not([style*="display:none"])) {
+  --pref-forest: #143e2f;
+  --pref-sage: #edf4eb;
+  --pref-brass: #a98a4c;
+  color: #15362b;
+  background: radial-gradient(ellipse at 4% 60%,#f3f0e4 0,transparent 55%), #f8f6ef;
+}
+#smart-pane-2 { color: #183a2d; }
+#smart-pane-2 .pref-hub-title,
+#smart-pane-2 .pref-card-heading { color: #15362b; }
+#smart-pane-2 .pref-icon-bubble { background: #e8f1e9; color: #194b37; }
+#smart-pane-2 .pref-icon-bubble svg { stroke: #194b37; }
+#smart-pane-2 #pref-step-card-1 .pref-icon-bubble { background: #f0e4c5; }
+#smart-pane-2 #pref-step-card-1 .pref-icon-bubble svg { stroke: #84672e; }
+#smart-pane-2 .pref-hub-route-pill { background: #fffdf7; border-color: #e7e4d8; }
+#smart-pane-2 .route-pill-change-btn { color: #194b37; }
+#smart-pane-2 #pref-step-card-1 .real-clock-face {
+  border-color: #194b37;
+  background: #fffef9;
+  box-shadow: 0 0 0 7px #e8eddf,0 12px 28px #183a2d12,inset 0 0 0 4px #faf9f2;
+}
+#smart-pane-2 .clock-sector-wedge.active { fill: #cadbc3; }
+#smart-pane-2 .clock-sector-wedge:hover { fill: #e4ecdd; }
+#smart-pane-2 .clock-center-pin { border-color: #a98a4c; background: #194b37; }
+#smart-pane-2 .clock-hand-shaft { background: #194b37; }
+#smart-pane-2 .clock-hand-pointer { border-bottom-color: #194b37; }
+#smart-pane-2 .clock-time-mark.active,
+#smart-pane-2 .clock-time-mark.active .clock-mark-text { color: #194b37; }
+#smart-pane-2 #pref-step-card-2 .slim-stack-container,
+#smart-pane-2 #pref-step-card-4 .baggage-tiles-grid { border-color: #e1e2d7; background: #fffef9; }
+#smart-pane-2 #pref-step-card-2 .slim-row-card.active,
+#smart-pane-2 #pref-step-card-4 [id^="lbl-pref-bag-"].active { background: #edf4e9; color: #194b37; }
+#smart-pane-2 #pref-step-card-2 .row-radio-box { border-color: #94a497; }
+#smart-pane-2 #pref-step-card-2 .active .row-radio-box { border-color: #194b37; }
+#smart-pane-2 #pref-step-card-2 .row-radio-dot { background: #194b37; }
+#smart-pane-2 #pref-step-card-2 .active :is(.row-title-text,.row-fare-num,.row-telemetry-meta) { color: #194b37; }
+#smart-pane-2 #pref-step-card-2 .row-svg-track circle { fill: #a98a4c; }
+#smart-pane-2 #pref-step-card-2 .row-svg-track :is(path,line) { stroke: #7d9281; }
+#smart-pane-2 #pref-step-card-3 :is(.hangar-hero-card,.hangar-carrier-tile) { box-shadow: none; }
+#smart-pane-2 #pref-step-card-3 .hangar-carrier-tile { min-height: 42px; padding: 8px; border-color: #e1e2d7; }
+#smart-pane-2 #pref-step-card-3 .hangar-carrier-tile.active,
+#smart-pane-2 #pref-step-card-3 .hangar-hero-card.active { background: #edf4e9; border-color: #194b37; }
+#smart-pane-2 .active .hangar-check-box { background: #194b37; border-color: #194b37; }
+#smart-pane-2 #nomadiq-chk-protected-conn-tile.active .hangar-check-box { background: #194b37; }
+#smart-pane-2 .pref-ticket {
+  top: 24px;
+  background: #153d2e url('../assets/brand/preferences-forest-skyline.svg') no-repeat center bottom;
+  background-size: 100% auto;
+  color: #fcf8e9;
+  border-color: #153d2e;
+  box-shadow: none;
+  padding: 24px 24px 140px;
+}
+#smart-pane-2 .pref-ticket h3,
+#smart-pane-2 .pref-ticket-flight strong,
+#smart-pane-2 .pref-ticket-row strong { color: #fcf8e9; }
+#smart-pane-2 .pref-ticket p,
+#smart-pane-2 .pref-ticket-row small { color: #c3d1c1; }
+#smart-pane-2 .pref-ticket-flight span { color: #e5d9ad; }
+#smart-pane-2 .pref-ticket-selections { border-color: #6b826b; border-style: solid; gap: 20px; }
+#smart-pane-2 .pref-ticket #btn-step2-scan-flights {
+  background: #f6e9c9 !important;
+  color: #302b18 !important;
+  border-color: #f6e9c9;
+  box-shadow: none;
+  font-weight: 650;
+}
+#smart-pane-2 .pref-ticket #btn-step2-scan-flights:hover { background: #fff3d7 !important; }
+body:has(#smart-pane-2:not([style*="display: none"]):not([style*="display:none"])) #navbar .smart-funnel-step.active .smart-step-title { color: #194b37; }
+body:has(#smart-pane-2:not([style*="display: none"]):not([style*="display:none"])) #navbar .smart-step-badge.active { background: #194b37; border-color: #194b37; }
+/* Compact geometry prevents the earlier oversized rows on laptop displays. */
+#smart-pane-2 .pref-2x2-frame { min-height: 0; grid-template-rows: auto auto; gap: 20px; }
+#smart-pane-2 .pref-grid-card { padding: 12px 16px !important; gap: 12px; }
+#smart-pane-2 .pref-grid-row { height: auto; gap: 20px; }
+#smart-pane-2 #pref-step-card-1 { min-height: 0; }
+#smart-pane-2 #pref-step-card-1 .real-clock-face { transform: scale(.92); margin: 4px auto -8px; }
+#smart-pane-2 .pref-workspace-layout { gap: 24px; }
+#smart-pane-2 .pref-card-heading { font-size: 15px !important; }
+#smart-pane-2 #pref-step-card-2 .slim-row-card { min-height: 52px; padding: 12px; }
+#smart-pane-2 .pref-ticket-flight { margin-top: 20px; }
+#smart-pane-2 .pref-ticket-selections { margin: 18px 0; padding: 18px 0; }
+@media (min-width: 1100px) {
+  #smart-pane-2 .pref-grid-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 1100px) and (max-height: 850px) {
+  #smart-pane-2 { padding-top: 12px !important; }
+  #smart-pane-2 .pref-hub-header-row { margin-bottom: 12px; }
+  #smart-pane-2 .pref-2x2-frame { gap: 12px; }
+  #smart-pane-2 #pref-step-card-1 .real-clock-face { transform: scale(.78); margin-bottom: -44px; }
+  #smart-pane-2 #pref-step-card-2 .slim-row-card { min-height: 44px; padding: 10px; }
+  #smart-pane-2 .pref-ticket { padding: 20px 20px 90px; }
+  #smart-pane-2 .pref-ticket-selections { gap: 14px; padding: 14px 0; margin: 14px 0; }
+  #smart-pane-2 #pref-step-card-3 .hangar-carriers-grid { gap: 8px; }
+}
+@media (max-width: 480px) {
+  #smart-pane-2 #pref-step-card-1 .real-clock-face { transform: scale(.88); margin-bottom: -18px; }
+}
+
+/* White canvas and a wider, illustrated summary matching the approved reference. */
+body.flight-engine-wrapper:has(#smart-pane-2:not([style*="display: none"]):not([style*="display:none"])) {
+  background-color: #fff;
+  background-image: radial-gradient(ellipse at 98% 18%,rgba(215,232,220,.30),transparent 38%),radial-gradient(ellipse at 0 92%,rgba(226,237,230,.22),transparent 35%);
+}
+#smart-pane-2 .pref-workspace-layout { grid-template-columns: minmax(0,1fr) clamp(340px,25vw,390px); gap: 28px; }
+#smart-pane-2 .pref-ticket {
+  background-color: #153d2e;
+  background-image: linear-gradient(to bottom,rgba(15,44,31,.08),rgba(15,44,31,.08)),url('../assets/brand/preferences-forest-dubai.png');
+  background-position: center,center bottom;
+  background-repeat: no-repeat;
+  background-size: cover,100% 100%;
+  padding: 26px 26px 150px;
+  border-radius: 16px;
+  border: 0;
+}
+#smart-pane-2 .pref-ticket-selections {
+  border: 0;
+  border-top: 1px solid rgba(223,233,211,.35);
+  border-bottom: 1px solid rgba(223,233,211,.35);
+  gap: 20px;
+}
+#smart-pane-2 .pref-ticket-row { grid-template-columns: 112px minmax(0,1fr); gap: 16px; }
+#smart-pane-2 .pref-ticket-row small { line-height: 1.6; }
+#smart-pane-2 .pref-hub-route-pill { background: #fff; border-color: #e2e9e4; }
+#smart-pane-2 .real-clock-face,
+#smart-pane-2 #pref-step-card-1 .real-clock-face { background-color: #fff; }
+#smart-pane-2 #pref-step-card-2 .slim-stack-container,
+#smart-pane-2 #pref-step-card-4 .baggage-tiles-grid { background-color: #fff; border-color: #e0e8e1; }
+@media (min-width: 1100px) and (max-height: 850px) {
+  #smart-pane-2 .pref-ticket { padding: 22px 24px 105px; }
+  #smart-pane-2 .pref-ticket-selections { gap: 14px; }
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  #smart-pane-2 .pref-workspace-layout { grid-template-columns: minmax(0,1fr) 320px; gap: 20px; }
+}
+@media (max-width: 900px) {
+  #smart-pane-2 .pref-workspace-layout { grid-template-columns: minmax(0,1fr); }
+  #smart-pane-2 .pref-ticket { background-size: cover,100% auto; }
+}
+
+/* Requested cleanup: quieter headings, centred readout, open stop rows. */
+#smart-pane-2 .pref-card-title-wrap > .pref-icon-bubble { display: none; }
+#smart-pane-2 .pref-hub-route-pill { display: none; }
+#smart-pane-2 #pref-step-card-1 .clock-bottom-readout {
+  display: flex;
+  width: 100%;
+  align-self: center;
+  justify-content: center !important;
+  text-align: center;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+#smart-pane-2 #pref-step-card-1 .clock-bottom-selection { justify-content: center; flex-wrap: wrap; }
+#smart-pane-2 #pref-step-card-2 .slim-stack-container {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  gap: 8px;
+}
+#smart-pane-2 #pref-step-card-2 .slim-row-card,
+#smart-pane-2 #pref-step-card-2 .slim-row-card:last-child {
+  border: 0 !important;
+  border-bottom: 1px solid #d5dfd7 !important;
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 4px;
+}
+#smart-pane-2 #pref-step-card-2 .slim-row-card.active {
+  background: linear-gradient(90deg,rgba(228,239,226,.55),transparent);
+  border-bottom-color: #28533e !important;
+}
+#smart-pane-2 #pref-step-card-2 .row-fare-num,
+#smart-pane-2 #nomadiq-stop-1stop .row-telemetry-meta,
+#smart-pane-2 #nomadiq-stop-2plus .row-telemetry-meta { display: none; }
+#smart-pane-2 #pref-step-card-3 .hangar-carriers-grid {
+  max-height: 172px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #829b87 transparent;
+  padding-right: 6px;
+  align-content: start;
+}
+#smart-pane-2 #pref-step-card-3 .hangar-carriers-grid:focus-visible { outline: 2px solid #28533e; outline-offset: 3px; }
+#smart-pane-2 .pref-airline-count { font-size: 11px; color: #718074; margin: 2px 0 8px; }
+#smart-pane-2 #pref-step-card-4 #lbl-pref-bag-25 .hangar-logo-bubble svg { width: 36px; height: 44px; }
+@media (max-width: 760px) {
+  #smart-pane-2 #pref-step-card-3 .hangar-carriers-grid { max-height: 240px; }
+}
+
+/* Remove remaining stop-time metadata and airline-count copy. */
+#smart-pane-2 #pref-step-card-2 .row-right-grp,
+#smart-pane-2 .pref-airline-count { display: none; }

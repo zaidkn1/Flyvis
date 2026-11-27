@@ -1,0 +1,106 @@
+{
+ "name": "Challenger C (wait-or-book to T-14)",
+ "trained_at": "2026-11-11T13:15:50.752546+00:00",
+ "features": [
+  "L",
+  "r_mean",
+  "r_min",
+  "r_max",
+  "r_7",
+  "vol",
+  "logp",
+  "dow",
+  "grp"
+ ],
+ "target": "margin share of fare for wait policy (drop 3% / stop +5% / book by T-14)",
+ "hurdle": 0.02,
+ "drop": 0.03,
+ "stop": 0.05,
+ "book_by_days": 14,
+ "rules": [
+  "no second wait on a route + departure after a wait there ended with a higher price"
+ ],
+ "data": {
+  "cases": 70435,
+  "routes": 576,
+  "departures": [
+   "2026-11-05",
+   "2026-11-20"
+  ]
+ },
+ "held_out_results": [
+  {
+   "policy": "Book at once",
+   "waited": "0%",
+   "avg_per_customer": 0,
+   "avg_per_wait": 0,
+   "waits_that_lost": "-",
+   "worst_wait": 0,
+   "p5_wait": 0
+  },
+  {
+   "policy": "Always wait to day 14",
+   "waited": "100%",
+   "avg_per_customer": -2448,
+   "avg_per_wait": -2448,
+   "waits_that_lost": "67%",
+   "worst_wait": -65423,
+   "p5_wait": -13322
+  },
+  {
+   "policy": "Wait for 3% drop, stop at +5%",
+   "waited": "100%",
+   "avg_per_customer": -654,
+   "avg_per_wait": -654,
+   "waits_that_lost": "60%",
+   "worst_wait": -35600,
+   "p5_wait": -5741
+  },
+  {
+   "policy": "Rule: wait only if >10% above 2-week avg",
+   "waited": "19%",
+   "avg_per_customer": 89,
+   "avg_per_wait": 481,
+   "waits_that_lost": "46%",
+   "worst_wait": -33061,
+   "p5_wait": -4895
+  },
+  {
+   "policy": "Model (routes it never saw): wait if gain >2%",
+   "waited": "12%",
+   "avg_per_customer": 133,
+   "avg_per_wait": 1089,
+   "waits_that_lost": "35%",
+   "worst_wait": -33061,
+   "p5_wait": -4671
+  },
+  {
+   "policy": "  same + trend inputs",
+   "waited": "13%",
+   "avg_per_customer": 160,
+   "avg_per_wait": 1251,
+   "waits_that_lost": "35%",
+   "worst_wait": -33061,
+   "p5_wait": -4579
+  },
+  {
+   "policy": "  model + no second wait for 7 days after a stop",
+   "waited": "9%",
+   "avg_per_customer": 85,
+   "avg_per_wait": 920,
+   "waits_that_lost": "36%",
+   "worst_wait": -33061,
+   "p5_wait": -4583
+  },
+  {
+   "policy": "  model + never wait again after a stop",
+   "waited": "7%",
+   "avg_per_customer": 67,
+   "avg_per_wait": 907,
+   "waits_that_lost": "36%",
+   "worst_wait": -33061,
+   "p5_wait": -4200
+  }
+ ],
+ "status": "research only: not used to make booking decisions until it wins over several months of departures"
+}
