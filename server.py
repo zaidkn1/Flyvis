@@ -625,7 +625,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     # Files that must never be served to a browser (passwords, source, databases, logs, backups).
     PRIVATE_PATTERNS = re.compile(
-        r'(^|/)(admin_users\.json|active_price_alerts\.json|server\.py|\.env[^/]*|.*\.(py|pyc|sqlite\d?|sqlite-\w+|db|log|ipynb|csv|xlsx|pptx|tar\.gz|zip|command|html\.bak))$'
+        r'(^|/)(admin_users\.json|active_price_alerts\.json|server\.py|\.env[^/]*|.*\.(py|pyc|sqlite\d?|sqlite-\w+|db|log|ipynb|csv|xlsx|pptx|tar\.gz|zip|command))$'
+        # backup and editor copies of any file (server.py.bak would hand out the server's source), like firebase.json's *.backup.*
+        r'|(\.(bak|orig|old|swp|swo|tmp)|~)$|\.backup(\.|$)'
         r'|^/(functions|flight_ml_collector|scraper|offer_contract|scratch|previews|frontend|__pycache__|backup[^/]*|_to_delete)(/|$)'
         r'|^/data/(?!(?:home-fare-snapshot|regions)\.json$)[^/]+$'
         r'|(^|/)\.', re.I)
