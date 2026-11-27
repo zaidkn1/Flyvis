@@ -19,13 +19,16 @@
  *   7. Manual adjustments: Super Admin only, reason required, capped, idempotent, audited.
  *   9. (25 Nov 2026, Zaid) The customer's share is fixed by the refund policy, not an admin setting: 100% of the saving
  *      on domestic flights, 80% on international ones (airType "Domestic" = domestic; anything else = international,
- *      the smaller share). The Smart Booking fee is never part of the saving: a booking that carries a Smart Booking
- *      record must have the TripJack cost at payment, otherwise it waits for review instead of using the amount paid.
- *   8. (8 Nov 2026, markup) The saving is TripJack's price when the customer paid (costAtPaymentPaise, written by the
- *      booking engine from the fare check's quote) minus what we booked at. Flyvo's markup is never a saving. A booking
- *      with a TripJack fare but no recorded cost gets no automatic credit (needs review) rather than a guess.
+ *      the smaller share).
+ *   8. (8 Nov 2026, markup; 27 Nov 2026) The saving is the Price at payment (GLOSSARY.md; TripJack's price when the
+ *      customer paid, without the Markup or the Smart Booking fee) minus what we booked at. Both come from the team-only
+ *      record flight_bookings/{id}/team/money (priceAtPayment, bookedFarePaise), merged into the booking by the trigger.
+ *      Price at payment unknown = no automatic credit, ever: there is no fallback to the amount paid.
+ *  10. (27 Nov 2026) Customers can read their ledger and wallet_credits, so neither carries prices or savings: those
+ *      would let a customer work out the Markup. The saving details stay on team/money.
  */
 'use strict';
+const priceAtPayment = require('./price-at-payment');
 
 const HARD_MAX_SHARE = 100;                 // percent
 const POLICY_SHARE_PERCENT = Object.freeze({ domestic: 100, international: 80 });   // refund policy 2.1 (Zaid, 24 Nov 2026)
@@ -76,8 +79,8 @@ function travelTime(b) {
 }
 const isCancelled = b => /cancel|void|refund/i.test(`${b && b.status || ''} ${b && b.ticketingStatus || ''}`);
 /**
- * Decides the credit a booking should carry right now.
- * Returns { amountPaise, reason, paidPaise, bookedPaise, savingPaise, availableAt } (+ costAtPaymentPaise when known).
+ * Decides the credit a booking should carry right now. `booking` is the booking merged with its team/money record.
+ * Returns { amountPaise, reason, bookedPaise, savingPaise, sharePercent, availableAt } (amountPaise 0 + reason when none).
  */
 function creditFor(booking, settingsRaw) {
   const s = cleanSettings(settingsRaw);
@@ -88,28 +91,22 @@ function creditFor(booking, settingsRaw) {
   if (!booking.userId || typeof booking.userId !== 'string') return none('no_customer_account');
   if (!/^(booked|issued|ticketed)$/i.test(String(booking.status || '')) || !booking.pnr) return none('not_booked');
   const pv = booking.paymentVerified || {};
-  const paidPaise = isInt(pv.amountPaise) && pv.amountPaise > 0 ? pv.amountPaise : null;
-  if (!paidPaise) return none('payment_not_verified');
-  const bookedPaise = isInt(booking.bookedFarePaise) && booking.bookedFarePaise > 0 ? booking.bookedFarePaise : toPaise(booking.bookedFare);
+  if (!(isInt(pv.amountPaise) && pv.amountPaise > 0)) return none('payment_not_verified');
+  const pap = priceAtPayment.read(booking.priceAtPayment);
+  if (!pap) return none('price_at_payment_unknown');
+  const bookedPaise = isInt(booking.bookedFarePaise) && booking.bookedFarePaise > 0 ? booking.bookedFarePaise : null;
   if (!bookedPaise) return none('booked_fare_missing');
-  const cost = booking.costAtPaymentPaise;
-  const tripjackFare = !!(booking.lockedFare && booking.lockedFare.source === 'tripjack' && booking.lockedFare.quoteId);
-  if (!(isInt(cost) && cost > 0) && tripjackFare) return { ...none('cost_at_payment_missing'), paidPaise, bookedPaise };
-  // The amount paid includes any Smart Booking fee, so it can never stand in for the fare (25 Nov 2026).
-  if (!(isInt(cost) && cost > 0) && booking.smartBooking) return { ...none('cost_at_payment_missing'), paidPaise, bookedPaise };
-  // Older bookings (before markup) have no recorded cost: the customer's payment was the fare.
-  const basePaise = isInt(cost) && cost > 0 ? cost : paidPaise;
-  const savingPaise = basePaise - bookedPaise;
-  if (savingPaise <= 0) return { ...none('no_saving'), paidPaise, bookedPaise, savingPaise };
-  if (savingPaise < s.minSavingPaise) return { ...none('saving_below_minimum'), paidPaise, bookedPaise, savingPaise };
+  const savingPaise = pap.costPaise - bookedPaise;
+  if (savingPaise <= 0) return { ...none('no_saving'), bookedPaise, savingPaise };
+  if (savingPaise < s.minSavingPaise) return { ...none('saving_below_minimum'), bookedPaise, savingPaise };
   const t = travelTime(booking);
   if (t === null) return none('travel_date_missing');
   const sharePercent = sharePercentFor(booking);
   let amountPaise = Math.floor(savingPaise * sharePercent / 100);
   amountPaise = Math.min(amountPaise, s.maxCreditPaise, HARD_MAX_CREDIT_PAISE);
   amountPaise = Math.floor(amountPaise / 100) * 100; // whole rupees only
-  if (amountPaise <= 0) return { ...none('rounds_to_zero'), paidPaise, bookedPaise, savingPaise };
-  return { amountPaise, reason: 'ok', paidPaise, bookedPaise, savingPaise, sharePercent, availableAt: t + s.holdDaysAfterTravel * DAY, ...(basePaise !== paidPaise ? { costAtPaymentPaise: basePaise } : {}) };
+  if (amountPaise <= 0) return { ...none('rounds_to_zero'), bookedPaise, savingPaise };
+  return { amountPaise, reason: 'ok', bookedPaise, savingPaise, sharePercent, availableAt: t + s.holdDaysAfterTravel * DAY };
 }
 /** Applies deltas to a wallet, refusing anything that would make a bucket negative or non-integer. */
 function applyDelta(wallet, dAvailable, dPending) {
@@ -164,8 +161,9 @@ function makeWallet({ admin, db }) {
 
       if (!credit) {
         if (!want.amountPaise) return { action: 'none', reason: want.reason };
-        post(tx, uid, wallet, 0, want.amountPaise, { type: 'credit', bookingId, reason: `Saving shared: ₹${want.savingPaise / 100} saving, ${want.sharePercent}%` });   // no prices: customers can read their own ledger
-        tx.set(creditRef(bookingId), { uid, bookingId, amountPaise: want.amountPaise, status: 'pending', paidPaise: want.paidPaise, bookedPaise: want.bookedPaise, savingPaise: want.savingPaise, sharePercent: want.sharePercent, availableAt: want.availableAt, createdAt: now, updatedAt: now });
+        // Customers read their ledger and this credit: no prices or savings (they would reveal the Markup).
+        post(tx, uid, wallet, 0, want.amountPaise, { type: 'credit', bookingId, reason: `Flyvo Credits for your trip (${want.sharePercent}% share)` });
+        tx.set(creditRef(bookingId), { uid, bookingId, amountPaise: want.amountPaise, status: 'pending', sharePercent: want.sharePercent, availableAt: want.availableAt, createdAt: now, updatedAt: now });
         return { action: 'credited', amountPaise: want.amountPaise };
       }
       if (credit.status === 'pending') {
@@ -176,8 +174,8 @@ function makeWallet({ admin, db }) {
         }
         const delta = want.amountPaise - credit.amountPaise;
         if (delta !== 0) {
-          post(tx, uid, wallet, 0, delta, { type: 'credit_correction', bookingId, reason: `Credit recalculated: ₹${want.savingPaise / 100} saving, ${want.sharePercent}%` });   // no prices (customer-readable)
-          tx.update(creditRef(bookingId), { amountPaise: want.amountPaise, paidPaise: want.paidPaise, bookedPaise: want.bookedPaise, savingPaise: want.savingPaise, availableAt: want.availableAt, updatedAt: now });
+          post(tx, uid, wallet, 0, delta, { type: 'credit_correction', bookingId, reason: `Flyvo Credits for your trip recalculated (${want.sharePercent}% share)` });
+          tx.update(creditRef(bookingId), { amountPaise: want.amountPaise, sharePercent: want.sharePercent, availableAt: want.availableAt, updatedAt: now });
           return { action: 'corrected', deltaPaise: delta };
         }
         if (credit.availableAt !== want.availableAt) tx.update(creditRef(bookingId), { availableAt: want.availableAt, updatedAt: now });

@@ -50,15 +50,24 @@ then the most conditions — a flight number counts double — then the newest);
 stay server-side (`_airlineRules`), because they decide what TripJack refunds or charges Flyvo. The booking saves what the
 customer was shown (`lockedFare.rulesShown`). On the Mac, `server.py` reads optional `functions_py/fare_rules.json`.
 
-## Price drops and rises after payment (8 Nov 2026)
+## Price at payment, rises and drops (8 Nov 2026; reworked 27 Nov 2026)
+Words as in `GLOSSARY.md`. Rules in `price_at_payment.py` (Node twin `functions/price-at-payment.js`; both checked against
+`tests/price_at_payment_cases.json`).
 - Each fare check saves a quote in `fare_quotes/{random id}` (TripJack cost, markup, price shown; TTL 400 days). The browser
-  keeps only the id (`lockedFare.quoteId`). The booking engine's 15-minute run copies it onto the booking (`engine.quote`,
-  `costAtPaymentPaise`) even while the engine is switched off, after checking it is for the same flight, travellers and price.
-- **Rise:** Flyvo pays it; `flyvisCovered` = booked − TripJack cost at payment, shown to the customer on My flights as
-  "You saved ₹X". **Drop:** Flyvo Credits (functions/wallet.js) share = booked below TripJack cost at payment, never the
-  markup. A TripJack booking without a recorded cost gets no automatic credit.
-- **Stop-loss** (rule mode): waiting stops and the engine books once TripJack's price is up by the booking's markup or more;
-  with no recorded cost it books at once.
+  keeps only the id (`lockedFare.quoteId`). When an admin confirms the payment, `walletVerifyPayment` checks the quote is for
+  the same flight, travellers and price and records the **Price at payment** in the same step, in whole paise:
+  `flight_bookings/{id}/team/money.priceAtPayment = {costPaise, markupPaise, customerPricePaise, quoteId, recordedAt}`.
+- **Customers can read their own booking, so it never carries the Markup or TripJack's price.** Those live in the team-only
+  documents `team/money` (server writes only) and `team/engine` (the engine's record; admins may pause, approve, retry).
+- **Unknown Price at payment:** the team decides. The engine sends the booking to "needs attention" and there are no
+  automatic credits; there is no fallback to the amount paid.
+- **Rise:** Flyvo pays it, up to the cap (₹3,000 or 15% of the Price at payment, whichever is smaller; admin settings
+  `maxRiseRupees` / `maxRisePercent`). On booking, the server writes `team/money` `priceRisePaise`, `flyvisCoveredPaise`,
+  `flyvoResultPaise` and, on the booking, `customerSavingPaise` (shown on My flights as "You saved ₹X"). The team's
+  "Mark as booked" goes through the `markBooked` function, which writes the same fields.
+- **Drop:** Flyvo Credits (functions/wallet.js) share the Price at payment minus the booked fare, never the markup.
+- **Stop-loss** (rule mode and far-out watching): waiting stops and the engine books once TripJack's price is up by the
+  booking's markup or more.
 
 ## Before the first deploy (Zaid)
 1. `firebase functions:secrets:set TRIPJACK_API_KEY` (test key first; switch `TRIPJACK_BASE_URL` to the live server when TripJack gives the live key).

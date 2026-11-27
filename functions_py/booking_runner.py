@@ -6,21 +6,21 @@ Safety:
 - Only bookings whose paymentVerified has a positive amountPaise (written only by the walletVerifyPayment Cloud
   Function, never by a browser) and a TripJack lockedFare.
 - The first `approvalsRequired` bookings (default 20) wait for an admin's "Book now" click.
-- Never absorbs a rise in TripJack's price since payment bigger than ₹`maxRiseRupees` (3,000) or `maxRisePercent` (15%)
-  of the price at payment, whichever is smaller, and never books when the price at payment is unknown: those go to
-  "needs attention". Checked before asking for approval and again on the reviewed price just before booking.
+- Never books when the Price at payment is unknown, and never absorbs a Price rise bigger than ₹`maxRiseRupees` (3,000) or
+  `maxRisePercent` (15%) of the Price at payment, whichever is smaller (price_at_payment.py): those go to "needs attention".
+  booking_engine.decide checks both; the runner re-checks the cap on TripJack's reviewed price just before booking.
 - Never repeats a TripJack book call after an error: the booking goes to "needs attention" for the team.
 - Never books with placeholder names, or without passport details on international trips.
 
-Booking document fields written here (flight_bookings/{id}):
-  engine: {state, bookBy, nextCheckAt, looks, history[], decision{action,reasons,at}, advice (simple rule),
-           modelAdvice (Challenger C: WAIT | BOOK_NOW | NO_SIGNAL, recorded only; priceSource google_airline (the locked flight's airline) first, then google (the route), else tripjack), pending{...},
-           attention, approvedAt/approvedBy (written by the admin page), tripjackBookingId, bookedTotal, updatedAt,
-           quote {ok, costTotal, markupTotal, priceTotal, quoteId} (from fare_quotes via lockedFare.quoteId, 8 Nov 2026),
-           priceChange {change, rise, drop, margin} once booked}
-  costAtPaymentPaise: TripJack's total when the customer paid (credits are worked out from it, not from the marked-up price)
-  and, once the PNR is issued: status "Booked", pnr, ticketNumber, ticketingStatus "Issued", bookedFare, bookedAt, bookedBy,
-  flyvisCovered (rise in TripJack's price that Flyvo paid; shown to the customer as what they saved).
+Where things are kept (customers can read their own booking, so nothing that reveals the Markup or TripJack's price
+goes on it; see `split_fields`):
+  flight_bookings/{id}             customer-safe: status, pnr, ticketNumber, ticketingStatus, customerSavingPaise, bookedAt,
+                                   bookedBy, statusDetail, history (no prices)
+  flight_bookings/{id}/team/engine the engine's working record: state, bookBy, nextCheckAt, looks, history[], decision,
+                                   advice, modelAdvice, pending{... ifBookedNow}, attention, approvedAt/approvedBy and paused
+                                   (written by the admin page), tripjackBookingId, bookedTotal, updatedAt
+  flight_bookings/{id}/team/money  priceAtPayment (written by walletVerifyPayment) and, once booked, bookedFarePaise,
+                                   priceRisePaise, flyvisCoveredPaise, flyvoResultPaise (credits use these)
 States: watching | awaiting_approval | booking | awaiting_pnr | booked | needs_attention | manual
 """
 from __future__ import annotations
@@ -31,14 +31,14 @@ from typing import Any, Callable, Dict, List, Optional, Protocol, Tuple
 
 import booking_engine as be
 import fare_cache
+import price_at_payment as pp
 import tripjack
 import google_history
 import wait_model
 
 DEFAULT_SETTINGS = {"enabled": False, "decisionMode": "book_now", "approvalsRequired": 20, "engineBookedCount": 0,
-                    "farOutWatch": True,   # more than 60 days out: watch weekly (booking_engine.far_out)
-                    # biggest rise since payment the engine absorbs on its own: the smaller of these (booking_engine.over_rise_cap)
-                    "maxRiseRupees": be.MAX_RISE_RUPEES, "maxRisePercent": be.MAX_RISE_PERCENT}
+                    "farOutWatch": True}   # more than 60 days out: watch weekly (booking_engine.far_out)
+# maxRiseRupees / maxRisePercent (the Price rise cap) default in price_at_payment.rise_limit_paise.
 APPROVAL_RECHECK_S = 2 * 3600
 PNR_POLL_S = 10 * 60
 SEARCH_MAX_AGE_S = 3600
@@ -64,6 +64,17 @@ def _payment_confirmed(b: Dict[str, Any]) -> bool:
     pv = b.get("paymentVerified")
     amt = pv.get("amountPaise") if isinstance(pv, dict) else None
     return isinstance(amt, int) and not isinstance(amt, bool) and amt > 0
+
+
+MONEY_KEYS = ("priceAtPayment", "bookedFarePaise", "priceRisePaise", "flyvisCoveredPaise", "flyvoResultPaise")
+
+
+def split_fields(fields: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
+    """A write to a booking, split into (customer-safe booking fields, team/engine, team/money)."""
+    engine = dict(fields.get("engine") or {})
+    money = {k: v for k, v in fields.items() if k in MONEY_KEYS}
+    public = {k: v for k, v in fields.items() if k != "engine" and k not in MONEY_KEYS}
+    return public, engine, money
 
 
 def _iso(now: float) -> str:
@@ -95,23 +106,18 @@ class Runner:
     # -- main --------------------------------------------------------------------------------------------------
     def run(self) -> Dict[str, Any]:
         settings = {**DEFAULT_SETTINGS, **(self.bookings.settings() or {})}
-        waiting = list(self.bookings.waiting())
-        # Always (even with the engine off): note TripJack's cost + markup at payment, so credits and "Flyvo covered" are right
-        for i, (bid, b) in enumerate(waiting):
-            if _payment_confirmed(b) and "quote" not in _engine(b) and (b.get("lockedFare") or {}).get("source") == "tripjack":
-                waiting[i] = (bid, self._record_quote(bid, b))
+        # The engine never touches a booking until an admin has confirmed its payment.
+        waiting = [(bid, b) for bid, b in self.bookings.waiting() if _payment_confirmed(b)]
         now = self.clock()
         if not settings.get("enabled"):
             # Switched off = no new bookings and no searches. Tickets already placed with TripJack still get their PNR.
             for bid, b in waiting:
                 eng = _engine(b)
-                if _payment_confirmed(b) and eng.get("state") == "awaiting_pnr":
+                if eng.get("state") == "awaiting_pnr":
                     self._poll_pnr(bid, b, eng)
             return {"ran": False, "reason": "Booking engine is switched off (system_settings/booking_engine.enabled)."}
         groups: Dict[Tuple[str, str, str, int], List[Tuple[str, Dict[str, Any]]]] = {}
         for bid, b in waiting:
-            if not _payment_confirmed(b):
-                continue
             locked = b.get("lockedFare") or {}
             eng = _engine(b)
             state = eng.get("state")
@@ -160,7 +166,7 @@ class Runner:
             eng["farLooks"] = round(float(eng.get("farLooks") or 0) + share, 3)
         else:
             eng["looks"] = round(float(eng.get("looks") or 0) + share, 3)
-        dec = be.decide({**b, "engine": eng}, flights, now, settings.get("decisionMode", "book_now"), far_watch)
+        dec = be.decide({**b, "engine": eng}, flights, now, settings.get("decisionMode", "book_now"), far_watch, settings)
         eng["history"] = be.append_history(eng, dec.observation, "; ".join(dec.reasons))
         # Challenger C advice: recorded on every check to build evidence; it never changes what the engine does.
         model = self._model_advice(b, now)
@@ -175,51 +181,19 @@ class Runner:
             eng.update({"state": "watching", "nextCheckAt": dec.next_check_at})
             return self._save(bid, eng)
 
-        # book. A rise since payment beyond the cap goes to the team before anyone is asked to approve it.
-        too_high = be.over_rise_cap(eng.get("quote"), (dec.fare or {}).get("total"), settings)
-        if too_high:
-            return self._attention(bid, eng, too_high)
+        # book (decide has already checked the Price at payment and the Price rise cap)
         needs_approval = int(settings.get("engineBookedCount") or 0) < int(settings.get("approvalsRequired") or 0)
         if needs_approval and not eng.get("approvedAt"):
             party = be.party_size(b)
             eng.update({"state": "awaiting_approval", "nextCheckAt": now + APPROVAL_RECHECK_S,
                         "pending": {"flightKey": b["lockedFare"]["fareKey"], "fareName": dec.fare.get("fareName"),
                                     "perTraveller": dec.fare.get("perAdult"), "total": dec.fare.get("total"), "party": party,
-                                    "checkinKg": be._checkin_kg(dec.fare), "seats": dec.fare.get("seatsLeft"), "at": now}})
+                                    "checkinKg": be._checkin_kg(dec.fare), "seats": dec.fare.get("seatsLeft"), "at": now,
+                                    # for the admin's approval box: Price rise, Flyvo covered and Flyvo's result if booked now
+                                    "ifBookedNow": pp.figures(pp.read(b.get("priceAtPayment")), pp.to_paise(dec.fare.get("total")))}})
             self.log.append(f"{bid}: waiting for an admin to approve booking")
             return self._save(bid, eng)
         self._book(bid, b, eng, dec.fare, settings)
-
-    def _record_quote(self, bid: str, b: Dict[str, Any]) -> Dict[str, Any]:
-        """Copy the fare check's quote (TripJack cost, markup, price shown) onto the booking, after checking it belongs to it."""
-        locked = b.get("lockedFare") or {}
-        qid = locked.get("quoteId")
-        eng = _engine(b)
-        extra: Dict[str, Any] = {}
-        q = None
-        try:
-            q = self.fares.get_quote(qid) if qid else None
-        except Exception:
-            q = None
-        why = None
-        if not qid:
-            why = "no quote id on the booking (paid before 8 Nov 2026 or the fare check couldn't save it)"
-        elif not q:
-            why = "quote not found"
-        elif q.get("key") != locked.get("fareKey"):
-            why = "quote is for a different flight"
-        elif int(q.get("adults") or 0) != be.party_size(b):
-            why = "quote is for a different number of travellers"
-        elif isinstance(locked.get("farePerTraveler"), (int, float)) and abs(float(q.get("pricePerAdult") or 0) - float(locked["farePerTraveler"])) > 1:
-            why = "quote price differs from the price on the booking"
-        if why:
-            eng["quote"] = {"ok": False, "reason": why}
-        else:
-            eng["quote"] = {"ok": True, "quoteId": qid, "costTotal": q["costTotal"], "markupTotal": q.get("markupTotal") or 0,
-                            "priceTotal": q["priceTotal"], "fareName": q.get("fareName")}
-            extra["costAtPaymentPaise"] = int(round(float(q["costTotal"]) * 100))
-        self._save(bid, eng, extra)
-        return {**b, **extra, "engine": eng}
 
     def _model_advice(self, b: Dict[str, Any], now: float) -> Dict[str, Any]:
         try:
@@ -256,8 +230,7 @@ class Runner:
         except Exception as exc:
             return {"model": "challenger_c", "signal": "NO_SIGNAL", "reason": f"Advice unavailable ({type(exc).__name__})"}
 
-    def _book(self, bid: str, b: Dict[str, Any], eng: Dict[str, Any], fare: Dict[str, Any],
-              settings: Optional[Dict[str, Any]] = None) -> None:
+    def _book(self, bid: str, b: Dict[str, Any], eng: Dict[str, Any], fare: Dict[str, Any], settings: Dict[str, Any]) -> None:
         now = self.clock()
         international = str(b.get("airType") or "").lower() != "domestic"
         travellers, problems = be.travellers_for_tripjack(b, international)
@@ -286,7 +259,7 @@ class Runner:
             return self._attention(bid, eng, f"TripJack returned a different flight ({reviewed.get('key')}); not booked.")
         total = (reviewed.get("fare") or {}).get("total")
         # The reviewed price is what TripJack will charge: check the cap again on it (it can differ from the search price).
-        too_high = be.over_rise_cap(eng.get("quote"), total, settings)
+        too_high = pp.cap_reason(pp.read(b.get("priceAtPayment")), total, settings)
         if too_high:
             return self._attention(bid, eng, too_high)
         # Last look, immediately before the money moves: the fare review above takes a few seconds.
@@ -335,20 +308,19 @@ class Runner:
         if st["pnrs"] and status == "SUCCESS":
             eng.update({"state": "booked", "nextCheckAt": None})
             fare = float(st.get("amount") or eng.get("bookedTotal") or 0)
-            change = be.price_change(eng.get("quote"), fare)
-            if change is not None:     # measured against TripJack's price at payment (the markup is Flyvo's, not a saving)
-                eng["priceChange"] = change
-                covered = change["rise"]
-            else:
-                paid = float(b.get("fareSecured") or b.get("amount") or 0)
-                covered = max(0.0, round(fare - paid, 2))
-            # Same fields the admin page's "Mark as booked" writes (wallet credits are worked out from them).
+            booked_paise = pp.to_paise(fare)
+            pap = pp.read(b.get("priceAtPayment"))   # always known here: decide() never books without it
+            money = {"bookedFarePaise": booked_paise, **(pp.figures(pap, booked_paise) if pap else {})}
+            # Customer-safe history line (customers read their booking): no prices. The money goes to team/money.
             history = list(b.get("history") or []) + [{"at": _iso(now), "by": "Flyvo booking engine",
-                       "text": f"Booked: PNR {st['pnrs'][0]}, paid airline ₹{fare:,.0f}" + (f", Flyvo covered ₹{covered:,.0f}" if covered else "")}]
-            self._save(bid, eng, {"status": "Booked", "pnr": st["pnrs"][0], "ticketNumber": ", ".join(st["tickets"]),
-                                  "ticketingStatus": "Issued", "bookedFare": fare, "bookedFarePaise": int(round(fare * 100)),
-                                  "flyvisCovered": covered, "bookedAt": _iso(now), "bookedBy": "Flyvo booking engine",
-                                  "statusDetail": "Ticket booked by Flyvo.", "history": history})
+                                                        "text": f"Booked: PNR {st['pnrs'][0]}"}]
+            public = {"status": "Booked", "pnr": st["pnrs"][0], "ticketNumber": ", ".join(st["tickets"]),
+                      "ticketingStatus": "Issued", "bookedAt": _iso(now), "bookedBy": "Flyvo booking engine",
+                      "statusDetail": "Ticket booked by Flyvo.", "history": history}
+            if "customerSavingPaise" in money:
+                public["customerSavingPaise"] = money.pop("customerSavingPaise")
+            # Same fields functions/wallet-functions.js markBooked writes when the team books by hand.
+            self._save(bid, eng, {**public, **money})
             self.log.append(f"{bid}: PNR {st['pnrs'][0]}")
         elif status in ("FAILED", "CANCELLED", "ABORTED"):
             self._attention(bid, eng, f"TripJack reports the booking as {status}. Check the portal.")
@@ -363,36 +335,66 @@ class Runner:
 # Firestore
 # ---------------------------------------------------------------------------
 class FirestoreBookings:
+    """Bookings in Firestore. Each booking is three documents (see the module docstring): the customer-safe booking,
+    team/engine and team/money. Reads merge them into one dict ({**booking, "engine": team/engine, **team/money}) and
+    writes are split back with split_fields, all three in one batch."""
+
     def __init__(self, db: Any):
         from google.cloud import firestore  # type: ignore
         self._fs, self.db = firestore, db
         self.col = db.collection("flight_bookings")
         self.settings_ref = db.collection("system_settings").document("booking_engine")
 
+    def _refs(self, booking_id):
+        ref = self.col.document(booking_id)
+        return ref, ref.collection("team").document("engine"), ref.collection("team").document("money")
+
+    def _merged(self, booking: Dict[str, Any], engine_snap, money_snap) -> Dict[str, Any]:
+        engine = engine_snap.to_dict() if engine_snap is not None and engine_snap.exists else {}
+        money = money_snap.to_dict() if money_snap is not None and money_snap.exists else {}
+        return {**booking, "engine": engine or {}, **{k: v for k, v in (money or {}).items() if k in MONEY_KEYS}}
+
     def settings(self):
         snap = self.settings_ref.get()
         return snap.to_dict() if snap.exists else {}
 
     def waiting(self):
-        return [(d.id, d.to_dict()) for d in self.col.where("status", "==", "Awaiting booking").stream()]
+        out = []
+        for d in self.col.where("status", "==", "Awaiting booking").stream():
+            _, eref, mref = self._refs(d.id)
+            snaps = {s.reference.path: s for s in self.db.get_all([eref, mref])}
+            out.append((d.id, self._merged(d.to_dict() or {}, snaps.get(eref.path), snaps.get(mref.path))))
+        return out
 
     def update(self, booking_id, fields):
-        self.col.document(booking_id).set(fields, merge=True)
+        public, engine, money = split_fields(fields)
+        ref, eref, mref = self._refs(booking_id)
+        batch = self.db.batch()
+        if public:
+            batch.set(ref, public, merge=True)
+        if engine:
+            batch.set(eref, engine, merge=True)
+        if money:
+            batch.set(mref, money, merge=True)
+        batch.commit()
 
     def get(self, booking_id):
-        snap = self.col.document(booking_id).get()
-        return snap.to_dict() if snap.exists else None
+        ref, eref, mref = self._refs(booking_id)
+        snap = ref.get()
+        return self._merged(snap.to_dict() or {}, eref.get(), mref.get()) if snap.exists else None
 
     def claim(self, booking_id, now):
-        ref, fs = self.col.document(booking_id), self._fs
+        ref, eref, _ = self._refs(booking_id)
+        fs = self._fs
 
         @fs.transactional
         def tx_claim(tx):
             d = ref.get(transaction=tx).to_dict() or {}
-            st = (d.get("engine") or {}).get("state")
+            e = eref.get(transaction=tx)
+            st = (e.to_dict() or {}).get("state") if e.exists else None
             if st in ("booking", "awaiting_pnr", "booked") or d.get("status") != "Awaiting booking":
                 return False
-            tx.set(ref, {"engine": {"state": "booking", "claimedAt": now}}, merge=True)
+            tx.set(eref, {"state": "booking", "claimedAt": now}, merge=True)
             return True
 
         return tx_claim(self.db.transaction())
@@ -402,6 +404,7 @@ class FirestoreBookings:
 
 
 class MemoryBookings:
+    """Test stand-in: keeps each booking as the merged dict FirestoreBookings returns (split_fields is tested on its own)."""
     def __init__(self, bookings: Dict[str, Dict[str, Any]], settings: Optional[Dict[str, Any]] = None):
         self.docs, self.cfg = bookings, dict(settings or {})
 
@@ -420,7 +423,7 @@ class MemoryBookings:
 
     def claim(self, booking_id, now):
         st = (self.docs[booking_id].get("engine") or {}).get("state")
-        if st in ("booking", "awaiting_pnr", "booked"):
+        if st in ("booking", "awaiting_pnr", "booked") or self.docs[booking_id].get("status") != "Awaiting booking":
             return False
         self.docs[booking_id]["engine"] = {**(self.docs[booking_id].get("engine") or {}), "state": "booking"}
         return True

@@ -7,8 +7,13 @@ const { makeFake } = require('./fake-firestore');
 
 const ON = { enabled: true, maxCreditPaise: 1000000, minSavingPaise: 10000, holdDaysAfterTravel: 1, maxAdjustPaise: 500000 };
 const future = d => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
-function booking(extra) {
-  return { userId: 'cust1', status: 'Booked', pnr: 'AB12CD', travelDate: future(10), airType: 'International', bookedFare: 20000, paymentVerified: { amountPaise: 2500000 }, ...extra };
+// A booked booking merged with its team/money record, as the credit trigger sees it (wallet-functions.js).
+// bookedFare is given in rupees for readability; the record stores whole paise.
+const price = (costRupees, markupRupees = 0) => ({ costPaise: costRupees * 100, markupPaise: markupRupees * 100, customerPricePaise: (costRupees + markupRupees) * 100, quoteId: 'q1' });
+function booking(extra = {}) {
+  const { bookedFare = 20000, ...rest } = extra;
+  return { userId: 'cust1', status: 'Booked', pnr: 'AB12CD', travelDate: future(10), airType: 'International', paymentVerified: { amountPaise: 2500000 },
+    priceAtPayment: price(25000), bookedFarePaise: Math.round(bookedFare * 100), ...rest };
 }
 async function setup(settings = ON) {
   const f = makeFake();
@@ -24,7 +29,7 @@ const sumLedger = (f, uid) => ledger(f, uid).reduce((a, l) => ({ available: a.av
 test('credit = share of the verified saving, in whole rupees', () => {
   const c = creditFor(booking(), ON);
   assert.equal(c.reason, 'ok');
-  assert.equal(c.savingPaise, 500000);           // ₹25,000 paid − ₹20,000 booked
+  assert.equal(c.savingPaise, 500000);           // ₹25,000 Price at payment − ₹20,000 booked
   assert.equal(c.amountPaise, 400000);           // international: 80% = ₹4,000
   assert.equal(c.sharePercent, 80);
 });
@@ -34,26 +39,23 @@ test('share comes from the refund policy: 100% domestic, 80% international (or u
   assert.equal(creditFor(booking({ airType: undefined }), ON).amountPaise, 400000);    // unknown: the smaller share
   assert.equal(creditFor(booking(), { ...ON, sharePercent: 100 }).amountPaise, 400000); // an old admin setting is ignored
 });
-test('Smart Booking fee is never a saving: without the cost at payment there is no automatic credit', () => {
-  // paid ₹25,899 = fare ₹25,000 + ₹899 fee; no TripJack cost recorded → never fall back to the amount paid
-  const sb = booking({ paymentVerified: { amountPaise: 2589900 }, smartBooking: { applies: true, feePaise: 89900 } });
-  assert.equal(creditFor(sb, ON).reason, 'cost_at_payment_missing');
-  // with the cost at payment the fee plays no part: ₹25,000 cost − ₹20,000 booked = ₹5,000 → 80% = ₹4,000
-  const c = creditFor({ ...sb, costAtPaymentPaise: 2500000 }, ON);
-  assert.equal(c.savingPaise, 500000); assert.equal(c.amountPaise, 400000);
-});
-test('with markup: the saving is TripJack cost at payment − booked, never the markup', () => {
-  // paid ₹25,500 = TripJack ₹25,000 + ₹500 markup; booked at ₹24,300 → real drop ₹700 → 80% = ₹560
-  const b = booking({ paymentVerified: { amountPaise: 2550000 }, costAtPaymentPaise: 2500000, bookedFare: 24300, lockedFare: { source: 'tripjack', quoteId: 'q1' } });
+test('the saving is the Price at payment − booked: never the Markup or the Smart Booking fee', () => {
+  // paid ₹26,399 = TripJack ₹25,000 + ₹500 markup + ₹899 Smart Booking fee; booked at ₹24,300 → real drop ₹700 → 80% = ₹560
+  const b = booking({ paymentVerified: { amountPaise: 2639900 }, priceAtPayment: price(25000, 500), bookedFare: 24300, smartBooking: { applies: true, feePaise: 89900 } });
   const c = creditFor(b, ON);
-  assert.equal(c.savingPaise, 70000); assert.equal(c.amountPaise, 56000); assert.equal(c.costAtPaymentPaise, 2500000);
-  // booked at exactly the cost: the ₹500 markup is not a saving
-  assert.equal(creditFor({ ...b, bookedFare: 25000 }, ON).reason, 'no_saving');
+  assert.equal(c.savingPaise, 70000); assert.equal(c.amountPaise, 56000);
+  // booked at exactly the Price at payment: the ₹500 markup is not a saving
+  assert.equal(creditFor({ ...b, bookedFarePaise: 2500000 }, ON).reason, 'no_saving');
   // price rose: Flyvo covered it, no credit
-  assert.equal(creditFor({ ...b, bookedFare: 25300 }, ON).reason, 'no_saving');
-  // TripJack fare but the cost at payment wasn't recorded: no automatic credit
-  const { costAtPaymentPaise, ...noCost } = b;
-  assert.equal(creditFor(noCost, ON).reason, 'cost_at_payment_missing');
+  assert.equal(creditFor({ ...b, bookedFarePaise: 2530000 }, ON).reason, 'no_saving');
+});
+test('Price at payment unknown: no automatic credit, and never a fallback to the amount paid', () => {
+  for (const bad of [undefined, null, {}, { costPaise: 0, markupPaise: 0, customerPricePaise: 0 }, { costPaise: 25000.5, markupPaise: 0, customerPricePaise: 25000.5 }]) {
+    assert.equal(creditFor(booking({ priceAtPayment: bad }), ON).reason, 'price_at_payment_unknown');
+  }
+  // a booked fare in rupees only (no bookedFarePaise from the server) is not used either
+  const { bookedFarePaise, ...noPaise } = booking();
+  assert.equal(creditFor({ ...noPaise, bookedFare: 20000 }, ON).reason, 'booked_fare_missing');
 });
 test('never pays when the browser-reported amount is all we have', () => {
   const b = booking({ paymentVerified: undefined, amount: 999999 });
@@ -73,7 +75,7 @@ test('no credit when credits are off, not booked, cancelled, no saving, or no ac
 });
 test('caps: settings cap and the hard ceiling', () => {
   assert.equal(creditFor(booking({ bookedFare: 1000 }), { ...ON, maxCreditPaise: 100000 }).amountPaise, 100000);
-  assert.equal(creditFor(booking({ bookedFare: 1000, paymentVerified: { amountPaise: 90000000 } }), { ...ON, maxCreditPaise: 99999999 }).amountPaise, 5000000);
+  assert.equal(creditFor(booking({ bookedFare: 1000, priceAtPayment: price(900000) }), { ...ON, maxCreditPaise: 99999999 }).amountPaise, 5000000);
 });
 test('bad settings are treated as off', () => {
   assert.equal(creditFor(booking(), { ...ON, maxCreditPaise: '300000' }).reason, 'credits_off');

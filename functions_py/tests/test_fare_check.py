@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import fare_cache, fare_check
 from test_review import FakeTJ, REAL_SEARCH, REAL_REVIEW, KEY
-from test_booking_engine import booking
+from test_booking_engine import booking, pap
 
 T0 = 1_000_000.0
 
@@ -32,13 +32,14 @@ def test_first_check_spends_one_search_and_one_review_then_reuses_both():
     assert (tj.searches, tj.reviews) == (2, 3)
 
 
-def test_rise_and_drop_against_cost_at_payment():
+def test_rise_and_drop_against_the_price_at_payment():
     store, tj = fare_cache.MemoryStore(), FakeTJ(REAL_SEARCH, REAL_REVIEW)
-    rise = fare_check.check(booking(costAtPaymentPaise=1196950), store, "k", "u", clock_at(T0), tj)        # paid when cost was 11,969.50
-    assert rise["change"] == 1000 and rise["flyvoCoversIfBookedNow"] == 1000
-    drop = fare_check.check(booking(costAtPaymentPaise=1396950), store, "k", "u", clock_at(T0), tj)
+    rise = fare_check.check(booking(priceAtPayment=pap(11969.5)), store, "k", "u", clock_at(T0), tj)        # paid when TripJack was 11,969.50
+    assert rise["change"] == 1000 and rise["flyvoCoversIfBookedNow"] == 1000 and rise["flyvoResultIfBookedNow"] == -500
+    assert rise["paid"] == 12469.5 and rise["markupTotal"] == 500
+    drop = fare_check.check(booking(priceAtPayment=pap(13969.5)), store, "k", "u", clock_at(T0), tj)
     assert drop["change"] == -1000 and drop["flyvoCoversIfBookedNow"] == 0
-    unknown = booking(); unknown["engine"] = {}
+    unknown = booking(priceAtPayment=None)
     r = fare_check.check(unknown, store, "k", "u", clock_at(T0), tj)
     assert r["status"] == "ok" and "change" not in r and r["costAtPayment"] is None
 

@@ -1,0 +1,22 @@
+{
+  "about": "Shared examples for the Price at payment rules (GLOSSARY.md). functions_py/price_at_payment.py and functions/price-at-payment.js must give exactly these answers; both test suites read this file. Amounts are whole paise.",
+  "read": [
+    { "name": "valid record", "record": { "costPaise": 1296950, "markupPaise": 50000, "customerPricePaise": 1346950, "quoteId": "q1" }, "known": true },
+    { "name": "no markup is fine", "record": { "costPaise": 1296950, "markupPaise": 0, "customerPricePaise": 1296950 }, "known": true },
+    { "name": "missing", "record": null, "known": false },
+    { "name": "empty", "record": {}, "known": false },
+    { "name": "zero cost", "record": { "costPaise": 0, "markupPaise": 0, "customerPricePaise": 100 }, "known": false },
+    { "name": "rupees with decimals are not paise", "record": { "costPaise": 12969.5, "markupPaise": 500, "customerPricePaise": 13469.5 }, "known": false },
+    { "name": "negative markup", "record": { "costPaise": 1296950, "markupPaise": -1, "customerPricePaise": 1296949 }, "known": false },
+    { "name": "text amount", "record": { "costPaise": "1296950", "markupPaise": 50000, "customerPricePaise": 1346950 }, "known": false },
+    { "name": "true is not a number", "record": { "costPaise": true, "markupPaise": 50000, "customerPricePaise": 1346950 }, "known": false }
+  ],
+  "figures": [
+    { "name": "price rose by less than the markup", "pricePaise": { "costPaise": 1346950, "markupPaise": 50000, "customerPricePaise": 1396950 },
+      "bookedPaise": 1400000, "expect": { "priceRisePaise": 53050, "flyvisCoveredPaise": 53050, "customerSavingPaise": 53050, "flyvoResultPaise": -3050 } },
+    { "name": "no change", "pricePaise": { "costPaise": 1296950, "markupPaise": 50000, "customerPricePaise": 1346950 },
+      "bookedPaise": 1296950, "expect": { "priceRisePaise": 0, "flyvisCoveredPaise": 0, "customerSavingPaise": 0, "flyvoResultPaise": 50000 } },
+    { "name": "price dropped", "pricePaise": { "costPaise": 1296950, "markupPaise": 50000, "customerPricePaise": 1346950 },
+      "bookedPaise": 1200000, "expect": { "priceRisePaise": -96950, "flyvisCoveredPaise": 0, "customerSavingPaise": 0, "flyvoResultPaise": 146950 } }
+  ]
+}

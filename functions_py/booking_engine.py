@@ -2,8 +2,8 @@
 
 Agreed with Zaid (6 Nov 2026):
 - Book the exact flight the customer confirmed (lockedFare.fareKey) with the same baggage; Flyvo covers any rise.
-  (Zaid, 27 Nov 2026: the engine absorbs a rise since payment of at most ₹3,000 or 15% of TripJack's price at payment,
-  whichever is smaller; anything bigger, or an unknown price at payment, goes to the team. See `over_rise_cap`.)
+  (Zaid, 27 Nov 2026: Price at payment unknown = the team decides; the engine absorbs a Price rise of at most ₹3,000 or
+  15% of the Price at payment, whichever is smaller; anything bigger goes to the team. Rules in price_at_payment.py.)
 - Latest booking day: 14 days before departure. Paid within 14 days -> book at once.
   (Zaid, 25 Nov 2026: international 14 days before departure, domestic 7 days. Smart Booking is only sold
   21+ days out for international and 14+ days out for domestic; closer than that the booking is "instant".)
@@ -16,8 +16,8 @@ Agreed with Zaid (6 Nov 2026):
     "book_now" (default): book as soon as the booking is ready; the simple rule's advice is only recorded.
     "rule": wait with a simple rule (see `rule_advice`) until warnings or the 14-day deadline.
 - Far-out bookings (Zaid, 10 Nov 2026, option 3): more than 60 days before departure the engine watches once a week, in
-  either mode, and books at once on a warning sign or when TripJack's price has risen by the booking's markup (stop-loss;
-  unknown price at payment = book at once). From 60 days the normal mode above decides. Searches more than 60 days out
+  either mode, and books at once on a warning sign or when TripJack's price has risen by the booking's markup
+  (stop-loss). From 60 days the normal mode above decides. Searches more than 60 days out
   don't count against the ~70-search budget. Switch: system_settings/booking_engine.farOutWatch (default on).
 """
 from __future__ import annotations
@@ -25,6 +25,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
+
+import price_at_payment as pp
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -199,13 +201,19 @@ def far_out(lead: int, far_watch: bool = True) -> bool:
 
 
 def decide(booking: Dict[str, Any], flights: List[Dict[str, Any]], now: float, mode: str = "book_now",
-           far_watch: bool = True) -> Decision:
+           far_watch: bool = True, settings: Optional[Dict[str, Any]] = None) -> Decision:
+    """The whole booking decision: book, wait, or hand to the team ("attention"). What it returns is what happens;
+    the runner only re-checks the Price rise cap on TripJack's reviewed price just before booking.
+    booking["priceAtPayment"] is the team-only record (price_at_payment.py); settings = system_settings/booking_engine."""
     locked = booking.get("lockedFare") or {}
     engine = booking.get("engine") or {}
     history = list(engine.get("history") or [])
     party = party_size(booking)
     lead = lead_days(booking["travelDate"], now)
     obs, flight, fare = observe(flights, locked, party, now)
+    pap = pp.read(booking.get("priceAtPayment"))
+    if pap is None:   # Price at payment unknown: the team decides (Zaid, 27 Nov 2026)
+        return Decision("attention", [pp.UNKNOWN], None, obs)
 
     if not obs.found:
         misses = sum(1 for h in history[-3:] if not h.get("found"))
@@ -229,90 +237,27 @@ def decide(booking: Dict[str, Any], flights: List[Dict[str, Any]], now: float, m
     reasons += warning_signs(obs, history, party)
     if float(engine.get("looks") or 0) >= MAX_LOOKS_PER_BOOKING:
         reasons.append(f"Search budget for this booking reached (~{MAX_LOOKS_PER_BOOKING} searches)")
+    stop = pp.stop_loss_reason(pap, fare.get("total"))
     if far_out(lead, far_watch):
-        stop = stop_loss(engine.get("quote"), fare)
         if stop:
             reasons.append(stop)
-        if reasons:
-            return Decision("book", reasons, None, obs, fare, advice)
-        note = f"{lead} days to departure: watching weekly until {FAR_WATCH_DAYS} days before (books earlier only on a warning sign or the stop-loss)"
-        return Decision("wait", [note], next_check(lead, obs, now), obs, fare, {**advice, "wait": True, "note": note})
-    if mode != "rule":
+        if not reasons:
+            note = f"{lead} days to departure: watching weekly until {FAR_WATCH_DAYS} days before (books earlier only on a warning sign or the stop-loss)"
+            return Decision("wait", [note], next_check(lead, obs, now), obs, fare, {**advice, "wait": True, "note": note})
+    elif mode != "rule":
         reasons.append("Decision mode is 'book now' (the buy-or-wait model isn't validated for these routes yet)")
     else:
         if not advice["wait"]:
             reasons.append(advice["note"])
-        stop = stop_loss(engine.get("quote"), fare)
         if stop:
             reasons.append(stop)
 
-    if reasons:
-        return Decision("book", reasons, None, obs, fare, advice)
-    return Decision("wait", [advice["note"]], next_check(lead, obs, now), obs, fare, advice)
-
-
-def stop_loss(quote: Optional[Dict[str, Any]], fare: Optional[Dict[str, Any]]) -> Optional[str]:
-    """Waiting is only allowed while a rise since payment is still covered by this booking's markup (Zaid, 8 Nov 2026).
-    quote = engine.quote: TripJack's total cost and Flyvo's markup when the customer paid."""
-    q = quote or {}
-    if not q.get("ok") or not isinstance(q.get("costTotal"), (int, float)):
-        return "TripJack's price at payment is unknown, so a rise can't be measured: book now"
-    now_total = (fare or {}).get("total")
-    if not isinstance(now_total, (int, float)):
-        return None
-    rise = now_total - float(q["costTotal"])
-    cushion = float(q.get("markupTotal") or 0)
-    if rise > 0 and rise >= cushion:
-        return f"Stop-loss: TripJack's price is up ₹{rise:,.0f} since payment, using up the ₹{cushion:,.0f} markup: book now"
-    return None
-
-
-MAX_RISE_RUPEES = 3000    # the engine absorbs a rise since payment of at most this much per booking (Zaid, 27 Nov 2026) ...
-MAX_RISE_PERCENT = 15     # ... or this share of TripJack's price at payment, whichever is smaller
-
-
-def rise_limit(cost_total: float, settings: Optional[Dict[str, Any]] = None) -> float:
-    """The biggest rise in TripJack's price since payment the engine may absorb on its own, in rupees.
-    settings = system_settings/booking_engine (maxRiseRupees, maxRisePercent); missing or invalid values use the defaults."""
-    s = settings or {}
-    rupees = s.get("maxRiseRupees")
-    pct = s.get("maxRisePercent")
-    if not isinstance(rupees, (int, float)) or isinstance(rupees, bool) or rupees < 0:
-        rupees = MAX_RISE_RUPEES
-    if not isinstance(pct, (int, float)) or isinstance(pct, bool) or not 0 <= pct <= 100:
-        pct = MAX_RISE_PERCENT
-    return round(min(float(rupees), float(cost_total) * float(pct) / 100.0), 2)
-
-
-def over_rise_cap(quote: Optional[Dict[str, Any]], total: Any, settings: Optional[Dict[str, Any]] = None) -> Optional[str]:
-    """Why the engine must not book this fare on its own (the reason for the team), or None when it may.
-    Fails closed: if TripJack's price at payment or the price now is unknown, the rise can't be measured, so the team books."""
-    q = quote or {}
-    if not q.get("ok") or not isinstance(q.get("costTotal"), (int, float)):
-        return ("TripJack's price when the customer paid is unknown, so a price rise can't be measured. "
-                "Book it by hand if the fare is right.")
-    if not isinstance(total, (int, float)) or isinstance(total, bool):
-        return "TripJack's price right now is unknown. Book it by hand if the fare is right."
-    cost = float(q["costTotal"])
-    rise = round(float(total) - cost, 2)
-    limit = rise_limit(cost, settings)
-    if rise > limit:
-        return (f"TripJack's price is up ₹{rise:,.0f} since payment (₹{cost:,.0f} → ₹{float(total):,.0f}), more than the "
-                f"₹{limit:,.0f} the engine may absorb on its own. Book it by hand if Flyvo should cover it, or offer the "
-                f"customer the closest flight at no extra cost or a full refund.")
-    return None
-
-
-def price_change(quote: Optional[Dict[str, Any]], booked_total: float) -> Optional[Dict[str, float]]:
-    """What happened to TripJack's price between payment and booking (None when the cost at payment is unknown).
-    rise > 0: Flyvo covered it (the customer's price was locked = what the customer saved).
-    drop > 0: Flyvo booked for less (a share can become Flyvo Credits, worked out by functions/wallet.js)."""
-    q = quote or {}
-    if not q.get("ok") or not isinstance(q.get("costTotal"), (int, float)):
-        return None
-    change = round(float(booked_total) - float(q["costTotal"]), 2)
-    paid = float(q.get("priceTotal") or 0)
-    return {"change": change, "rise": max(0.0, change), "drop": max(0.0, -change), "margin": round(paid - float(booked_total), 2)}
+    if not reasons:
+        return Decision("wait", [advice["note"]], next_check(lead, obs, now), obs, fare, advice)
+    too_high = pp.cap_reason(pap, fare.get("total"), settings)
+    if too_high:   # a bigger rise than the engine may absorb: the team decides instead of booking
+        return Decision("attention", [too_high], None, obs, fare, advice)
+    return Decision("book", reasons, None, obs, fare, advice)
 
 
 def append_history(engine: Dict[str, Any], obs: Observation, note: str = "") -> List[Dict[str, Any]]:

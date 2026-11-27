@@ -21,6 +21,9 @@ service cloud.firestore {
       return isAdmin() && (get(adminDoc()).data.role in ['Super Admin', 'Lead Admin'] || get(adminDoc()).data.get('isOwner', false) == true);
     }
     // Direct field access (not .get) so list queries like where('userId','==',uid) can be proven safe.
+    function adminEngineKeys() {   // what the admin page may change on team/engine (pause, resume, approve, check again)
+      return ['paused', 'pausedBy', 'pausedAt', 'approvedAt', 'approvedBy', 'state', 'nextCheckAt', 'attention'];
+    }
     function owns(field) { return signedIn() && resource.data[field] == request.auth.uid; }
     function willOwn(field) { return signedIn() && request.resource.data.get(field, null) == request.auth.uid; }
     function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
@@ -62,11 +65,22 @@ service cloud.firestore {
     }
 
     // Flight bookings: customers create and read their own; only admins change them.
+    // Customers can read their whole booking, so it must never carry the Markup or TripJack's price (GLOSSARY.md):
+    // those live in team/money and team/engine below, which only admins can read and only the server can write.
     // Fields only the team or the server may set. A customer can't create a booking that is already
     // "booked", "paid" or carries a booked fare (credits are worked out from these).
+    // (pnr is left out here: checkout creates a booking with pnr "", which the create rules require to stay empty.)
     function protectedBookingKeys() {
-      return ['paymentVerified', 'bookedFare', 'bookedFarePaise', 'flyvisCovered', 'bookedAt', 'bookedBy', 'ticketNumber', 'adminNotes', 'history', 'messages',
-              'engine', 'costAtPaymentPaise'];   // booking engine's record + TripJack cost at payment (credits use it), 8 Nov 2026
+      return serverOnlyBookingKeys().removeAll(['pnr']).concat(['adminNotes', 'history', 'messages']);
+    }
+    // Fields only the server writes (27 Nov 2026): the payment confirmation (walletVerifyPayment) and the ticket and
+    // money fields of "Booked" (markBooked or the booking engine). Admins go through those functions, not the browser.
+    function serverOnlyBookingKeys() {
+      return ['paymentVerified', 'pnr', 'ticketNumber', 'bookedFare', 'bookedFarePaise', 'flyvisCovered', 'customerSavingPaise',
+              'bookedAt', 'bookedBy', 'ticketEmail', 'engine', 'costAtPaymentPaise', 'priceAtPayment'];
+    }
+    function becomesBooked() {
+      return request.resource.data.get('status', '') == 'Booked' && (resource == null || resource.data.get('status', '') != 'Booked');
     }
     match /flight_bookings/{id} {
       allow read: if owns('userId') || isAdmin();
@@ -75,10 +89,25 @@ service cloud.firestore {
                         && request.resource.data.get('pnr', '') == ''
                         && request.resource.data.get('ticketingStatus', 'Pending') == 'Pending'
                         && !request.resource.data.keys().hasAny(protectedBookingKeys()))
-                    || (isAdmin() && !request.resource.data.keys().hasAny(['paymentVerified']));
-      // Admins edit bookings, but payment confirmation only comes from the server (walletVerifyPayment).
-      allow update: if isAdmin() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['paymentVerified']);
+                    || (isAdmin() && !request.resource.data.keys().hasAny(serverOnlyBookingKeys().removeAll(['pnr']))
+                        && request.resource.data.get('pnr', '') == ''
+                        && request.resource.data.get('status', '') != 'Booked');
+      // Admins edit bookings (notes, messages, cancelling), but never the payment confirmation or the "Booked" fields.
+      allow update: if isAdmin() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOnlyBookingKeys())
+                    && !becomesBooked();
       allow delete: if false;
+      // Team-only records (27 Nov 2026): money = the Price at payment and the booked figures (server only);
+      // engine = the booking engine's working record. Admins may only pause, resume, approve or retry the engine.
+      match /team/{doc} {
+        allow read: if isAdmin();
+        allow create: if doc == 'engine' && isAdmin() && request.resource.data.keys().hasOnly(adminEngineKeys())
+                      && request.resource.data.get('state', 'watching') == 'watching';
+        allow update: if doc == 'engine' && isAdmin()
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(adminEngineKeys())
+                      && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['state'])
+                          || request.resource.data.state == 'watching');
+        allow delete: if false;
+      }
       // "Check current fare" results (TripJack's price, written by the server): admins only, never the customer.
       match /fare_checks/{checkId} { allow read: if isAdmin(); allow write: if false; }
     }
@@ -161,6 +190,10 @@ service cloud.firestore {
     match /system_settings/{id}      { allow read, write: if isAdmin(); }
     // Log of team alert emails (written by the server only); the admin Settings page shows the latest.
     match /alert_log/{id}            { allow read: if isAdmin(); allow write: if false; }
+
+    // Admin listeners across every booking's team records (the "needs you" alert and the "Engine paused" label in
+    // js/admin-app.js query collectionGroup('team')). Reading only: writes follow flight_bookings/{id}/team/{doc} above.
+    match /{path=**}/team/{doc} { allow read: if isAdmin(); }
 
     // Everything else is closed.
     match /{document=**} { allow read, write: if false; }

@@ -13,6 +13,7 @@ from typing import Any, Callable, Dict, Optional
 
 import booking_engine as be
 import fare_cache
+import price_at_payment as pp
 import tripjack
 
 FARE_CHECK_MAX_AGE_S = 3600
@@ -82,12 +83,14 @@ def check(b: Dict[str, Any], store, api_key: str, base_url: str, clock: Callable
         if data and data.get("key") == locked["fareKey"] and _num((data.get("fare") or {}).get("total")):
             out.update({"costTotal": _num(data["fare"]["total"]), "costPerAdult": _num(data["fare"].get("perAdult")), "confirmed": True, "checkedAt": at})
 
-    # compare with what Flyvo's cost was when the customer paid
-    paise = b.get("costAtPaymentPaise")
-    cost_then = paise / 100 if isinstance(paise, int) and not isinstance(paise, bool) and paise > 0 else _num(((b.get("engine") or {}).get("quote") or {}).get("costTotal"))
-    markup = _num(((b.get("engine") or {}).get("quote") or {}).get("markupTotal"))
-    out.update({"costAtPayment": cost_then, "markupTotal": markup, "paid": _num(b.get("fareSecured") or b.get("amount"))})
-    if cost_then is not None and out["costTotal"] is not None:
-        out["change"] = round(out["costTotal"] - cost_then, 2)               # + = TripJack is now dearer than when the customer paid
-        out["flyvoCoversIfBookedNow"] = round(max(0.0, out["change"]), 2)
+    # compare with the Price at payment (b is the booking merged with its team/money record; see main.checkBookingFare)
+    pap = pp.read(b.get("priceAtPayment"))
+    out.update({"costAtPayment": pap.cost_paise / 100 if pap else None, "markupTotal": pap.markup_paise / 100 if pap else None,
+                "paid": pap.customer_price_paise / 100 if pap else None})
+    now_paise = pp.to_paise(out["costTotal"])
+    if pap and now_paise is not None:
+        f = pp.figures(pap, now_paise)
+        out["change"] = f["priceRisePaise"] / 100               # + = TripJack is now dearer than when the customer paid
+        out["flyvoCoversIfBookedNow"] = f["flyvisCoveredPaise"] / 100
+        out["flyvoResultIfBookedNow"] = f["flyvoResultPaise"] / 100
     return out

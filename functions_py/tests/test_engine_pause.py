@@ -8,7 +8,7 @@ NOW = ts("2026-10-10")
 
 
 def test_paused_booking_is_not_searched_or_booked():
-    docs = {"b1": booking(engine={"paused": True, "pausedBy": "zaid@x.com", "quote": {"ok": True, "costTotal": 12969.5, "markupTotal": 500, "priceTotal": 13469.5}})}
+    docs = {"b1": booking(engine={"paused": True, "pausedBy": "zaid@x.com"})}
     tj = FakeTJ()
     r, _ = runner(docs, {**ON, "approvalsRequired": 0}, NOW, tj)
     out = r.run()
@@ -18,7 +18,7 @@ def test_paused_booking_is_not_searched_or_booked():
 
 
 def test_resumed_booking_is_booked_again():
-    docs = {"b1": booking(engine={"paused": True, "quote": {"ok": True, "costTotal": 12969.5, "markupTotal": 500, "priceTotal": 13469.5}})}
+    docs = {"b1": booking(engine={"paused": True})}
     tj = FakeTJ()
     r, clock = runner(docs, {**ON, "approvalsRequired": 0}, NOW, tj)
     r.run()
@@ -30,7 +30,7 @@ def test_resumed_booking_is_booked_again():
 
 def test_pause_during_a_run_stops_the_book_call():
     """The admin clicks Pause after the run loaded its list but before the TripJack book call."""
-    docs = {"b1": booking(engine={"quote": {"ok": True, "costTotal": 12969.5, "markupTotal": 500, "priceTotal": 13469.5}})}
+    docs = {"b1": booking(engine={})}
 
     class PausingTJ(FakeTJ):
         def review(self, key, price_id, base_url=None):
@@ -47,7 +47,7 @@ def test_pause_during_a_run_stops_the_book_call():
 
 
 def test_switching_the_engine_off_during_a_run_stops_the_book_call():
-    docs = {"b1": booking(engine={"quote": {"ok": True, "costTotal": 12969.5, "markupTotal": 500, "priceTotal": 13469.5}})}
+    docs = {"b1": booking(engine={})}
     store_holder = {}
 
     class OffTJ(FakeTJ):
@@ -65,8 +65,7 @@ def test_switching_the_engine_off_during_a_run_stops_the_book_call():
 
 def test_engine_off_still_collects_the_pnr_of_a_ticket_already_placed():
     docs = {"b1": booking(engine={"state": "awaiting_pnr", "tripjackBookingId": "TJS100000000001", "bookedTotal": 12969.5,
-                                  "bookedAtTs": NOW, "nextCheckAt": NOW - 1,
-                                  "quote": {"ok": True, "costTotal": 12969.5, "markupTotal": 500, "priceTotal": 13469.5}})}
+                                  "bookedAtTs": NOW, "nextCheckAt": NOW - 1})}
     tj = FakeTJ()
     r, _ = runner(docs, {"enabled": False}, NOW + 3600, tj)
     out = r.run()
@@ -77,8 +76,7 @@ def test_engine_off_still_collects_the_pnr_of_a_ticket_already_placed():
 
 def test_paused_booking_with_a_ticket_already_placed_still_gets_its_pnr():
     docs = {"b1": booking(engine={"paused": True, "state": "awaiting_pnr", "tripjackBookingId": "TJS100000000001", "bookedTotal": 12969.5,
-                                  "bookedAtTs": NOW, "nextCheckAt": NOW - 1,
-                                  "quote": {"ok": True, "costTotal": 12969.5, "markupTotal": 500, "priceTotal": 13469.5}})}
+                                  "bookedAtTs": NOW, "nextCheckAt": NOW - 1})}
     tj = FakeTJ()
     r, _ = runner(docs, ON, NOW + 3600, tj)
     r.run()

@@ -56,6 +56,14 @@
     } catch (e) { console.warn('Customer document:', e); out.innerHTML = `<p class="muted">Couldn’t open this document (${esc(e.code || 'error')}).</p>`; return false; }
   }
   const rs = paise => (Number.isSafeInteger(paise) ? '₹' + (paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '—');
+  /** A booking's team-only records (flight_bookings/{id}/team/money and /engine): admins read them, customers never can. */
+  async function teamOf(id) {
+    const col = db().collection('flight_bookings').doc(id).collection('team');
+    try {
+      const [m, e] = await Promise.all([col.doc('money').get(), col.doc('engine').get()]);
+      return { money: m.exists ? m.data() : {}, engine: e.exists ? e.data() : {} };
+    } catch (err) { return { money: {}, engine: {}, error: err.code || 'error' }; }
+  }
   /** Calls a Cloud Function (money actions never write from the browser). */
   async function call(name, data) {
     try { return (await firebase.app().functions('asia-south1').httpsCallable(name)(data)).data; }
@@ -93,7 +101,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) closeDrawer(); });
 
   /* ================= live data ================= */
-  const S = { bookings: [], arrival: [], visaapps: [], visaappsReady: false, visas: null, users: null, team: null, alerts: null, bookingsReady: false, arrivalReady: false };
+  const S = { enginePaused: new Set(), bookings: [], arrival: [], visaapps: [], visaappsReady: false, visas: null, users: null, team: null, alerts: null, bookingsReady: false, arrivalReady: false };
 
   const isCancelled = b => /cancel|void/i.test(`${b.status || ''} ${b.ticketingStatus || ''}`);
   const isBooked = b => !isCancelled(b) && !!b.pnr && /^(booked|confirmed|issued|ticketed)$/i.test(b.status || b.ticketingStatus || '');
@@ -120,7 +128,7 @@
 
   /* New-item alerts while the admin is open: a message at the top, and the tab title shows how many arrived while you were away.
      The first snapshot of each list is the existing data, so only later arrivals count. */
-  const baseTitle = document.title; let unseen = 0; const seenFirst = {}, engineWas = {};
+  const baseTitle = document.title; let unseen = 0; const seenFirst = {};
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { unseen = 0; document.title = baseTitle; } });
   function ping(msg) { toast(msg); if (document.hidden) { unseen++; document.title = `(${unseen}) ${baseTitle}`; } }
   function watchNew(snap, key, textFor) {
@@ -128,10 +136,6 @@
       const first = !seenFirst[key]; seenFirst[key] = true;
       snap.docChanges().forEach(c => {
         const d = c.doc.data();
-        if (key === 'bookings') {
-          const st = d.engine && d.engine.state, was = engineWas[c.doc.id]; engineWas[c.doc.id] = st;
-          if (!first && c.type === 'modified' && st === 'needs_attention' && was !== 'needs_attention') ping(`A booking needs you: ${routeOf(d)}`);
-        }
         if (!first && c.type === 'added' && !c.doc.metadata.hasPendingWrites) ping(textFor(d));
       });
     } catch (e) { }
@@ -143,6 +147,19 @@
       S.bookings = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       S.bookingsReady = true; counts(); rerender(['today', 'bookings', 'fare', 'customers']);
     }, e => { S.bookingsReady = true; S.bookingsError = e.code; rerender(['today', 'bookings', 'fare']); });
+    // Bookings whose engine an admin paused (team/engine.paused), for the "Engine paused" label in the list.
+    db().collectionGroup('team').where('paused', '==', true).onSnapshot(snap => {
+      S.enginePaused = new Set(snap.docs.map(d => d.ref.parent.parent.id)); rerender(['bookings']);
+    }, () => { });
+    // "A booking needs you": the engine's state is on the team-only record (flight_bookings/{id}/team/engine).
+    db().collectionGroup('team').where('state', '==', 'needs_attention').onSnapshot(snap => {
+      const first = !seenFirst.attention; seenFirst.attention = true;
+      snap.docChanges().forEach(c => {
+        if (first || c.type !== 'added') return;
+        const bk = S.bookings.find(x => x.id === c.doc.ref.parent.parent.id);
+        ping(`A booking needs you: ${bk ? routeOf(bk) : 'open Bookings'}`);
+      });
+    }, () => { });
     db().collection('arrival_cards').onSnapshot(snap => {
       watchNew(snap, 'arrival', d => `New arrival card${d.country ? ': ' + d.country : ''}`);
       S.arrival = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
@@ -278,19 +295,22 @@
       main().innerHTML = pageHead('Trips', 'Bookings', 'Customers pay today’s fare. Book the ticket at the best moment, then enter the real PNR here.') + `
         <div class="toolbar"><div class="search">${ICON.search}<input id="b-q" type="search" placeholder="Search name, email, route, PNR, booking ID" value="${esc(bQuery)}" aria-label="Search bookings"></div>
         <div class="chips">${chip('waiting', 'Awaiting booking')}${chip('booked', 'Booked')}${chip('cancelled', 'Cancelled')}${chip('all', 'All')}</div></div>
-        <section class="card">${!S.bookingsReady ? '<div class="loading">Loading bookings…</div>' : S.bookingsError ? `<div class="pad">${denied(S.bookingsError)}</div>` : rows.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>Customer</th><th>Route</th><th>Travel date</th><th class="num">Paid</th><th class="hide-sm">PNR</th><th>Status</th></tr></thead><tbody>${rows.map(b => { const s = bStatus(b); return `<tr tabindex="0" data-open="${esc(b.id)}"><td><span class="strong">${esc(b.customer || b.passengerName || '—')}</span><small>${esc(b.email || b.id)}</small></td><td>${esc(routeOf(b))}<small>${esc([b.airline, b.flightNumber].filter(Boolean).join(' ') || `${paxOf(b)} traveller${paxOf(b) > 1 ? 's' : ''}`)}</small></td><td>${day(b.travelDate)}</td><td class="num">${inr(paidOf(b))}</td><td class="hide-sm mono">${esc(b.pnr || '—')}</td><td><span class="pill ${s.cls}">${s.text}</span>${s.key === 'waiting' && b.engine && b.engine.paused ? ' <span class="pill bad">Engine paused</span>' : ''}</td></tr>`; }).join('')}</tbody></table></div>` : empty(S.bookings.length ? 'No bookings match' : 'No bookings yet', S.bookings.length ? 'Try another filter or search.' : 'When a customer completes checkout, the booking appears here.')}</section>`;
+        <section class="card">${!S.bookingsReady ? '<div class="loading">Loading bookings…</div>' : S.bookingsError ? `<div class="pad">${denied(S.bookingsError)}</div>` : rows.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>Customer</th><th>Route</th><th>Travel date</th><th class="num">Paid</th><th class="hide-sm">PNR</th><th>Status</th></tr></thead><tbody>${rows.map(b => { const s = bStatus(b); return `<tr tabindex="0" data-open="${esc(b.id)}"><td><span class="strong">${esc(b.customer || b.passengerName || '—')}</span><small>${esc(b.email || b.id)}</small></td><td>${esc(routeOf(b))}<small>${esc([b.airline, b.flightNumber].filter(Boolean).join(' ') || `${paxOf(b)} traveller${paxOf(b) > 1 ? 's' : ''}`)}</small></td><td>${day(b.travelDate)}</td><td class="num">${inr(paidOf(b))}</td><td class="hide-sm mono">${esc(b.pnr || '—')}</td><td><span class="pill ${s.cls}">${s.text}</span>${s.key === 'waiting' && S.enginePaused.has(b.id) ? ' <span class="pill bad">Engine paused</span>' : ''}</td></tr>`; }).join('')}</tbody></table></div>` : empty(S.bookings.length ? 'No bookings match' : 'No bookings yet', S.bookings.length ? 'Try another filter or search.' : 'When a customer completes checkout, the booking appears here.')}</section>`;
       $('#b-q').addEventListener('input', e => { bQuery = e.target.value; const pos = e.target.selectionStart; this.render(''); const i = $('#b-q'); i.focus(); i.setSelectionRange(pos, pos); });
       $$('[data-filter]').forEach(c => c.addEventListener('click', () => { bFilter = c.dataset.filter; this.render(''); }));
       $$('[data-open]').forEach(r => { const go = () => location.hash = `bookings/${encodeURIComponent(r.dataset.open)}`; r.addEventListener('click', go); r.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); });
       if (id) this.open(id); else if (!keepDrawer) closeDrawer(true);
     },
-    open(id) {
+    async open(id) {
       const b = S.bookings.find(x => x.id === id);
       if (!b) { if (S.bookingsReady) toast('That booking wasn’t found.', true); return; }
-      const s = bStatus(b), ref = db().collection('flight_bookings').doc(b.id), paid = paidOf(b), booked = num(b.bookedFare);
-      // TripJack's price when the customer paid (written by the booking engine from the fare check); the markup is Flyvo's margin
-      const costAt = Number.isFinite(b.costAtPaymentPaise) ? b.costAtPaymentPaise / 100 : null, q = b.engine?.quote || {};
-      const cover = booked ? Math.max(0, booked - (costAt ?? paid)) : 0;
+      const s = bStatus(b), ref = db().collection('flight_bookings').doc(b.id), paid = paidOf(b);
+      // Team-only record (flight_bookings/{id}/team/money, written by the server): the Price at payment and the booked
+      // figures. Customers can read their booking, so these never sit on it (GLOSSARY.md).
+      const team = await teamOf(b.id), money = team.money;
+      const P = v => (Number.isSafeInteger(v) ? v / 100 : null);
+      const price = money.priceAtPayment && Number.isSafeInteger(money.priceAtPayment.costPaise) ? money.priceAtPayment : null;
+      const costAt = price ? P(price.costPaise) : null, booked = P(money.bookedFarePaise), cover = P(money.flyvisCoveredPaise) || 0;
       const pax = arr(b.passengerList).length ? arr(b.passengerList) : [{ name: b.passengerName || b.customer, passportNumber: b.passportNumber, passportExpiry: b.passportExpiry, nationality: b.nationality }];
       const first = String(b.customer || b.passengerName || '').split(' ')[0];
       const msg = s.key === 'booked'
@@ -305,8 +325,8 @@
           <div><small>Customer paid</small><b>${inr(paid)}</b></div>
           <div><small>We booked at</small><b>${booked ? inr(booked) : '—'}</b></div>
           <div class="${cover ? 'cover' : ''}"><small>Flyvo covered</small><b>${booked ? inr(cover) : '—'}</b></div>
-        </div>${(sb => sb ? `<dl class="kv" style="margin-top:12px"><div><dt>Booking type</dt><dd>${sb.applies ? `Smart Booking · book by ${num(sb.bookByDays) || '—'} days before departure` : 'Book now (booked straight after payment)'}</dd></div>${sb.applies ? `<div><dt>Smart Booking fee</dt><dd>${inr(num(sb.fee))} <span class="muted">(on top of the fare; never part of a saving)</span></dd></div><div><dt>Savings share</dt><dd>${b.airType === 'Domestic' ? '100%' : '80%'} as Flyvo Credits</dd></div>` : ''}<div><dt>Total charged</dt><dd>${inr(num(b.amount))}</dd></div></dl>` : '')(b.smartBooking)}${costAt !== null ? `<dl class="kv" style="margin-top:12px"><div><dt>Airline price when paid</dt><dd>${inr(costAt)}</dd></div><div><dt>Markup</dt><dd>${inr(q.markupTotal || 0) === '—' ? '₹0' : inr(q.markupTotal || 0)}</dd></div>${booked ? `<div><dt>Price change</dt><dd>${booked > costAt ? `up ${inr(booked - costAt)} (Flyvo covered)` : booked < costAt ? `down ${inr(costAt - booked)} (credits share comes from this)` : 'none'}</dd></div><div><dt>Flyvo margin</dt><dd>${inr(paid - booked)}</dd></div>` : ''}</dl>`
-          : (q.ok === false ? `<p class="muted" style="margin:10px 0 0">Airline price at payment unknown (${esc(q.reason || '')}); no automatic credits for this booking.</p>` : '')}${booked && costAt === null && booked < paid ? `<p class="muted" style="margin:10px 0 0">Booked ${inr(paid - booked)} below the fare the customer paid.</p>` : ''}</div>
+        </div>${(sb => sb ? `<dl class="kv" style="margin-top:12px"><div><dt>Booking type</dt><dd>${sb.applies ? `Smart Booking · book by ${num(sb.bookByDays) || '—'} days before departure` : 'Book now (booked straight after payment)'}</dd></div>${sb.applies ? `<div><dt>Smart Booking fee</dt><dd>${inr(num(sb.fee))} <span class="muted">(on top of the fare; never part of a saving)</span></dd></div><div><dt>Savings share</dt><dd>${b.airType === 'Domestic' ? '100%' : '80%'} as Flyvo Credits</dd></div>` : ''}<div><dt>Total charged</dt><dd>${inr(num(b.amount))}</dd></div></dl>` : '')(b.smartBooking)}${costAt !== null ? `<dl class="kv" style="margin-top:12px"><div><dt>Airline price when paid</dt><dd>${inr(costAt)}</dd></div><div><dt>Markup</dt><dd>${inr(P(price.markupPaise)) === '—' ? '₹0' : inr(P(price.markupPaise))}</dd></div>${booked ? `<div><dt>Price change</dt><dd>${money.priceRisePaise > 0 ? `up ${inr(P(money.priceRisePaise))} (Flyvo covered)` : money.priceRisePaise < 0 ? `down ${inr(-P(money.priceRisePaise))} (credits share comes from this)` : 'none'}</dd></div><div><dt>Flyvo’s result</dt><dd>${inr(P(money.flyvoResultPaise))}</dd></div>` : ''}</dl>`
+          : `<p class="muted" style="margin:10px 0 0">Airline price at payment unknown${money.priceAtPaymentProblem ? ` (${esc(money.priceAtPaymentProblem)})` : team.error ? ` (couldn’t load: ${esc(team.error)})` : b.paymentVerified ? '' : ' until the payment is confirmed'}: the engine won’t book it and there are no automatic credits.</p>`}</div>
 
         <div class="sec" id="bk-engine"></div>
 
@@ -321,7 +341,7 @@
             <div class="f"><label for="bk-flight">Flight number</label><input id="bk-flight" value="${esc(b.flightNumber || '')}" placeholder="e.g. 6E 1477"></div>
             <div class="f"><label for="bk-pnr">PNR</label><input id="bk-pnr" class="mono" value="${esc(b.pnr || '')}" maxlength="10" placeholder="6 letters/numbers" style="text-transform:uppercase"></div>
             <div class="f"><label for="bk-ticket">Ticket number(s)</label><input id="bk-ticket" class="mono" value="${esc(b.ticketNumber || '')}" placeholder="optional"></div>
-            <div class="f full"><label for="bk-fare">Total we paid the airline (₹)</label><input id="bk-fare" inputmode="numeric" value="${booked || ''}" placeholder="e.g. 13450"><p class="hint">${costAt !== null ? `If it’s more than the airline price when the customer paid (${inr(costAt)}), the difference is what Flyvo covers.` : 'If it’s more than the customer paid, the difference is what Flyvo covers.'}</p></div>
+            <div class="f full"><label for="bk-fare">Total we paid the airline (₹)</label><input id="bk-fare" inputmode="numeric" value="${booked || ''}" placeholder="e.g. 13450"><p class="hint">${costAt !== null ? `If it’s more than the airline price when the customer paid (${inr(costAt)}), the difference is what Flyvo covers. The server works it out when you save.` : 'The airline price at payment is unknown, so Flyvo covered can’t be worked out for this booking.'}</p></div>
           </div>
           <div class="actions" style="margin-top:12px"><button type="button" class="btn btn-dark" id="bk-save">${s.key === 'booked' ? 'Update ticket' : 'Mark as booked'}</button>${s.key !== 'cancelled' ? '<button type="button" class="btn btn-danger btn-sm" id="bk-cancel">Cancel booking</button>' : ''}</div>
         </div>
@@ -341,11 +361,13 @@
         const pnr = $('#bk-pnr', body).value.trim().toUpperCase(), fare = num($('#bk-fare', body).value);
         if (!/^[A-Z0-9]{5,8}$/.test(pnr)) return toast('Enter the PNR from the airline (5–8 letters and numbers).', true);
         if (!fare) return toast('Enter what we paid the airline.', true);
-        const covered = Math.max(0, fare - (costAt ?? paid));
-        const upd = { status: 'Booked', ticketingStatus: 'Issued', pnr, ticketNumber: $('#bk-ticket', body).value.trim(), airline: $('#bk-airline', body).value.trim(), flightNumber: $('#bk-flight', body).value.trim(), bookedFare: fare, bookedFarePaise: Math.round(fare * 100), flyvisCovered: covered, bookedAt: b.bookedAt || nowIso(), bookedBy: b.bookedBy || me(), statusDetail: 'Ticket booked by Flyvo.' };
+        const btn = $('#bk-save', body); btn.disabled = true;
         willRefresh();
-        try { await ref.update({ ...upd, history: union(histEntry(`${s.key === 'booked' ? 'Ticket details updated' : 'Booked'}: PNR ${pnr}, paid airline ${inr(fare)}${covered ? `, Flyvo covered ${inr(covered)}` : ''}`)) }); audit(s.key === 'booked' ? 'booking.ticket_update' : 'booking.booked', b.id, { pnr, fare, covered }); toast('Saved. The customer now sees this as booked.'); }
-        catch (e) { failed(e, 'The booking'); }
+        // The server saves the ticket and works out Flyvo covered and the Customer saving (functions/booking-ops.js markBooked).
+        try {
+          const r = await call('markBooked', { bookingId: b.id, pnr, ticketNumber: $('#bk-ticket', body).value.trim(), airline: $('#bk-airline', body).value.trim(), flightNumber: $('#bk-flight', body).value.trim(), bookedFareRupees: fare });
+          toast(r.flyvisCoveredPaise ? `Saved. Flyvo covered ${rs(r.flyvisCoveredPaise)}. The customer now sees this as booked.` : 'Saved. The customer now sees this as booked.');
+        } catch (e) { toast(e.message, true); btn.disabled = false; }
       });
       const cancel = $('#bk-cancel', body);
       if (cancel) cancel.addEventListener('click', async () => {
@@ -356,8 +378,8 @@
       });
       $('#bk-notes-save', body).addEventListener('click', async () => { try { await ref.update({ adminNotes: $('#bk-notes', body).value.trim() }); audit('booking.notes', b.id); toast('Notes saved.'); } catch (e) { failed(e, 'Notes'); } });
       wireComposer(body, 'bk', b.email, b.phone, ref, 'booking', `${routeOf(b)} · ${b.customer || ''}`);
-      this.payment(b, body);
-      this.engine(b, body);
+      this.payment(b, body, money);
+      this.engine(b, body, team.engine);
       this.fare(b, body);
     },
     /* "Check current fare" (functions_py/fare_check.py): TripJack's price for the exact flight and fare the customer locked.
@@ -404,9 +426,12 @@
       });
     },
     /* Step 5 booking engine (functions_py/booking_runner.py): its state for this booking and the "Book now" approval. */
-    engine(b, body) {
+    engine(b, body, engineRec) {
       const box = $('#bk-engine', body); if (!box) return;
-      const e = b.engine || {}, lf = b.lockedFare, ref = db().collection('flight_bookings').doc(b.id);
+      const e = engineRec || {}, lf = b.lockedFare, ref = db().collection('flight_bookings').doc(b.id);
+      // The engine's record is team-only (team/engine); the booking's history line (customer-readable) carries no prices.
+      const eref = ref.collection('team').doc('engine');
+      const engineWrite = async (fields, historyText) => { const batch = db().batch(); batch.set(eref, fields, { merge: true }); batch.update(ref, { history: union(histEntry(historyText)) }); await batch.commit(); };
       const at = t => t ? new Date(Number(t) * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
       const reasons = r => arr(r).length ? `<ul style="margin:6px 0 0;padding-left:18px">${arr(r).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
       const fareLine = lf ? `${esc(arr(lf.flightNumbers).join(' + ') || lf.fareKey || '')} · ${esc(lf.fareName || 'fare')}${lf.checkinKg != null ? ` · check-in ${esc(lf.checkinKg)} kg` : ''} · confirmed ${esc(day(lf.confirmedAt))}` : '';
@@ -418,8 +443,11 @@
       else if (!e.state) html += `<p class="muted">Locked fare: ${fareLine}</p><p class="muted">The engine picks this up on its next run (every 15 minutes) once the payment is confirmed and the engine is switched on (Fare watch page).</p>`;
       else if (e.state === 'watching') html += `<div class="note info">Watching. Next check ${at(e.nextCheckAt)} · book by ${esc(day(e.bookBy))} at the latest · ${Math.round(num(e.looks) * 10) / 10} searches so far.</div><p class="muted" style="margin:8px 0 0">${fareLine}</p>${e.decision ? `<p style="margin:8px 0 0">Last decision: wait.${reasons(e.decision.reasons)}</p>` : ''}${modelLine}${histTable}`;
       else if (e.state === 'awaiting_approval') {
-        const p = e.pending || {}, paid = paidOf(b), cover = Math.max(0, num(p.total) - paid);
-        html += `<div class="note ${e.approvedAt ? 'ok' : 'info'}"><b>${e.approvedAt ? 'Approved: booking within 15 minutes.' : 'Ready to book. Your approval is needed.'}</b><br>${esc(arr(lf.flightNumbers).join(' + '))} · ${esc(p.fareName || '')} · ${inr(p.perTraveller)} × ${esc(p.party || 1)} = <b>${inr(p.total)}</b> · customer paid ${inr(paid)}${cover ? ` · <b>Flyvo covers ${inr(cover)}</b>` : ''}${p.seats != null ? ` · ${esc(p.seats)} seats at this fare` : ''} · checked ${at(p.at)}</div>${e.decision ? `<p style="margin:8px 0 0">Why now:${reasons(e.decision.reasons)}</p>` : ''}${modelLine}
+        // "If booked now" figures come from the engine, worked out from the Price at payment (price_at_payment.py)
+        const p = e.pending || {}, nowF = p.ifBookedNow || {}, rise = nowF.priceRisePaise, result = nowF.flyvoResultPaise;
+        const riseLine = Number.isSafeInteger(rise) ? (rise > 0 ? ` · TripJack is up <b>${rs(rise)}</b> since payment (Flyvo covers this)` : rise < 0 ? ` · TripJack is down ${rs(-rise)} since payment` : ' · same as at payment') : '';
+        const resultLine = Number.isSafeInteger(result) ? ` · Flyvo’s result on this booking: <b>${result < 0 ? '−' + rs(-result) : rs(result)}</b>` : '';
+        html += `<div class="note ${e.approvedAt ? 'ok' : 'info'}"><b>${e.approvedAt ? 'Approved: booking within 15 minutes.' : 'Ready to book. Your approval is needed.'}</b><br>${esc(arr(lf.flightNumbers).join(' + '))} · ${esc(p.fareName || '')} · ${inr(p.perTraveller)} × ${esc(p.party || 1)} = <b>${inr(p.total)}</b>${riseLine}${resultLine}${p.seats != null ? ` · ${esc(p.seats)} seats at this fare` : ''} · checked ${at(p.at)}</div>${e.decision ? `<p style="margin:8px 0 0">Why now:${reasons(e.decision.reasons)}</p>` : ''}${modelLine}
           ${e.approvedAt ? '' : '<div class="actions" style="margin-top:10px"><button type="button" class="btn btn-dark" id="eng-approve">Book now</button><span class="muted" style="align-self:center">The engine re-checks the fare with TripJack and books this exact flight.</span></div>'}${histTable}`;
       }
       else if (e.state === 'booking' || e.state === 'awaiting_pnr') html += `<div class="note info">Booked with TripJack${e.tripjackBookingId ? ` (<span class="mono">${esc(e.tripjackBookingId)}</span>)` : ''} for ${inr(e.bookedTotal)}. Waiting for the airline PNR; it appears here and the booking switches to Booked automatically.</div>`;
@@ -435,34 +463,35 @@
       const pauseBtn = $('#eng-pause', box), resumeBtn = $('#eng-resume', box);
       if (pauseBtn) pauseBtn.addEventListener('click', async () => {
         pauseBtn.disabled = true; pauseBtn.textContent = 'Pausing…'; willRefresh();
-        try { await ref.update({ 'engine.paused': true, 'engine.pausedBy': me(), 'engine.pausedAt': Date.now() / 1000, history: union(histEntry('Booking engine paused for this booking')) }); audit('booking.engine_pause', b.id); toast('Paused. The engine will not check or book this booking.'); }
+        try { await engineWrite({ paused: true, pausedBy: me(), pausedAt: Date.now() / 1000 }, 'Booking engine paused for this booking'); audit('booking.engine_pause', b.id); toast('Paused. The engine will not check or book this booking.'); }
         catch (err) { failed(err, 'The pause'); pauseBtn.disabled = false; pauseBtn.textContent = 'Pause the engine for this booking'; }
       });
       if (resumeBtn) resumeBtn.addEventListener('click', async () => {
         resumeBtn.disabled = true; resumeBtn.textContent = 'Resuming…'; willRefresh();
-        try { await ref.update({ 'engine.paused': false, 'engine.nextCheckAt': 0, history: union(histEntry('Booking engine resumed for this booking')) }); audit('booking.engine_resume', b.id); toast('Resumed. The engine checks it within 15 minutes.'); }
+        try { await engineWrite({ paused: false, nextCheckAt: 0 }, 'Booking engine resumed for this booking'); audit('booking.engine_resume', b.id); toast('Resumed. The engine checks it within 15 minutes.'); }
         catch (err) { failed(err, 'Resuming'); resumeBtn.disabled = false; resumeBtn.textContent = 'Resume the engine for this booking'; }
       });
       const approve = $('#eng-approve', box);
       if (approve) approve.addEventListener('click', async () => {
         approve.disabled = true; approve.textContent = 'Approving…'; willRefresh();
-        try { await ref.update({ 'engine.approvedAt': Date.now() / 1000, 'engine.approvedBy': me(), history: union(histEntry(`Approved automatic booking: ${inr((e.pending || {}).total)}`)) }); audit('booking.engine_approve', b.id, { total: (e.pending || {}).total }); toast('Approved. The engine books it within 15 minutes.'); }
+        try { await engineWrite({ approvedAt: Date.now() / 1000, approvedBy: me() }, 'Approved automatic booking'); audit('booking.engine_approve', b.id, { total: (e.pending || {}).total }); toast('Approved. The engine books it within 15 minutes.'); }
         catch (err) { failed(err, 'The approval'); approve.disabled = false; approve.textContent = 'Book now'; }
       });
       const retry = $('#eng-retry', box);
       if (retry) retry.addEventListener('click', async () => {
         if (e.tripjackBookingId || /before trying again/.test(e.attention || '')) { if (retry.dataset.armed !== '1') { retry.dataset.armed = '1'; retry.textContent = 'Checked TripJack: no booking was made. Tap again'; return; } }
         willRefresh();
-        try { await ref.update({ 'engine.state': 'watching', 'engine.nextCheckAt': 0, 'engine.attention': null, history: union(histEntry('Booking engine asked to check again')) }); audit('booking.engine_retry', b.id); toast('The engine will check again within 15 minutes.'); }
+        try { await engineWrite({ state: 'watching', nextCheckAt: 0, attention: null }, 'Booking engine asked to check again'); audit('booking.engine_retry', b.id); toast('The engine will check again within 15 minutes.'); }
         catch (err) { failed(err, 'The change'); }
       });
     },
-    async payment(b, body) {
+    async payment(b, body, money) {
       const box = $('#bk-pay', body); if (!box) return;
+      const drop = Number.isSafeInteger((money || {}).priceRisePaise) && money.priceRisePaise < 0 ? -money.priceRisePaise : null;
       const pv = b.paymentVerified;
       let credit = null;
       try { const c = await db().collection('wallet_credits').doc(b.id).get(); credit = c.exists ? c.data() : null; } catch (e) { }
-      const creditLine = credit ? `<p style="margin:10px 0 0">Flyvo Credits for this trip: <b>${rs(credit.amountPaise)}</b>${Number.isSafeInteger(credit.savingPaise) ? ` <span class="muted">(${credit.sharePercent || '—'}% of a ${rs(credit.savingPaise)} saving)</span>` : ''} <span class="pill ${credit.status === 'available' ? 'ok' : credit.status === 'reversed' ? 'bad' : 'wait'}">${esc(credit.status)}</span>${credit.needsReview ? ' <span class="pill bad">needs review</span>' : ''}</p>` : '';
+      const creditLine = credit ? `<p style="margin:10px 0 0">Flyvo Credits for this trip: <b>${rs(credit.amountPaise)}</b>${drop ? ` <span class="muted">(${credit.sharePercent || '—'}% of a ${rs(drop)} saving)</span>` : ''} <span class="pill ${credit.status === 'available' ? 'ok' : credit.status === 'reversed' ? 'bad' : 'wait'}">${esc(credit.status)}</span>${credit.needsReview ? ' <span class="pill bad">needs review</span>' : ''}</p>` : '';
       if (pv && pv.amountPaise) {
         box.innerHTML = `<h3>Payment</h3><div class="note ok">Confirmed: <b>${rs(pv.amountPaise)}</b> received · ref <span class="mono">${esc(pv.reference || '')}</span> · ${esc(pv.by || '')}</div>${creditLine}`;
         return;
@@ -474,7 +503,7 @@
         const btn = e.currentTarget, amountRupees = $('#pv-amt', box).value.trim(), reference = $('#pv-ref', box).value.trim();
         if (!amountRupees || !reference) return toast('Enter the amount and the gateway reference.', true);
         btn.disabled = true; btn.textContent = 'Confirming…';
-        try { const r = await call('walletVerifyPayment', { bookingId: b.id, amountRupees, reference }); willRefresh(); toast(`Payment of ${rs(r.amountPaise)} confirmed.`); }
+        try { const r = await call('walletVerifyPayment', { bookingId: b.id, amountRupees, reference }); willRefresh(); toast(r.priceAtPaymentKnown === false ? `Payment of ${rs(r.amountPaise)} confirmed, but the airline price at payment couldn’t be recorded (${r.priceAtPaymentProblem || 'unknown'}): book this one by hand.` : `Payment of ${rs(r.amountPaise)} confirmed.`, r.priceAtPaymentKnown === false); }
         catch (err) { toast(err.message, true); btn.disabled = false; btn.textContent = 'Confirm payment received'; }
       });
     }

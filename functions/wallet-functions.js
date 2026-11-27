@@ -8,10 +8,12 @@ const { onDocumentWritten } = require('firebase-functions/v2/firestore');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { makeWallet, validateSettingsInput, toPaise } = require('./wallet');
+const { makeBookingOps } = require('./booking-ops');
 
 if (!admin.apps.length) admin.initializeApp();
 const db = admin.firestore();
 const wallet = makeWallet({ admin, db });
+const bookingOps = makeBookingOps({ admin, db });
 const REGION = 'asia-south1';
 const SUPER = ['super admin', 'lead admin'];
 
@@ -37,8 +39,11 @@ const plain = e => e && e.message ? e.message : String(e);
 exports.walletOnBookingWrite = onDocumentWritten({ document: 'flight_bookings/{bookingId}', region: REGION, retry: true }, async event => {
   const after = event.data && event.data.after && event.data.after.exists ? event.data.after.data() : null;
   const before = event.data && event.data.before && event.data.before.exists ? event.data.before.data() : null;
-  const booking = after || (before ? { ...before, status: 'Cancelled' } : null); // a deleted booking counts as cancelled
+  const base = after || (before ? { ...before, status: 'Cancelled' } : null); // a deleted booking counts as cancelled
   try {
+    // The Price at payment and the booked fare are on the team-only record (booking-ops.js); credits need both.
+    const m = base ? await db.collection('flight_bookings').doc(event.params.bookingId).collection('team').doc('money').get() : null;
+    const booking = base && m && m.exists ? { ...base, ...m.data() } : base;
     const r = await wallet.syncBookingCredit(event.params.bookingId, booking);
     if (r.action !== 'none' && r.action !== 'unchanged') console.log('credit', event.params.bookingId, r);
   } catch (e) { console.error('credit sync failed', event.params.bookingId, plain(e)); throw e; } // retry
@@ -59,19 +64,35 @@ exports.walletVerifyPayment = onCall({ region: REGION }, async request => {
   if (!amountPaise || amountPaise < 100 || amountPaise > 100000000) throw new HttpsError('invalid-argument', 'Enter the amount received, in rupees.');
   const ref = String(reference || '').trim();
   if (ref.length < 4 || ref.length > 80) throw new HttpsError('invalid-argument', 'Enter the payment reference from the gateway.');
-  const bRef = db.collection('flight_bookings').doc(bookingId);
-  await db.runTransaction(async tx => {
-    const b = await tx.get(bRef);
-    if (!b.exists) throw new HttpsError('not-found', 'Booking not found.');
-    const prev = b.data().paymentVerified;
-    if (prev && prev.amountPaise && !by.isSuper) throw new HttpsError('permission-denied', 'Payment is already confirmed. Only a Super Admin can change it.');
-    tx.update(bRef, {
-      paymentVerified: { amountPaise, reference: ref, by: by.email, at: admin.firestore.FieldValue.serverTimestamp() },
-      history: admin.firestore.FieldValue.arrayUnion({ at: new Date().toISOString(), by: by.email, text: `Payment confirmed: ₹${amountPaise / 100} (ref ${ref})${prev && prev.amountPaise ? `, was ₹${prev.amountPaise / 100}` : ''}` })
-    });
-  });
-  await audit(by, 'payment.verify', bookingId, { amount: String(amountPaise / 100), reference: ref });
-  return { ok: true, amountPaise };
+  let result;
+  try { result = await bookingOps.confirmPayment({ bookingId, amountPaise, reference: ref, by }); }
+  catch (e) {
+    const m = { not_found: ['not-found', 'Booking not found.'], already_confirmed: ['permission-denied', 'Payment is already confirmed. Only a Super Admin can change it.'] }[plain(e)];
+    if (m) throw new HttpsError(m[0], m[1]);
+    throw e;
+  }
+  await audit(by, 'payment.verify', bookingId, { amount: String(amountPaise / 100), reference: ref, priceAtPayment: result.priceAtPaymentKnown ? 'recorded' : `unknown (${result.priceAtPaymentProblem || 'not recorded'})` });
+  return result;
+});
+
+/* 3b) The team booked the ticket by hand: the server saves the PNR and works out Flyvo covered and the Customer saving
+   from the Price at payment (booking-ops.js). Browsers can't write these fields (firestore.rules). */
+exports.markBooked = onCall({ region: REGION }, async request => {
+  const by = await requireAdmin(request, false);
+  const d = request.data || {};
+  if (typeof d.bookingId !== 'string' || !/^[A-Za-z0-9_-]{3,80}$/.test(d.bookingId)) throw new HttpsError('invalid-argument', 'Booking not recognised.');
+  const bookedFarePaise = toPaise(d.bookedFareRupees);
+  try {
+    const r = await bookingOps.markBooked({ bookingId: d.bookingId, pnr: d.pnr, ticketNumber: d.ticketNumber, airline: d.airline,
+      flightNumber: d.flightNumber, bookedFarePaise, by });
+    await audit(by, r.wasBooked ? 'booking.ticket_update' : 'booking.booked', d.bookingId, { pnr: r.pnr, fare: String(bookedFarePaise / 100), covered: String((r.flyvisCoveredPaise || 0) / 100) });
+    return r;
+  } catch (e) {
+    const m = { bad_pnr: ['invalid-argument', 'Enter the PNR from the airline (5–8 letters and numbers).'], bad_fare: ['invalid-argument', 'Enter what we paid the airline, in rupees.'],
+      not_found: ['not-found', 'Booking not found.'], cancelled: ['failed-precondition', 'This booking is cancelled.'] }[plain(e)];
+    if (m) throw new HttpsError(m[0], m[1]);
+    throw e;
+  }
 });
 
 /* 4) Super Admin: credit settings. */

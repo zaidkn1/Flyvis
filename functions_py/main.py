@@ -216,7 +216,9 @@ def checkBookingFare(req: https_fn.CallableRequest):
     last = list(ref.collection("fare_checks").order_by("at", direction=firestore.Query.DESCENDING).limit(1).stream())
     if last and time.time() - float((last[0].to_dict() or {}).get("at") or 0) < fare_check.COOLDOWN_S:
         raise https_fn.HttpsError(https_fn.FunctionsErrorCode.RESOURCE_EXHAUSTED, "That was just checked. Give it a few seconds.")
-    result = fare_check.check(snap.to_dict() or {}, fare_cache.FirestoreStore(db), TRIPJACK_API_KEY.value, TRIPJACK_BASE_URL.value)
+    money = ref.collection("team").document("money").get()   # team-only: the Price at payment (price_at_payment.py)
+    booking = {**(snap.to_dict() or {}), **((money.to_dict() or {}) if money.exists else {})}
+    result = fare_check.check(booking, fare_cache.FirestoreStore(db), TRIPJACK_API_KEY.value, TRIPJACK_BASE_URL.value)
     result["at"] = time.time()
     result["by"] = email
     ref.collection("fare_checks").add(result)

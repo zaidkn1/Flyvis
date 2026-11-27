@@ -34,9 +34,10 @@
     if (n === '' || n == null || !Number.isFinite(Number(n))) return 'To be confirmed';
     try { return new Intl.NumberFormat('en-IN',{style:'currency',currency:b.currency || 'INR',maximumFractionDigits:0}).format(Number(n)); } catch (_) { return String(Number(n)); }
   }
-  // The airline's price went up between payment and ticketing; the customer's price was locked and Flyvo paid the rise.
+  // The fare went up between payment and ticketing; the customer's price was locked. customerSavingPaise (written by the
+  // server, GLOSSARY.md "Customer saving") is Flyvo's price today minus what they paid, so it never reveals the markup.
   function saved(b) {
-    const n = Number(b.flyvisCovered);
+    const n = Number.isSafeInteger(b.customerSavingPaise) ? b.customerSavingPaise / 100 : NaN;
     if (cancelled(b) || !/^(booked|confirmed)$/i.test(b.status || '') || !Number.isFinite(n) || n < 1) return '';
     const amt = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Math.round(n));
     return `<p class="mf-notice mf-saved"><strong>You saved ${amt}.</strong> The fare went up by ${amt} after you paid. Your price was locked, so Flyvo covered the difference.</p>`;

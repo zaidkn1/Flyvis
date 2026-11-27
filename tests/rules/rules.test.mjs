@@ -2,7 +2,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, collectionGroup, getDocs, query, where } from 'firebase/firestore';
 
 let env;
 const ADMIN = { email: 'boss@flyvis.com', email_verified: true };
@@ -106,5 +106,36 @@ test('customers cannot create a booking that is already booked or paid', async (
 });
 test('payment confirmation can only come from the server', async () => {
   await assertFails(updateDoc(doc(as('d', DESK), 'flight_bookings/b1'), { paymentVerified: { amountPaise: 100 } }));
-  await assertSucceeds(updateDoc(doc(as('d', DESK), 'flight_bookings/b1'), { pnr: 'AB12CD', status: 'Booked' }));
+  // "Booked" and its ticket and money fields only come from the server too (markBooked / booking engine, 27 Nov 2026)
+  await assertFails(updateDoc(doc(as('d', DESK), 'flight_bookings/b1'), { pnr: 'AB12CD', status: 'Booked' }));
+  await assertFails(updateDoc(doc(as('d', DESK), 'flight_bookings/b1'), { status: 'Booked' }));
+  for (const k of ['pnr', 'ticketNumber', 'bookedFarePaise', 'customerSavingPaise', 'priceAtPayment', 'engine']) {
+    await assertFails(updateDoc(doc(as('d', DESK), 'flight_bookings/b1'), { [k]: 1 }));
+  }
+  await assertFails(setDoc(doc(as('d', DESK), 'flight_bookings/new1'), { userId: 'alice', status: 'Booked' }));
+  // admins still add notes and cancel
+  await assertSucceeds(updateDoc(doc(as('d', DESK), 'flight_bookings/b1'), { adminNotes: 'called the customer' }));
+  await assertSucceeds(updateDoc(doc(as('d', DESK), 'flight_bookings/b1'), { status: 'Cancelled', ticketingStatus: 'Cancelled' }));
+});
+test('team-only booking records: customers never read them, only the server writes money', async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'flight_bookings/b1/team/money'), { priceAtPayment: { costPaise: 1296950, markupPaise: 50000, customerPricePaise: 1346950 } });
+    await setDoc(doc(db, 'flight_bookings/b1/team/engine'), { state: 'needs_attention', history: [{ price: 12969.5 }] });
+  });
+  const alice = as('alice', { email: 'a@x.com', email_verified: true });
+  await assertFails(getDoc(doc(alice, 'flight_bookings/b1/team/money')));      // the owner of the booking still can't
+  await assertFails(getDoc(doc(alice, 'flight_bookings/b1/team/engine')));
+  await assertSucceeds(getDoc(doc(as('d', DESK), 'flight_bookings/b1/team/money')));
+  await assertFails(setDoc(doc(as('b', ADMIN), 'flight_bookings/b1/team/money'), { priceAtPayment: { costPaise: 1 } }));
+  await assertFails(updateDoc(doc(as('b', ADMIN), 'flight_bookings/b1/team/money'), { bookedFarePaise: 1 }));
+  // admins may pause, approve or ask the engine to check again; nothing else
+  await assertSucceeds(updateDoc(doc(as('d', DESK), 'flight_bookings/b1/team/engine'), { paused: true, pausedBy: 'desk@flyvis.com', pausedAt: 1 }));
+  await assertSucceeds(updateDoc(doc(as('d', DESK), 'flight_bookings/b1/team/engine'), { state: 'watching', nextCheckAt: 0, attention: null }));
+  await assertFails(updateDoc(doc(as('d', DESK), 'flight_bookings/b1/team/engine'), { state: 'booked' }));
+  await assertFails(updateDoc(doc(as('d', DESK), 'flight_bookings/b1/team/engine'), { history: [] }));
+  await assertFails(updateDoc(doc(alice, 'flight_bookings/b1/team/engine'), { paused: true }));
+  // the admin page's listeners across all bookings (needs-you alert, Engine paused label)
+  await assertSucceeds(getDocs(query(collectionGroup(as('d', DESK), 'team'), where('state', '==', 'needs_attention'))));
+  await assertFails(getDocs(query(collectionGroup(alice, 'team'), where('state', '==', 'needs_attention'))));
 });

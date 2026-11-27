@@ -17,6 +17,12 @@ def ts(day, hour=10):
     return datetime.fromisoformat(f"{day}T{hour:02d}:00:00").replace(tzinfo=IST).timestamp()
 
 
+def pap(cost, markup=500):
+    """A Price at payment record as walletVerifyPayment writes it (whole paise)."""
+    c, m = int(round(cost * 100)), int(round(markup * 100))
+    return {"costPaise": c, "markupPaise": m, "customerPricePaise": c + m, "quoteId": "q1", "recordedAt": "2026-10-01T10:00:00Z"}
+
+
 def booking(**kw):
     # paymentVerified as walletVerifyPayment (functions/wallet-functions.js) writes it when an admin confirms the payment
     b = {"status": "Awaiting booking", "paymentVerified": {"amountPaise": 1346950, "reference": "pay_test", "by": "admin@flyvo.co"},
@@ -27,8 +33,9 @@ def booking(**kw):
                             "passportExpiry": "2031-04-30", "nationality": "India (IND)", "dob": "1994-02-11"}],
          "lockedFare": {"source": "tripjack", "fareKey": KEY, "fareName": "NDC_Xpress Value", "checkinKg": 60, "farePerTraveler": 13469.5},
          "bookingPlan": {"mode": "watch"},
-         # TripJack's cost + Flyvo's markup when the customer paid (normally copied from fare_quotes by the runner)
-         "engine": {"quote": {"ok": True, "costTotal": 12969.5, "markupTotal": 500, "priceTotal": 13469.5}}}
+         # the team-only Price at payment (team/money): TripJack's 12,969.50 + ₹500 markup, written when the payment was confirmed
+         "priceAtPayment": pap(12969.5),
+         "engine": {}}
     b.update(kw)
     return b
 
@@ -94,15 +101,16 @@ def test_only_a_confirmed_payment_record_counts():
         assert tj.searches == 0 and "engine" not in docs["b1"], pv
 
 
-def test_confirmed_payment_records_cost_at_payment_even_when_off():
-    # The link to Flyvo Credits: once the payment is confirmed, the runner copies TripJack's cost at payment onto the booking.
-    docs = {"b1": booking(lockedFare={**booking()["lockedFare"], "quoteId": "q1"})}
-    del docs["b1"]["engine"]
-    r, _ = runner(docs, {}, ts("2026-10-10"), FakeTJ())
-    r.fares.save_quote("q1", {"key": KEY, "adults": 1, "pricePerAdult": 13469.5, "costTotal": 12969.5,
-                              "markupTotal": 500, "priceTotal": 13469.5, "fareName": "NDC_Xpress Value"})
-    assert r.run()["ran"] is False
-    assert docs["b1"]["costAtPaymentPaise"] == 1296950 and docs["b1"]["engine"]["quote"]["ok"] is True
+def test_unknown_price_at_payment_goes_to_the_team():
+    # Price at payment unknown = the team decides: no search result is ever booked, no approval is asked for.
+    for bad in (None, {}, {"costPaise": 0, "markupPaise": 0, "customerPricePaise": 0}, {"costPaise": 1296950.5, "markupPaise": 0, "customerPricePaise": 1}):
+        tj = FakeTJ()
+        docs = {"b1": booking(priceAtPayment=bad)}
+        r, _ = runner(docs, {**ON, "engineBookedCount": 20}, ts("2026-10-10"), tj)
+        r.run()
+        eng = docs["b1"]["engine"]
+        assert tj.books == 0 and eng["state"] == "needs_attention" and "unknown" in eng["attention"] and "pending" not in eng, bad
+        assert eng["decision"]["action"] == "attention"          # the recorded decision is what happened
 
 
 def test_approval_then_book_then_pnr():
@@ -125,9 +133,10 @@ def test_approval_then_book_then_pnr():
     assert delivery == {"emails": ["anu@example.com"], "contacts": ["+919847012345"]} and amount == 12969.5
     clock["t"] += br.PNR_POLL_S + 1; r.run()
     d = docs["b1"]
-    assert d["status"] == "Booked" and d["pnr"] == "QX7P2L" and d["ticketNumber"] == "2282401234567" and d["bookedFare"] == 12969.5
+    assert d["status"] == "Booked" and d["pnr"] == "QX7P2L" and d["ticketNumber"] == "2282401234567"
     assert d["engine"]["state"] == "booked" and r.bookings.cfg["engineBookedCount"] == 1
-    assert d["bookedFarePaise"] == 1296950 and d["flyvisCovered"] == 0 and "PNR QX7P2L" in d["history"][-1]["text"]
+    assert d["bookedFarePaise"] == 1296950 and d["flyvisCoveredPaise"] == 0 and d["customerSavingPaise"] == 0
+    assert d["flyvoResultPaise"] == 50000 and d["history"][-1]["text"] == "Booked: PNR QX7P2L"   # no prices in the customer's history
 
 
 def test_after_approvals_it_books_on_its_own():
@@ -138,53 +147,31 @@ def test_after_approvals_it_books_on_its_own():
     assert tj.books == 1 and docs["b1"]["engine"]["state"] == "awaiting_pnr"
 
 
-# ---------- price-rise cap: ₹3,000 or 15% of TripJack's price at payment, whichever is smaller ----------
-def quote(cost):
-    return {"quote": {"ok": True, "costTotal": cost, "markupTotal": 500, "priceTotal": cost + 500}}
-
-
-def test_rise_limit_is_the_smaller_of_rupees_and_percent():
-    assert be.rise_limit(12000) == 1800               # 15% is smaller
-    assert be.rise_limit(50000) == 3000               # ₹3,000 is smaller
-    assert be.rise_limit(50000, {"maxRiseRupees": 5000, "maxRisePercent": 25}) == 5000
-    assert be.rise_limit(10000, {"maxRiseRupees": 0}) == 0   # 0 = never absorb a rise
-    for bad in ({"maxRiseRupees": -1}, {"maxRiseRupees": "3000"}, {"maxRiseRupees": True}, {"maxRisePercent": 150}, {"maxRisePercent": None}):
-        assert be.rise_limit(50000, bad) == 3000, bad   # invalid settings fall back to the defaults
-
-
-def test_over_rise_cap_fails_closed():
-    q = quote(10000)["quote"]
-    assert be.over_rise_cap(q, 11500) is None                          # rise of exactly the limit (15% = ₹1,500) is absorbed
-    assert be.over_rise_cap(q, 9000) is None                           # a drop is fine
-    assert "more than the ₹1,500" in be.over_rise_cap(q, 11501)
-    assert "unknown" in be.over_rise_cap({"ok": False, "reason": "quote not found"}, 11000)
-    assert "unknown" in be.over_rise_cap(None, 11000)
-    assert "unknown" in be.over_rise_cap(q, None)
-
-
+# ---------- Price rise cap: ₹3,000 or 15% of the Price at payment, whichever is smaller (price_at_payment.py) ----------
 def test_rise_over_the_cap_goes_to_the_team_not_to_approval():
     tj = FakeTJ()
-    docs = {"b1": booking(engine=quote(10000))}      # TripJack now 12,969.50: up 2,969.50, limit 1,500
+    docs = {"b1": booking(priceAtPayment=pap(10000))}      # TripJack now 12,969.50: up 2,969.50, limit 1,500
     r, _ = runner(docs, {**ON, "engineBookedCount": 20}, ts("2026-10-10"), tj)
     r.run()
     eng = docs["b1"]["engine"]
     assert tj.books == 0 and eng["state"] == "needs_attention" and "since payment" in eng["attention"] and "pending" not in eng
+    assert eng["decision"]["action"] == "attention"
 
 
 def test_a_higher_admin_limit_lets_the_engine_absorb_the_rise():
     tj = FakeTJ()
-    docs = {"b1": booking(engine=quote(10000))}
+    docs = {"b1": booking(priceAtPayment=pap(10000))}
     r, _ = runner(docs, {**ON, "engineBookedCount": 20, "maxRisePercent": 50}, ts("2026-10-10"), tj)   # limit ₹3,000
     r.run()
     assert tj.books == 1 and docs["b1"]["engine"]["state"] == "awaiting_pnr"
 
 
-def test_unknown_price_at_payment_is_never_booked_by_the_engine():
-    tj = FakeTJ()
-    docs = {"b1": booking(engine={"quote": {"ok": False, "reason": "quote not found"}})}
-    r, _ = runner(docs, {**ON, "engineBookedCount": 20}, ts("2026-10-10"), tj)
+def test_approval_request_carries_the_if_booked_now_figures():
+    docs = {"b1": booking(priceAtPayment=pap(12669.5))}     # paid at 12,669.50 + 500; TripJack now 12,969.50
+    r, _ = runner(docs, ON, ts("2026-10-10"), FakeTJ())
     r.run()
-    assert tj.books == 0 and docs["b1"]["engine"]["state"] == "needs_attention"
+    p = docs["b1"]["engine"]["pending"]
+    assert p["ifBookedNow"] == {"priceRisePaise": 30000, "flyvisCoveredPaise": 30000, "customerSavingPaise": 30000, "flyvoResultPaise": 20000}
 
 
 def test_cap_is_checked_again_on_the_reviewed_price(monkeypatch):

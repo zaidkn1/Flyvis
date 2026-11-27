@@ -6,7 +6,7 @@
  */
 'use strict';
 const admin = require('firebase-admin');
-const { onDocumentCreated, onDocumentUpdated } = require('firebase-functions/v2/firestore');
+const { onDocumentCreated, onDocumentUpdated, onDocumentWritten } = require('firebase-functions/v2/firestore');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { defineSecret } = require('firebase-functions/params');
 const { makeAlerts } = require('./alerts');
@@ -31,11 +31,15 @@ exports.alertNewBooking = onDocumentCreated({ ...opts, document: 'flight_booking
   alerts.notify('booking', e.params.id, e.data && e.data.data(), e.id));
 exports.alertArrivalCard = onDocumentCreated({ ...opts, document: 'arrival_cards/{id}' }, e =>
   alerts.notify('arrival', e.params.id, e.data && e.data.data(), e.id));
-exports.alertBookingAttention = onDocumentUpdated({ ...opts, document: 'flight_bookings/{id}' }, e => {
-  const b = e.data && e.data.before.data(), a = e.data && e.data.after.data();
-  const was = b && b.engine && b.engine.state, now = a && a.engine && a.engine.state;
-  if (now === 'needs_attention' && was !== 'needs_attention') return alerts.notify('attention', e.params.id, a, e.id);
-  return null;
+// The engine's working record is team-only (flight_bookings/{id}/team/engine, 27 Nov 2026), so the alert watches it.
+// New name (was alertBookingAttention): Firebase can't change an existing function's trigger in place.
+exports.alertEngineAttention = onDocumentWritten({ ...opts, document: 'flight_bookings/{id}/team/engine' }, async e => {
+  const b = e.data && e.data.before && e.data.before.exists ? e.data.before.data() : null;
+  const a = e.data && e.data.after && e.data.after.exists ? e.data.after.data() : null;
+  const was = b && b.state, now = a && a.state;
+  if (now !== 'needs_attention' || was === 'needs_attention') return null;
+  const booking = await db.collection('flight_bookings').doc(e.params.id).get();
+  return alerts.notify('attention', e.params.id, booking.exists ? booking.data() : {}, e.id);
 });
 
 /* The customer's "your ticket is booked" email, the first time a booking becomes Booked with a PNR. */
