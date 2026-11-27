@@ -18,7 +18,9 @@ def ts(day, hour=10):
 
 
 def booking(**kw):
-    b = {"status": "Awaiting booking", "paymentVerified": True, "origin": "COK", "destination": "DXB", "travelDate": "2026-12-06",
+    # paymentVerified as walletVerifyPayment (functions/wallet-functions.js) writes it when an admin confirms the payment
+    b = {"status": "Awaiting booking", "paymentVerified": {"amountPaise": 1346950, "reference": "pay_test", "by": "admin@flyvo.co"},
+         "origin": "COK", "destination": "DXB", "travelDate": "2026-12-06",
          "airType": "International", "paxCount": 1, "email": "anu@example.com", "phone": "+91 98470 12345", "fareSecured": 12970,
          "nationality": "India (IND)",
          "passengerList": [{"type": "ADULT", "title": "Ms", "firstName": "Anu", "lastName": "Joseph", "passportNumber": "Z1234567",
@@ -78,6 +80,29 @@ def test_unverified_payment_is_ignored():
     r, _ = runner(docs, ON, ts("2026-10-10"), tj)
     r.run()
     assert tj.searches == 0 and "engine" not in docs["b1"]
+
+
+def test_only_a_confirmed_payment_record_counts():
+    # Only walletVerifyPayment's record {amountPaise > 0, ...} means paid. Plain True (which nothing can write) and
+    # half-filled records are ignored: no search, no engine state.
+    for pv in (True, {}, {"amountPaise": 0}, {"amountPaise": -100}, {"amountPaise": "1000"}, {"amountPaise": True}, None):
+        tj = FakeTJ()
+        docs = {"b1": booking(paymentVerified=pv)}
+        del docs["b1"]["engine"]
+        r, _ = runner(docs, ON, ts("2026-10-10"), tj)
+        r.run()
+        assert tj.searches == 0 and "engine" not in docs["b1"], pv
+
+
+def test_confirmed_payment_records_cost_at_payment_even_when_off():
+    # The link to Flyvo Credits: once the payment is confirmed, the runner copies TripJack's cost at payment onto the booking.
+    docs = {"b1": booking(lockedFare={**booking()["lockedFare"], "quoteId": "q1"})}
+    del docs["b1"]["engine"]
+    r, _ = runner(docs, {}, ts("2026-10-10"), FakeTJ())
+    r.fares.save_quote("q1", {"key": KEY, "adults": 1, "pricePerAdult": 13469.5, "costTotal": 12969.5,
+                              "markupTotal": 500, "priceTotal": 13469.5, "fareName": "NDC_Xpress Value"})
+    assert r.run()["ran"] is False
+    assert docs["b1"]["costAtPaymentPaise"] == 1296950 and docs["b1"]["engine"]["quote"]["ok"] is True
 
 
 def test_approval_then_book_then_pnr():

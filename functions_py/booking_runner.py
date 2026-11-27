@@ -3,7 +3,8 @@ search per route + date + party size), and books when `booking_engine.decide` sa
 
 Safety:
 - Does nothing until Zaid switches it on: system_settings/booking_engine.enabled = true (admin page; admins only).
-- Only bookings with paymentVerified == true (set by the server, never by a browser) and a TripJack lockedFare.
+- Only bookings whose paymentVerified has a positive amountPaise (written only by the walletVerifyPayment Cloud
+  Function, never by a browser) and a TripJack lockedFare.
 - The first `approvalsRequired` bookings (default 20) wait for an admin's "Book now" click.
 - Never repeats a TripJack book call after an error: the booking goes to "needs attention" for the team.
 - Never books with placeholder names, or without passport details on international trips.
@@ -51,6 +52,15 @@ def _engine(b: Dict[str, Any]) -> Dict[str, Any]:
     return dict(b.get("engine") or {})
 
 
+def _payment_confirmed(b: Dict[str, Any]) -> bool:
+    """True once an admin confirmed the payment with walletVerifyPayment (functions/wallet-functions.js), which writes
+    paymentVerified = {amountPaise, reference, by, at}. Browsers can't write this field (firestore.rules).
+    Same test as the credits code (functions/wallet.js, creditFor) and the admin page."""
+    pv = b.get("paymentVerified")
+    amt = pv.get("amountPaise") if isinstance(pv, dict) else None
+    return isinstance(amt, int) and not isinstance(amt, bool) and amt > 0
+
+
 def _iso(now: float) -> str:
     return datetime.fromtimestamp(now, timezone.utc).isoformat()
 
@@ -83,19 +93,19 @@ class Runner:
         waiting = list(self.bookings.waiting())
         # Always (even with the engine off): note TripJack's cost + markup at payment, so credits and "Flyvo covered" are right
         for i, (bid, b) in enumerate(waiting):
-            if b.get("paymentVerified") is True and "quote" not in _engine(b) and (b.get("lockedFare") or {}).get("source") == "tripjack":
+            if _payment_confirmed(b) and "quote" not in _engine(b) and (b.get("lockedFare") or {}).get("source") == "tripjack":
                 waiting[i] = (bid, self._record_quote(bid, b))
         now = self.clock()
         if not settings.get("enabled"):
             # Switched off = no new bookings and no searches. Tickets already placed with TripJack still get their PNR.
             for bid, b in waiting:
                 eng = _engine(b)
-                if b.get("paymentVerified") is True and eng.get("state") == "awaiting_pnr":
+                if _payment_confirmed(b) and eng.get("state") == "awaiting_pnr":
                     self._poll_pnr(bid, b, eng)
             return {"ran": False, "reason": "Booking engine is switched off (system_settings/booking_engine.enabled)."}
         groups: Dict[Tuple[str, str, str, int], List[Tuple[str, Dict[str, Any]]]] = {}
         for bid, b in waiting:
-            if b.get("paymentVerified") is not True:
+            if not _payment_confirmed(b):
                 continue
             locked = b.get("lockedFare") or {}
             eng = _engine(b)
