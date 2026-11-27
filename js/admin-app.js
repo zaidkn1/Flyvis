@@ -546,6 +546,9 @@
     let cfg = {};
     try { const d = await ref.get(); cfg = d.exists ? d.data() : {}; } catch (e) { box.innerHTML = `<div class="pad">${denied(e.code || 'error')}</div>`; return; }
     const on = cfg.enabled === true, mode = cfg.decisionMode || 'book_now', need = cfg.approvalsRequired ?? 20, done = num(cfg.engineBookedCount), far = cfg.farOutWatch !== false;
+    // Biggest rise since payment the engine absorbs on its own (functions_py/booking_engine.py over_rise_cap; defaults ₹3,000 / 15%).
+    const riseRs = Number.isFinite(cfg.maxRiseRupees) && cfg.maxRiseRupees >= 0 ? cfg.maxRiseRupees : 3000;
+    const risePct = Number.isFinite(cfg.maxRisePercent) && cfg.maxRisePercent >= 0 && cfg.maxRisePercent <= 100 ? cfg.maxRisePercent : 15;
     const canEdit = FV().isSuper;
     box.innerHTML = `<div class="pad"><h3 style="margin:0 0 6px">Booking engine <span class="pill ${on ? 'ok' : 'wait'}">${on ? 'On' : 'Off'}</span></h3>
       <p class="muted" style="margin:0 0 12px">Every 15 minutes it checks seats and fares with TripJack for paid bookings and books the exact flight the customer confirmed, at the latest 14 days before departure. ${done} booked by the engine so far; ${Math.max(0, need - done)} more need your "Book now" approval in the booking.</p>
@@ -554,7 +557,10 @@
         <div class="f"><label for="eng-mode">When to book</label><select id="eng-mode" ${canEdit ? '' : 'disabled'}><option value="book_now" ${mode === 'book_now' ? 'selected' : ''}>As soon as a booking is ready (until the price model is proven)</option><option value="rule" ${mode === 'rule' ? 'selected' : ''}>Wait using the simple price rule (untested)</option></select></div>
         <div class="f"><label for="eng-need">How many first bookings need my approval</label><input id="eng-need" inputmode="numeric" value="${esc(need)}" ${canEdit ? '' : 'disabled'}></div>
         <div class="f"><label for="eng-far">Flights more than 60 days away</label><select id="eng-far" ${canEdit ? '' : 'disabled'}><option value="watch" ${far ? 'selected' : ''}>Check weekly until 60 days out; book early only if the price rises by the markup or seats run low</option><option value="off" ${far ? '' : 'selected'}>No special rule (use "When to book")</option></select></div>
+        <div class="f"><label for="eng-rise-rs">Biggest price rise Flyvo absorbs without asking (₹)</label><input id="eng-rise-rs" inputmode="numeric" value="${esc(riseRs)}" ${canEdit ? '' : 'disabled'}></div>
+        <div class="f"><label for="eng-rise-pct">… or % of TripJack's price at payment, whichever is smaller</label><input id="eng-rise-pct" inputmode="decimal" value="${esc(risePct)}" ${canEdit ? '' : 'disabled'}></div>
       </div>
+      <p class="muted" style="margin:8px 0 0">A bigger rise since the customer paid, or a booking without TripJack's price at payment, goes to "needs attention" for the team instead of being booked.</p>
       ${canEdit ? '<div class="actions" style="margin-top:10px"><button type="button" class="btn btn-dark btn-sm" id="eng-save">Save</button></div>' : '<p class="muted" style="margin:8px 0 0">Only a super admin can change these.</p>'}
       ${on ? '<div class="actions" style="margin-top:12px"><button type="button" class="btn btn-line btn-sm" id="eng-stop" style="color:#b3261e;border-color:#b3261e">Stop all booking now</button><span class="muted" style="align-self:center">Switches the engine off at once; nothing new is booked. Tickets already placed still get their PNR. Only a super admin can switch it back on.</span></div>' : ''}</div>`;
     const stop = $('#eng-stop', box);
@@ -566,7 +572,11 @@
     });
     const save = $('#eng-save', box);
     if (save) save.addEventListener('click', async () => {
-      const upd = { enabled: $('#eng-on', box).value === 'on', decisionMode: $('#eng-mode', box).value, approvalsRequired: Math.max(0, parseInt($('#eng-need', box).value, 10) || 0), farOutWatch: $('#eng-far', box).value === 'watch', updatedAt: nowIso(), updatedBy: me() };
+      const rsRaw = $('#eng-rise-rs', box).value.replace(/[,\s₹]/g, ''), pctRaw = $('#eng-rise-pct', box).value.replace(/[\s%]/g, '');
+      const rs = rsRaw === '' ? NaN : Number(rsRaw), pct = pctRaw === '' ? NaN : Number(pctRaw);
+      if (!Number.isInteger(rs) || rs < 0) return toast('Enter the price rise limit in whole rupees (0 or more).', true);
+      if (!Number.isFinite(pct) || pct < 0 || pct > 100) return toast('Enter the price rise limit as a percentage between 0 and 100.', true);
+      const upd = { enabled: $('#eng-on', box).value === 'on', decisionMode: $('#eng-mode', box).value, approvalsRequired: Math.max(0, parseInt($('#eng-need', box).value, 10) || 0), farOutWatch: $('#eng-far', box).value === 'watch', maxRiseRupees: rs, maxRisePercent: pct, updatedAt: nowIso(), updatedBy: me() };
       try { await ref.set(upd, { merge: true }); audit('settings.booking_engine', 'booking_engine', upd); toast(upd.enabled ? 'Booking engine is on.' : 'Booking engine is off.'); renderEngineSettings(); }
       catch (e) { failed(e, 'The booking engine settings'); }
     });

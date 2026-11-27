@@ -138,6 +138,70 @@ def test_after_approvals_it_books_on_its_own():
     assert tj.books == 1 and docs["b1"]["engine"]["state"] == "awaiting_pnr"
 
 
+# ---------- price-rise cap: ₹3,000 or 15% of TripJack's price at payment, whichever is smaller ----------
+def quote(cost):
+    return {"quote": {"ok": True, "costTotal": cost, "markupTotal": 500, "priceTotal": cost + 500}}
+
+
+def test_rise_limit_is_the_smaller_of_rupees_and_percent():
+    assert be.rise_limit(12000) == 1800               # 15% is smaller
+    assert be.rise_limit(50000) == 3000               # ₹3,000 is smaller
+    assert be.rise_limit(50000, {"maxRiseRupees": 5000, "maxRisePercent": 25}) == 5000
+    assert be.rise_limit(10000, {"maxRiseRupees": 0}) == 0   # 0 = never absorb a rise
+    for bad in ({"maxRiseRupees": -1}, {"maxRiseRupees": "3000"}, {"maxRiseRupees": True}, {"maxRisePercent": 150}, {"maxRisePercent": None}):
+        assert be.rise_limit(50000, bad) == 3000, bad   # invalid settings fall back to the defaults
+
+
+def test_over_rise_cap_fails_closed():
+    q = quote(10000)["quote"]
+    assert be.over_rise_cap(q, 11500) is None                          # rise of exactly the limit (15% = ₹1,500) is absorbed
+    assert be.over_rise_cap(q, 9000) is None                           # a drop is fine
+    assert "more than the ₹1,500" in be.over_rise_cap(q, 11501)
+    assert "unknown" in be.over_rise_cap({"ok": False, "reason": "quote not found"}, 11000)
+    assert "unknown" in be.over_rise_cap(None, 11000)
+    assert "unknown" in be.over_rise_cap(q, None)
+
+
+def test_rise_over_the_cap_goes_to_the_team_not_to_approval():
+    tj = FakeTJ()
+    docs = {"b1": booking(engine=quote(10000))}      # TripJack now 12,969.50: up 2,969.50, limit 1,500
+    r, _ = runner(docs, {**ON, "engineBookedCount": 20}, ts("2026-10-10"), tj)
+    r.run()
+    eng = docs["b1"]["engine"]
+    assert tj.books == 0 and eng["state"] == "needs_attention" and "since payment" in eng["attention"] and "pending" not in eng
+
+
+def test_a_higher_admin_limit_lets_the_engine_absorb_the_rise():
+    tj = FakeTJ()
+    docs = {"b1": booking(engine=quote(10000))}
+    r, _ = runner(docs, {**ON, "engineBookedCount": 20, "maxRisePercent": 50}, ts("2026-10-10"), tj)   # limit ₹3,000
+    r.run()
+    assert tj.books == 1 and docs["b1"]["engine"]["state"] == "awaiting_pnr"
+
+
+def test_unknown_price_at_payment_is_never_booked_by_the_engine():
+    tj = FakeTJ()
+    docs = {"b1": booking(engine={"quote": {"ok": False, "reason": "quote not found"}})}
+    r, _ = runner(docs, {**ON, "engineBookedCount": 20}, ts("2026-10-10"), tj)
+    r.run()
+    assert tj.books == 0 and docs["b1"]["engine"]["state"] == "needs_attention"
+
+
+def test_cap_is_checked_again_on_the_reviewed_price(monkeypatch):
+    # The search price is within the cap, but TripJack's review (what it will actually charge) is ₹2,500 higher.
+    real = tripjack.parse_review
+    def dearer(reply):
+        out = real(reply)
+        return {**out, "fare": {**out["fare"], "total": out["fare"]["total"] + 2500}}
+    monkeypatch.setattr(tripjack, "parse_review", dearer)
+    tj = FakeTJ()
+    docs = {"b1": booking()}
+    r, _ = runner(docs, {**ON, "engineBookedCount": 20}, ts("2026-10-10"), tj)
+    r.run()
+    eng = docs["b1"]["engine"]
+    assert tj.reviews == 1 and tj.books == 0 and eng["state"] == "needs_attention" and "₹2,500" in eng["attention"]
+
+
 def flights_with(seats_fn=None, drop_key=False):
     s = copy.deepcopy(SEARCH)
     if drop_key:

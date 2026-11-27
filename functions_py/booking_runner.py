@@ -6,6 +6,9 @@ Safety:
 - Only bookings whose paymentVerified has a positive amountPaise (written only by the walletVerifyPayment Cloud
   Function, never by a browser) and a TripJack lockedFare.
 - The first `approvalsRequired` bookings (default 20) wait for an admin's "Book now" click.
+- Never absorbs a rise in TripJack's price since payment bigger than ₹`maxRiseRupees` (3,000) or `maxRisePercent` (15%)
+  of the price at payment, whichever is smaller, and never books when the price at payment is unknown: those go to
+  "needs attention". Checked before asking for approval and again on the reviewed price just before booking.
 - Never repeats a TripJack book call after an error: the booking goes to "needs attention" for the team.
 - Never books with placeholder names, or without passport details on international trips.
 
@@ -33,7 +36,9 @@ import google_history
 import wait_model
 
 DEFAULT_SETTINGS = {"enabled": False, "decisionMode": "book_now", "approvalsRequired": 20, "engineBookedCount": 0,
-                    "farOutWatch": True}   # more than 60 days out: watch weekly (booking_engine.far_out)
+                    "farOutWatch": True,   # more than 60 days out: watch weekly (booking_engine.far_out)
+                    # biggest rise since payment the engine absorbs on its own: the smaller of these (booking_engine.over_rise_cap)
+                    "maxRiseRupees": be.MAX_RISE_RUPEES, "maxRisePercent": be.MAX_RISE_PERCENT}
 APPROVAL_RECHECK_S = 2 * 3600
 PNR_POLL_S = 10 * 60
 SEARCH_MAX_AGE_S = 3600
@@ -170,7 +175,10 @@ class Runner:
             eng.update({"state": "watching", "nextCheckAt": dec.next_check_at})
             return self._save(bid, eng)
 
-        # book
+        # book. A rise since payment beyond the cap goes to the team before anyone is asked to approve it.
+        too_high = be.over_rise_cap(eng.get("quote"), (dec.fare or {}).get("total"), settings)
+        if too_high:
+            return self._attention(bid, eng, too_high)
         needs_approval = int(settings.get("engineBookedCount") or 0) < int(settings.get("approvalsRequired") or 0)
         if needs_approval and not eng.get("approvedAt"):
             party = be.party_size(b)
@@ -180,7 +188,7 @@ class Runner:
                                     "checkinKg": be._checkin_kg(dec.fare), "seats": dec.fare.get("seatsLeft"), "at": now}})
             self.log.append(f"{bid}: waiting for an admin to approve booking")
             return self._save(bid, eng)
-        self._book(bid, b, eng, dec.fare)
+        self._book(bid, b, eng, dec.fare, settings)
 
     def _record_quote(self, bid: str, b: Dict[str, Any]) -> Dict[str, Any]:
         """Copy the fare check's quote (TripJack cost, markup, price shown) onto the booking, after checking it belongs to it."""
@@ -248,7 +256,8 @@ class Runner:
         except Exception as exc:
             return {"model": "challenger_c", "signal": "NO_SIGNAL", "reason": f"Advice unavailable ({type(exc).__name__})"}
 
-    def _book(self, bid: str, b: Dict[str, Any], eng: Dict[str, Any], fare: Dict[str, Any]) -> None:
+    def _book(self, bid: str, b: Dict[str, Any], eng: Dict[str, Any], fare: Dict[str, Any],
+              settings: Optional[Dict[str, Any]] = None) -> None:
         now = self.clock()
         international = str(b.get("airType") or "").lower() != "domestic"
         travellers, problems = be.travellers_for_tripjack(b, international)
@@ -276,6 +285,10 @@ class Runner:
         if reviewed.get("key") != b["lockedFare"]["fareKey"]:
             return self._attention(bid, eng, f"TripJack returned a different flight ({reviewed.get('key')}); not booked.")
         total = (reviewed.get("fare") or {}).get("total")
+        # The reviewed price is what TripJack will charge: check the cap again on it (it can differ from the search price).
+        too_high = be.over_rise_cap(eng.get("quote"), total, settings)
+        if too_high:
+            return self._attention(bid, eng, too_high)
         # Last look, immediately before the money moves: the fare review above takes a few seconds.
         if self._stopped(bid, b):
             eng.update({"state": "watching", "nextCheckAt": self.clock() + 900})

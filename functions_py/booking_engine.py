@@ -2,6 +2,8 @@
 
 Agreed with Zaid (6 Nov 2026):
 - Book the exact flight the customer confirmed (lockedFare.fareKey) with the same baggage; Flyvo covers any rise.
+  (Zaid, 27 Nov 2026: the engine absorbs a rise since payment of at most ₹3,000 or 15% of TripJack's price at payment,
+  whichever is smaller; anything bigger, or an unknown price at payment, goes to the team. See `over_rise_cap`.)
 - Latest booking day: 14 days before departure. Paid within 14 days -> book at once.
   (Zaid, 25 Nov 2026: international 14 days before departure, domestic 7 days. Smart Booking is only sold
   21+ days out for international and 14+ days out for domestic; closer than that the booking is "instant".)
@@ -262,6 +264,42 @@ def stop_loss(quote: Optional[Dict[str, Any]], fare: Optional[Dict[str, Any]]) -
     cushion = float(q.get("markupTotal") or 0)
     if rise > 0 and rise >= cushion:
         return f"Stop-loss: TripJack's price is up ₹{rise:,.0f} since payment, using up the ₹{cushion:,.0f} markup: book now"
+    return None
+
+
+MAX_RISE_RUPEES = 3000    # the engine absorbs a rise since payment of at most this much per booking (Zaid, 27 Nov 2026) ...
+MAX_RISE_PERCENT = 15     # ... or this share of TripJack's price at payment, whichever is smaller
+
+
+def rise_limit(cost_total: float, settings: Optional[Dict[str, Any]] = None) -> float:
+    """The biggest rise in TripJack's price since payment the engine may absorb on its own, in rupees.
+    settings = system_settings/booking_engine (maxRiseRupees, maxRisePercent); missing or invalid values use the defaults."""
+    s = settings or {}
+    rupees = s.get("maxRiseRupees")
+    pct = s.get("maxRisePercent")
+    if not isinstance(rupees, (int, float)) or isinstance(rupees, bool) or rupees < 0:
+        rupees = MAX_RISE_RUPEES
+    if not isinstance(pct, (int, float)) or isinstance(pct, bool) or not 0 <= pct <= 100:
+        pct = MAX_RISE_PERCENT
+    return round(min(float(rupees), float(cost_total) * float(pct) / 100.0), 2)
+
+
+def over_rise_cap(quote: Optional[Dict[str, Any]], total: Any, settings: Optional[Dict[str, Any]] = None) -> Optional[str]:
+    """Why the engine must not book this fare on its own (the reason for the team), or None when it may.
+    Fails closed: if TripJack's price at payment or the price now is unknown, the rise can't be measured, so the team books."""
+    q = quote or {}
+    if not q.get("ok") or not isinstance(q.get("costTotal"), (int, float)):
+        return ("TripJack's price when the customer paid is unknown, so a price rise can't be measured. "
+                "Book it by hand if the fare is right.")
+    if not isinstance(total, (int, float)) or isinstance(total, bool):
+        return "TripJack's price right now is unknown. Book it by hand if the fare is right."
+    cost = float(q["costTotal"])
+    rise = round(float(total) - cost, 2)
+    limit = rise_limit(cost, settings)
+    if rise > limit:
+        return (f"TripJack's price is up ₹{rise:,.0f} since payment (₹{cost:,.0f} → ₹{float(total):,.0f}), more than the "
+                f"₹{limit:,.0f} the engine may absorb on its own. Book it by hand if Flyvo should cover it, or offer the "
+                f"customer the closest flight at no extra cost or a full refund.")
     return None
 
 
