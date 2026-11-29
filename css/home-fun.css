@@ -1,0 +1,556 @@
+/* Homepage personality layer: roadmap, doodles, scrolled header colour, lively nav icons.
+   Loaded only by index.html. Every rule is scoped to body.sky-home. */
+@font-face{font-family:'Flyvis Hand';src:url('../assets/fonts/kalam.woff2') format('woff2');font-weight:400 800;font-display:swap}
+@font-face{font-family:'Instrument Sans';src:url('../assets/fonts/instrument-sans.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('../assets/fonts/instrument-serif-italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+.sky-home{--fun-ink:#0e2d37;--fun-teal:#0f6b66;--fun-paper:#fbf8f1;--fun-coral:#e8704f;--fun-sun:#ffe38f;--fun-hand:'Flyvis Hand','Segoe Print','Bradley Hand',cursive;--fun-spring:cubic-bezier(.34,1.56,.64,1)}
+.sky-home .doodle{position:absolute;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Roadmap ---------- */
+.sky-home .fun-roadmap{position:relative;padding:110px 0 100px;background-color:var(--fun-paper);background-image:radial-gradient(#0e2d3714 1px,transparent 1.4px);background-size:22px 22px;border-block:1px solid #ece4d3;overflow:hidden}
+.sky-home .road-head{max-width:620px}
+.sky-home .fun-hand-tag{display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;font-family:'DM Sans','Instrument Sans',sans-serif;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fun-ink);transform:none}
+.sky-home .fun-hand-tag svg{width:52px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sky-home .road-head h2{font-size:clamp(38px,4.2vw,60px);line-height:1.06;letter-spacing:-2.2px;font-weight:600;color:var(--fun-ink);margin:8px 0 18px}
+.sky-home .road-head>p{font-size:15px;line-height:1.75;color:#5b6f73;max-width:440px;margin:0}
+.sky-home .fun-marker{position:relative;white-space:nowrap;z-index:0}
+.sky-home .fun-marker:after{content:'';position:absolute;left:-.12em;right:-.1em;bottom:.06em;height:.42em;background:#a6d9cfaa;border-radius:.3em .5em .2em .6em;transform:rotate(-1.2deg);z-index:-1}
+
+.sky-home .road-track{position:relative;margin-top:40px;padding:90px 0 10px}
+.sky-home .road-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.sky-home .road-path-base{fill:none;stroke:#0e2d37;stroke-opacity:.28;stroke-width:2.2;stroke-dasharray:1.5 9;stroke-linecap:round}
+.sky-home .road-path-done{fill:none;stroke:var(--fun-teal);stroke-width:3;stroke-dasharray:10 9;stroke-linecap:round}
+.sky-home .road-mask-path{fill:none;stroke:#fff;stroke-width:16;stroke-linecap:round}
+.sky-home .road-plane{fill:var(--fun-coral);stroke:none;transition:opacity .3s}
+.sky-home .road-plane .road-plane-fold{fill:none;stroke:#fff;stroke-width:1.4;stroke-opacity:.8}
+.sky-home .road-start{position:absolute;left:-6px;top:72px;font-family:var(--fun-hand);font-size:19px;line-height:1;color:#7a8a86;transform:rotate(-8deg);z-index:1}
+.sky-home .road-stops{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px;list-style:none;margin:0;padding:0 150px 0 70px}
+.sky-home .road-stop:nth-child(even){margin-top:44px}
+.sky-home .road-pin{position:relative;display:grid;place-items:center;width:78px;height:78px;border:2px solid var(--fun-ink);border-radius:52% 48% 55% 45%/47% 55% 45% 53%;background:#fff;color:var(--fun-ink);transform:rotate(var(--tilt));box-shadow:3px 4px 0 var(--fun-ink);transition:background .45s ease,transform .5s var(--fun-spring)}
+.sky-home .road-pin>svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sky-home .road-pin .soft{stroke-opacity:.45}.sky-home .road-pin .dash{stroke-dasharray:2 4}
+.sky-home .road-pin .fill{fill:var(--fun-sun);stroke-width:1.4}
+.sky-home .road-pin .stamp{stroke:var(--fun-coral)}
+.sky-home .road-num{position:absolute;top:-12px;right:-12px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--fun-ink);color:#fff;font-family:var(--fun-hand);font-size:20px;font-weight:700;line-height:1;transform:rotate(calc(var(--tilt) * -2))}
+.sky-home .road-stop.is-reached .road-pin{background:var(--tint);transform:rotate(calc(var(--tilt) * -1)) scale(1.06)}
+.sky-home .road-stop:hover .road-pin{transform:rotate(0) scale(1.1)}
+.sky-home .road-card{margin-top:20px;max-width:230px}
+.sky-home .road-card h3{font-size:19px;line-height:1.25;letter-spacing:-.5px;font-weight:600;color:var(--fun-ink);margin:0 0 8px}
+.sky-home .road-card p{font-size:13px;line-height:1.7;color:#5b6f73;margin:0}
+.sky-home .road-note{display:block;margin:10px 0 12px;font-family:'DM Sans','Instrument Sans',sans-serif;font-size:14.5px;line-height:1.4;font-weight:550;color:var(--fun-ink);transform:none;transform-origin:left}
+.sky-home .road-card a{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--fun-teal);text-decoration:none;border-bottom:1.5px dashed #0f6b6655;padding-bottom:2px}
+.sky-home .road-card a .icon{width:14px;height:14px;transition:transform .25s}
+.sky-home .road-card a:hover .icon{transform:translateX(4px)}
+.sky-home .road-card a:focus-visible,.sky-home .road-help button:focus-visible{outline:2px solid var(--fun-teal);outline-offset:4px;border-radius:3px}
+.sky-home .road-finish{position:absolute;z-index:1;right:0;top:70px}
+.sky-home .road-stamp{display:grid;place-items:center;align-content:center;width:120px;height:120px;border:3px double var(--fun-ink);border-radius:50%;color:var(--fun-ink);transform:rotate(-14deg) scale(.6);opacity:0;background:#fbf8f1e6;text-align:center;line-height:1;transition:transform .55s var(--fun-spring),opacity .3s}
+.sky-home .road-stamp span{font-family:'DM Sans',sans-serif;font-size:20px;font-weight:600}
+.sky-home .road-stamp strong{font-family:'DM Sans',sans-serif;font-size:24px;font-weight:700;margin:-2px 0 4px}
+.sky-home .road-stamp small{font-size:7px;letter-spacing:2px;font-weight:700}
+.sky-home .road-track.is-done .road-stamp{transform:rotate(-14deg) scale(1);opacity:1}
+.sky-home .road-help{display:flex;align-items:center;gap:14px;margin-top:46px;padding:18px 22px;max-width:640px;background:#fff;border:1.5px solid var(--fun-ink);border-radius:14px 10px 16px 9px;box-shadow:4px 4px 0 #0e2d3722;transform:rotate(-.6deg)}
+.sky-home .road-help>svg{width:30px;height:30px;flex:none;fill:#ffd9c9;stroke:var(--fun-coral);stroke-width:2}
+.sky-home .road-help p{margin:0;font-size:13px;line-height:1.6;color:#5b6f73}.sky-home .road-help strong{color:var(--fun-ink);font-weight:600}
+.sky-home .road-help button{margin-left:auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font:inherit;font-size:12px;font-weight:600;color:#fff;background:var(--fun-ink);border:0;border-radius:30px;padding:10px 16px;cursor:pointer;transition:transform .3s var(--fun-spring),background .25s}
+.sky-home .road-help button:hover{transform:rotate(-2deg) scale(1.04);background:var(--fun-teal)}
+.sky-home .road-help button .icon{width:14px;height:14px}
+
+/* ---------- Light scrapbook touches ---------- */
+
+.sky-home .intelligence-copy h2{position:relative}
+.sky-home .fun-circled{position:relative;display:inline-block}
+.sky-home .fun-circled>svg{position:absolute;left:-5%;top:-4%;width:110%;height:112%;fill:none;stroke:#a6d9cf;stroke-width:2.2;stroke-linecap:round;opacity:.9;pointer-events:none}
+.sky-home .fun-circled>svg path{stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 1.4s cubic-bezier(.5,0,.2,1) .5s}
+.sky-home .intelligence-copy.in-view .fun-circled>svg path{stroke-dashoffset:0}
+
+.sky-home .destinations-section .section-heading{position:relative}
+.sky-home .fun-paper-plane{left:32%;top:-30px;width:220px;height:110px;stroke:var(--fun-ink);stroke-width:1.8;opacity:.55}
+.sky-home .fun-paper-plane .dash{stroke-dasharray:3 7}
+.sky-home .faq-heading h2{position:relative;width:max-content;max-width:100%}
+.sky-home .fun-qmark{right:-58px;top:-26px;width:44px;height:58px;stroke:var(--fun-coral);stroke-width:2.6;transform:rotate(12deg)}
+.sky-home .fun-qmark circle{fill:var(--fun-coral)}.sky-home .fun-qmark .soft{stroke-opacity:.6}
+
+/* ---------- Footer ---------- */
+.sky-home .site-footer.fun-footer{position:relative;margin-top:60px;padding-top:80px;background:#0e2d37;border-top:0;color:#d8e8e6}
+.sky-home .fun-footer-wave{position:absolute;left:0;top:-39px;width:100%;height:40px;fill:#0e2d37}
+.sky-home .fun-footer-trail{right:6%;top:10px;width:min(520px,45%);height:70px;stroke:#5eb7af;stroke-width:1.8;opacity:.55}
+.sky-home .fun-footer-trail .dash{stroke-dasharray:2 8}
+.sky-home .fun-footer-trail path:last-child{fill:#5eb7af;stroke:none}
+.sky-home .fun-footer .footer-top>p{color:#fff}
+.sky-home .fun-footer-note{display:block;margin-top:12px;font-family:var(--fun-hand);font-size:22px;color:var(--fun-sun);transform:rotate(-3deg);transform-origin:left;letter-spacing:0}
+.sky-home .fun-footer .footer-top>div a{color:#b9d0d1;transition:color .2s}
+.sky-home .fun-footer .footer-top>div a:hover{color:#fff}
+.sky-home .fun-footer .footer-bottom{border-top-color:#ffffff1f;color:#8fabad}
+.sky-home .fun-footer .footer-bottom button{color:#b9d0d1}
+.sky-home .fun-footer a:focus-visible,.sky-home .fun-footer button:focus-visible{outline:2px solid #5eb7af;outline-offset:3px}
+
+/* ---------- Keyframes ---------- */
+@keyframes fun-draw{to{stroke-dashoffset:0}}
+@keyframes fun-fade-in{from{opacity:0}}
+@keyframes fun-pop{from{opacity:0;scale:.4}}
+@keyframes fun-runway{to{background-position:24px 0}}
+@keyframes fun-takeoff{0%{transform:none}40%{transform:translate(9px,-9px) scale(.7);opacity:0}41%{transform:translate(-9px,9px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+@keyframes fun-flip{50%{transform:perspective(60px) rotateY(180deg)}100%{transform:perspective(60px) rotateY(360deg)}}
+@keyframes fun-needle{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes fun-tick{from{stroke-dashoffset:12}to{stroke-dashoffset:0}}
+@keyframes fun-thump{40%{transform:scale(1.18)}}
+@keyframes fun-wiggle{25%{transform:scaleX(.7)}50%{transform:scaleX(1.1)}75%{transform:scaleX(.9)}}
+@keyframes fun-hop{30%{transform:translateY(-4px)}55%{transform:translateY(0)}70%{transform:translateY(-2px)}}
+@keyframes fun-chat{20%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}70%{transform:rotate(-5deg)}100%{transform:rotate(0)}}
+@keyframes fun-ping{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.35)}}
+
+/* ---------- Responsive ---------- */
+@media(max-width:980px){
+  .sky-home .road-stops{grid-template-columns:1fr;gap:34px;padding:0 0 0 6px}
+  .sky-home .road-stop{display:grid;grid-template-columns:80px 1fr;gap:22px;align-items:start}
+  .sky-home .road-stop:nth-child(even){margin-top:0;padding-left:46px}
+  .sky-home .road-card{margin-top:2px;max-width:440px}
+  .sky-home .road-start{display:none}
+  .sky-home .road-track{padding-top:10px}
+  .sky-home .road-stops{padding-right:0}
+  .sky-home .road-finish{position:relative;right:auto;top:auto;display:flex;margin-top:30px;padding-left:4px}
+  .sky-home .fun-paper-plane{display:none}
+}
+@media(max-width:680px){
+  .sky-home .fun-roadmap{padding:72px 0 70px}
+  .sky-home .road-head h2{font-size:38px;letter-spacing:-1.5px}
+  .sky-home .road-track{margin-top:44px}
+  .sky-home .road-stop{grid-template-columns:62px 1fr;gap:18px}
+  .sky-home .road-stop:nth-child(even){padding-left:26px}
+  .sky-home .road-pin{width:60px;height:60px;box-shadow:2px 3px 0 var(--fun-ink)}
+  .sky-home .road-pin>svg{width:34px;height:34px}
+  .sky-home .road-num{width:24px;height:24px;font-size:16px;top:-9px;right:-9px}
+  .sky-home .road-stamp{width:96px;height:96px}.sky-home .road-stamp strong{font-size:24px}.sky-home .road-stamp span{font-size:19px}
+  .sky-home .road-help{flex-wrap:wrap;transform:none}.sky-home .road-help button{margin-left:44px}
+  .sky-home .hero-copy .eyebrow.fun-hand-eyebrow{font-size:20px}
+  .sky-home .road-help p{flex:1 1 200px}
+  .sky-home .fun-qmark{right:-44px;width:34px}
+  .sky-home .site-footer.fun-footer{padding-top:60px}
+  .sky-home .fun-footer-trail{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .sky-home .fun-scribble-line path,.sky-home .fun-circled>svg path{animation:none;transition:none;stroke-dashoffset:0}
+  .sky-home .fv-header *,.sky-home .fv-header .fv-header-inner:after{animation:none!important}
+  .sky-home .road-pin,.sky-home .road-stamp{transition:none}
+}
+
+/* =====================================================================
+   Window-seat hero on a dawn sky (1 Nov 2026)
+   ===================================================================== */
+.sky-home .sky-opening{position:relative;overflow:visible!important;z-index:30;padding-bottom:84px;background:radial-gradient(60% 70% at 78% 38%,#ffe6c7 0%,#ffe6c700 60%),radial-gradient(50% 60% at 10% 100%,#cfe6ec 0%,#cfe6ec00 70%),linear-gradient(160deg,#fbf3ea 0%,#f3efe9 45%,#e3eef1 100%)}
+.sky-home .hero-contrails{position:absolute;inset:0;z-index:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 800' preserveAspectRatio='none'%3E%3Cpath d='M-50 520C300 380 700 640 1500 300' fill='none' stroke='%23ffffff' stroke-width='3' opacity='.9'/%3E%3Cpath d='M-50 560C320 430 760 690 1500 350' fill='none' stroke='%23ffffff' stroke-width='1.5' opacity='.7'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.sky-home .sky-opening>.sky-content{position:relative;z-index:1}
+.sky-home .window-hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;min-height:400px}
+.sky-home .hero-copy .eyebrow.fun-hand-eyebrow{font-family:var(--fun-hand);font-size:25px;letter-spacing:0;font-weight:600;color:var(--fun-teal);text-transform:none;transform:rotate(-3deg);transform-origin:left;width:max-content}
+.sky-home .fun-scribble{position:relative;display:inline-block}
+.sky-home .fun-scribble-line{position:absolute;left:-2%;bottom:-.08em;width:106%;height:.32em;fill:none;stroke:var(--fun-sun);stroke-width:4;stroke-linecap:round;z-index:-1}
+.sky-home .fun-scribble-line path{stroke-dasharray:520;stroke-dashoffset:520;animation:fun-draw 1.1s cubic-bezier(.5,0,.2,1) 1.1s forwards}
+.sky-home .hero-window{position:relative;display:flex;justify-content:center}
+.sky-home .window-frame{position:relative;width:330px;height:410px;padding:22px;border-radius:150px;background:linear-gradient(145deg,#f4efe4,#e2dccd);box-shadow:inset 0 0 0 1.5px #0e2d3733,0 24px 50px #0e2d3726}
+.sky-home .window-frame:before{content:'';position:absolute;inset:10px;border-radius:140px;box-shadow:inset 0 0 0 2px #0e2d3722;pointer-events:none}
+.sky-home .window-pane{position:relative;width:100%;height:100%;overflow:hidden;border-radius:128px;box-shadow:inset 0 8px 24px #0006}
+.sky-home .window-pane img{width:100%;height:100%;object-fit:cover;object-position:62% 50%;transform:scale(1.06);animation:window-drift 18s ease-in-out infinite alternate}
+.sky-home .window-pane:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 8px 24px #0005;pointer-events:none}
+.sky-home .window-shade{position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(#e9e4d6,#ddd6c4);border-bottom:2px solid #0e2d3726;animation:window-shade 1.4s cubic-bezier(.5,0,.2,1) .5s both}
+.sky-home .window-note{position:absolute;left:0;top:60px;margin:0;font-family:'DM Sans','Instrument Sans',sans-serif;font-size:15px;line-height:1.2;font-weight:600;color:var(--fun-ink);transform:none}
+.sky-home .window-note svg{display:block;width:60px;height:40px;fill:none;stroke:var(--fun-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sky-home .window-tag{position:absolute;right:30px;bottom:30px;padding:10px 14px;border-radius:4px;background:#fde7a6;color:var(--fun-ink);font-size:11px;letter-spacing:1px;font-weight:700;transform:rotate(5deg);box-shadow:0 6px 14px #0e2d3720;transition:transform .4s var(--fun-spring)}
+.sky-home .window-tag b{display:block;font-size:22px;letter-spacing:2px}
+.sky-home .hero-window:hover .window-tag{transform:rotate(-2deg) translateY(-3px)}
+
+/* Frosted search console */
+.sky-home #trip-search{margin-top:44px!important}
+.sky-home .search-surface{padding:24px;background:#ffffffc7;border:1px solid #fff;border-radius:26px;box-shadow:0 30px 70px #0e2d3722,0 2px 6px #0e2d370d;backdrop-filter:blur(18px)}
+.sky-home .search-toolbar{top:-50px}
+.sky-home .service-switcher{padding:5px;background:#ffffffd9;border:1px solid #fff;border-radius:40px;box-shadow:0 10px 24px #0e2d3714;backdrop-filter:blur(14px)}
+.sky-home .search-tabs{gap:2px}
+.sky-home .search-tabs>button{min-height:38px;padding:8px 20px;border:0;border-radius:40px;color:#36515b;transition:background .25s,color .25s}
+.sky-home .search-tabs>button[aria-selected=true]{background:var(--fun-teal);color:#fff;border-bottom-color:transparent}
+.sky-home .search-tabs>button:not([aria-selected=true]):hover{background:#0f6b6612;color:var(--fun-teal)}
+.sky-home .flight-search-row{grid-template-columns:minmax(0,1fr) 250px 190px;gap:14px;align-items:stretch}
+.sky-home .visa-search-row{grid-template-columns:minmax(0,1fr) minmax(220px,.62fr) 190px;gap:14px;align-items:stretch}
+.sky-home .route-fields,.sky-home .date-field,.sky-home .visa-field{min-height:78px;background:#f3f6f6;border:1px solid transparent;border-radius:18px;transition:background .2s,border-color .2s,box-shadow .2s}
+.sky-home .route-fields:focus-within,.sky-home .date-field:focus-within,.sky-home .visa-field:focus-within{background:#fff;border-color:#5eb7af;box-shadow:0 0 0 4px #5eb7af26}
+.sky-home .airport-field:focus-within{background:transparent;box-shadow:none}
+.sky-home .airport-code{background:#0f6b661a;color:var(--fun-teal)}
+.sky-home .swap-button{border:1px solid #dbe6e5;background:#fff;color:var(--fun-teal);box-shadow:0 3px 8px #0e2d370d;transition:transform .45s var(--fun-spring),background .25s}
+.sky-home .swap-button:hover{transform:rotate(180deg);background:#eef8f6}
+.sky-home .visa-search-preview{border-radius:18px;background:#f3f6f6}
+.sky-home .search-submit,.sky-home .visa-search-row>.button{grid-column:auto;justify-self:stretch;align-self:stretch;width:auto;min-height:78px;margin:0;border:0;border-radius:18px;font-size:14px;background:linear-gradient(135deg,#14857c,#0e4d56);box-shadow:0 12px 26px #0f6b6640;transition:transform .3s var(--fun-spring),box-shadow .3s}
+.sky-home .search-submit:hover,.sky-home .visa-search-row>.button:hover{background:linear-gradient(135deg,#17958b,#0e4d56);transform:translateY(-2px);box-shadow:0 16px 30px #0f6b6650}
+.sky-home .search-submit .icon,.sky-home .visa-search-row>.button .icon{transition:transform .3s var(--fun-spring)}
+.sky-home .search-submit:hover .icon,.sky-home .visa-search-row>.button:hover .icon{transform:translateX(5px)}
+.sky-home .search-context,.sky-home .search-bottom-note{display:none}
+
+/* Header: plain text navigation in a frosted pill */
+.sky-home .fv-header .fv-main-nav{gap:2px;padding:5px;background:#ffffffb3;border:1px solid #fff;border-radius:40px;box-shadow:0 8px 24px #0e2d3712;backdrop-filter:blur(14px);transition:background .3s,border-color .3s}
+.sky-home .fv-header .fv-main-nav>a{flex-direction:row;min-width:0;padding:10px 18px;border-radius:40px;transition:background .2s}
+.sky-home .fv-header .fv-main-nav>a .fv-nav-icon-box{display:none}
+.sky-home .fv-header .fv-main-nav>a .fv-nav-label{font-size:14px;font-weight:550;color:var(--fun-ink);transition:color .2s}
+.sky-home .fv-header .fv-main-nav>a:hover{background:#0e2d370d}
+.sky-home .fv-header .fv-main-nav>a[aria-current=page]{background:var(--fun-ink)}.sky-home .fv-header .fv-main-nav>a[aria-current=page] .fv-nav-label{color:#fff}
+.sky-home .fv-header .fv-menu-button .fv-nav-icon-box{background:transparent;border:0;box-shadow:none}
+.sky-home .fv-header .fv-menu-button .fv-nav-label{display:none}
+.sky-home .fv-header .fv-header-actions{gap:10px}
+.sky-home .fv-header .fv-login{flex-direction:row}
+.sky-home .fv-header .fv-login .fv-nav-icon-box{display:none}
+.sky-home .fv-header .fv-login .fv-nav-label{padding:11px 16px;font-size:14px;font-weight:550;color:var(--fun-ink)}
+.sky-home .fv-header .fv-login:hover .fv-nav-label{color:var(--fun-teal)}
+.sky-home .fv-header .fv-header-actions .fv-contact{flex-direction:row;gap:8px;padding:6px 18px 6px 6px;background:var(--fun-teal);border-radius:40px;transition:background .25s,transform .3s var(--fun-spring)}
+.sky-home .fv-header .fv-header-actions .fv-contact:hover{background:#0b5853;transform:translateY(-1px)}
+.sky-home .fv-header .fv-header-actions .fv-contact .fv-nav-icon-box{width:32px;height:32px;border:0;border-radius:50%;background:#ffffff26;color:#fff}
+.sky-home .fv-header .fv-header-actions .fv-contact .fv-nav-label{font-size:14px;font-weight:550;color:#fff}
+/* scrolled: the header turns navy */
+.sky-home .fv-header.scrolled{background:#0e2d37f2;border-bottom:1px solid #ffffff14;box-shadow:0 8px 30px #06182033}
+.sky-home .fv-header.scrolled .fv-main-nav{background:#ffffff12;border-color:#ffffff24;box-shadow:none}
+.sky-home .fv-header.scrolled .fv-main-nav>a .fv-nav-label,.sky-home .fv-header.scrolled .fv-login .fv-nav-label{color:#fff}
+.sky-home .fv-header.scrolled .fv-main-nav>a:hover{background:#ffffff1a}
+.sky-home .fv-header.scrolled .fv-menu-button{color:#fff}
+.sky-home .fv-header.scrolled .fv-header-actions .fv-contact{background:#5eb7af}
+.sky-home .fv-header.scrolled .fv-header-actions .fv-contact .fv-nav-icon-box{background:#0e2d371f;color:var(--fun-ink)}
+.sky-home .fv-header.scrolled .fv-header-actions .fv-contact .fv-nav-label{color:var(--fun-ink)}
+.sky-home .fv-header :is(a,button):focus-visible{outline:2px solid #5eb7af;outline-offset:3px;border-radius:40px}
+
+@keyframes window-shade{from{height:100%}}
+@keyframes window-drift{from{transform:scale(1.06) translateX(-1.5%)}to{transform:scale(1.06) translateX(1.5%)}}
+
+@media(max-width:1100px){
+  .sky-home .flight-search-row{grid-template-columns:minmax(0,1fr) 220px}
+  .sky-home .search-submit{grid-column:1/-1;min-height:56px}
+  .sky-home .visa-search-row{grid-template-columns:minmax(0,1fr) minmax(200px,.7fr)}
+  .sky-home .visa-search-row>.button{grid-column:1/-1;min-height:56px}
+  .sky-home .window-note{left:-30px}
+}
+@media(max-width:900px){
+  .sky-home .window-hero{grid-template-columns:1fr;gap:26px;min-height:0}
+  .sky-home .hero-window{justify-content:flex-start;padding-left:4px}
+  .sky-home .window-frame{width:220px;height:270px;padding:15px;border-radius:100px}
+  .sky-home .window-frame:before{border-radius:92px;inset:7px}.sky-home .window-pane{border-radius:86px}
+  .sky-home .window-note{left:250px;top:40px;font-size:20px}
+  .sky-home .window-tag{left:150px;right:auto;bottom:14px}
+}
+@media(max-width:680px){
+  .sky-home .sky-opening{padding-bottom:56px}
+  .sky-home .hero-copy .eyebrow.fun-hand-eyebrow{font-size:21px}
+  .sky-home .hero-window{display:none}
+  .sky-home #trip-search{margin-top:66px!important}
+  .sky-home .search-surface{padding:16px;border-radius:22px}
+  .sky-home .flight-search-row,.sky-home .visa-search-row{grid-template-columns:1fr;gap:10px}
+  .sky-home .route-fields,.sky-home .date-field,.sky-home .visa-field{min-height:70px;border-radius:16px}
+  .sky-home .search-submit,.sky-home .visa-search-row>.button{min-height:54px;border-radius:16px}
+  .sky-home .fv-header .fv-login .fv-nav-label{padding:8px 4px;font-size:13px}
+  .sky-home .fv-header .fv-header-actions .fv-contact{padding:4px}
+  .sky-home .fv-header .fv-header-actions .fv-contact .fv-nav-label{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .sky-home .window-pane img,.sky-home .window-shade,.sky-home .fun-scribble-line path{animation:none!important}
+  .sky-home .fun-scribble-line path{stroke-dashoffset:0}
+}
+.sky-home .window-note{z-index:2;left:-40px;white-space:nowrap}
+.sky-home .fv-header.scrolled .fv-menu-button .fv-nav-icon-box{color:#fff}
+@media(max-width:1100px){.sky-home .window-note{left:-60px}}
+@media(max-width:900px){.sky-home .window-note{left:250px}}
+
+
+/* =====================================================================
+   Type system: Instrument Sans for everything, Instrument Serif italic
+   for one accent per heading, Kalam for the occasional handwritten note.
+   ===================================================================== */
+.sky-home,.sky-home :is(button,input,select,textarea),.sky-home .fv-header,.sky-home .fv-contact-dialog,.sky-home #flyvis-app-sidebar,.sky-home #flyvis-auth-gate-modal,.sky-home .site-footer{font-family:'Instrument Sans',system-ui,-apple-system,sans-serif}
+.sky-home{--fun-hand:'Flyvis Hand','Segoe Print',cursive}
+.sky-home h1,.sky-home h2,.sky-home h3{font-family:'Instrument Sans',system-ui,sans-serif;font-weight:600}
+.sky-home .sky-opening h1{font-weight:600;letter-spacing:-3.6px}
+.sky-home h2{letter-spacing:-1.6px}
+.sky-home .fv-accent,.sky-home .why-human-intro h2 em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.02em}
+.sky-home .sky-opening h1 .fv-accent{font-size:1.12em;letter-spacing:-2px}
+.sky-home h2 .fv-accent{font-size:1.06em}
+.sky-home .why-human-intro h2 em{font-size:1.1em}
+/* Kalam sets larger than Caveat, so the notes come down a size */
+.sky-home .hero-copy .eyebrow.fun-hand-eyebrow{font-size:22px;font-weight:400}
+.sky-home .window-note{font-size:19px;font-weight:400}
+.sky-home .fun-hand-tag{font-size:13px;font-weight:600}
+.sky-home .road-note{font-size:14.5px;font-weight:550}
+.sky-home .road-start{font-size:15px}
+.sky-home .road-num{font-size:16px;font-weight:700}
+.sky-home .road-stamp span{font-size:20px}.sky-home .road-stamp strong{font-size:25px}
+.sky-home .departure-lab output{font-size:18px;font-weight:700}
+.sky-home .outlook-callout strong{font-size:17px}
+.sky-home .chart-grid text,.sky-home .chart-dates text{font-size:13px;font-weight:400}
+.sky-home .fun-chart-notes text{font-size:13px}.sky-home .fun-chart-notes .today{font-size:12px}
+.sky-home .chart-legend>span{font-size:13px}
+.sky-home .why-handwritten,.sky-home .why-margin-note{font-family:var(--fun-hand);font-style:normal}
+.sky-home .why-handwritten{font-size:17px}
+@media(max-width:680px){.sky-home .sky-opening h1{letter-spacing:-2.4px}.sky-home .hero-copy .eyebrow.fun-hand-eyebrow{font-size:19px}.sky-home .chart-grid text,.sky-home .chart-dates text{font-size:15px}}
+
+/* Slimmer frosted search box (1 Nov 2026) */
+.sky-home .search-surface{padding:10px;border-radius:20px}
+.sky-home .search-toolbar{top:-46px}
+.sky-home .search-tabs>button{min-height:34px;padding:6px 18px}
+.sky-home .flight-search-row{grid-template-columns:minmax(0,1fr) 220px 170px;gap:8px}
+.sky-home .visa-search-row{grid-template-columns:minmax(0,1fr) minmax(220px,.6fr) 170px;gap:8px}
+.sky-home .route-fields,.sky-home .date-field,.sky-home .visa-field,.sky-home .visa-search-preview{min-height:58px;border-radius:14px}
+.sky-home .airport-field,.sky-home .date-field,.sky-home .visa-field{padding:7px 16px;min-height:58px}
+.sky-home .airport-field label,.sky-home .date-field .field-label,.sky-home .visa-field label{margin-bottom:1px;font-size:8.5px}
+.sky-home .airport-field input,.sky-home .visa-field input{min-height:24px;font-size:17px}
+.sky-home .date-trigger{min-height:24px;font-size:16px}
+.sky-home .swap-button{width:28px;height:28px}
+.sky-home .visa-search-preview{padding:6px 14px}
+.sky-home .search-submit,.sky-home .visa-search-row>.button{min-height:58px;border-radius:14px}
+@media(max-width:1100px){.sky-home .flight-search-row{grid-template-columns:minmax(0,1fr) 200px}.sky-home .search-submit{min-height:50px}}
+@media(max-width:680px){.sky-home .search-surface{padding:8px;border-radius:18px}.sky-home .flight-search-row,.sky-home .visa-search-row{grid-template-columns:1fr;gap:6px}.sky-home .search-submit,.sky-home .visa-search-row>.button{min-height:50px}}
+
+/* =====================================================================
+   Fare-o-meter: a hand-drawn dial on a taped notebook page
+   ===================================================================== */
+.sky-home .fare-meter{position:relative;padding:24px 26px 18px;color:var(--fun-ink);border-radius:6px 16px 10px 14px;transform:rotate(.6deg);
+  background-color:#fffdf7;background-image:linear-gradient(90deg,transparent 30px,#f2b8a855 30px,#f2b8a855 31.5px,transparent 31.5px),repeating-linear-gradient(#fffdf7 0 31px,#d9e6ec 31px 32px);
+  box-shadow:7px 8px 0 #5eb7af88,0 28px 60px #06182055}
+.sky-home .fare-meter:before{content:'';position:absolute;top:-13px;left:50%;width:100px;height:26px;margin-left:-50px;z-index:2;background:repeating-linear-gradient(45deg,#ffffff40 0 4px,transparent 4px 8px),#ffe38fc8;transform:rotate(-3deg);clip-path:polygon(3% 0,97% 4%,100% 50%,96% 100%,2% 96%,0 50%)}
+.sky-home .fare-meter:after{content:'';position:absolute;right:26px;top:-16px;width:16px;height:44px;border:2px solid #9ba896;border-radius:10px;transform:rotate(18deg)}
+.sky-home .meter-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-left:20px}
+.sky-home .meter-routes{display:flex;gap:6px;flex-wrap:wrap}
+.sky-home .meter-routes button{font:600 12.5px/1 'Instrument Sans',sans-serif;color:var(--fun-ink);background:#fff;border:1.5px solid #0e2d3733;border-radius:30px;padding:8px 13px;cursor:pointer;transition:transform .3s var(--fun-spring),background .2s,border-color .2s}
+.sky-home .meter-routes button:hover{border-color:var(--fun-ink);transform:translateY(-2px)}
+.sky-home .meter-routes button[aria-pressed=true]{background:var(--fun-ink);border-color:var(--fun-ink);color:#fff;box-shadow:2px 3px 0 #a6d9cf}
+.sky-home .meter-routes button:focus-visible{outline:2px solid var(--fun-teal);outline-offset:3px}
+.sky-home .meter-sample{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--fun-ink);border:1.5px solid #0e2d3733;border-radius:6px;padding:1px 8px;transform:none;white-space:nowrap}
+.sky-home .meter-body{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center;margin:18px 0 8px;padding-left:20px}
+.sky-home .meter-dial{display:block;width:100%;overflow:visible;padding:0 30px}
+.sky-home .meter-dial .seg{fill:none;stroke-width:26;stroke-linecap:round}
+.sky-home .meter-dial .good{stroke:#9fd8cf}.sky-home .meter-dial .fair{stroke:#fde7a6}.sky-home .meter-dial .pricey{stroke:#ffc1aa}
+.sky-home .meter-dial .hatch{stroke:url(#meter-hatch);stroke-linecap:butt}
+.sky-home .meter-dial .ink{fill:none;stroke:var(--fun-ink);stroke-width:2;stroke-linecap:round}.sky-home .meter-dial .ink.thin{stroke-width:1.4;stroke-opacity:.6}
+.sky-home .meter-dial .ticks path{stroke:var(--fun-ink);stroke-width:1.6;stroke-linecap:round;stroke-opacity:.55}
+.sky-home .meter-dial .lbl{font-family:var(--fun-hand);font-size:18px;fill:var(--fun-ink)}
+.sky-home .meter-needle{transform-box:view-box;transform-origin:200px 196px;transform:rotate(var(--meter-angle,-9deg));transition:transform 1.1s cubic-bezier(.34,1.45,.5,1)}
+.sky-home .meter-needle path{fill:var(--fun-coral);stroke:var(--fun-ink);stroke-width:1.6;stroke-linejoin:round}
+.sky-home .meter-dial .hub{fill:var(--fun-ink)}
+.sky-home .meter-range{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;font-size:12.5px;font-weight:600}
+.sky-home .meter-range small{font-family:var(--fun-hand);font-size:14px;font-weight:400;color:#6b7f83}
+.sky-home .meter-copy small{font-size:10.5px;letter-spacing:1.5px;font-weight:700;color:var(--fun-teal)}
+.sky-home .meter-copy strong{display:block;font-size:44px;line-height:1.05;letter-spacing:-1.6px;margin:4px 0 8px;font-weight:600}
+.sky-home .meter-tag{display:inline-block;font-family:var(--fun-hand);font-size:19px;line-height:1.1;padding:3px 12px 2px;border-radius:3px;background:#fde7a6;transform:rotate(-2deg);box-shadow:1px 2px 0 #0e2d3714}
+.sky-home .fare-meter[data-zone=good] .meter-tag{background:#c9ece4}.sky-home .fare-meter[data-zone=pricey] .meter-tag{background:#ffd9c9}
+.sky-home .meter-copy p{font-size:13.5px;line-height:1.6;color:#4d6670;margin:12px 0 14px;max-width:300px}
+.sky-home .meter-verdict{position:relative;display:flex;align-items:baseline;gap:8px;width:max-content;padding:6px 14px 8px 4px}
+.sky-home .meter-verdict>span{font-family:var(--fun-hand);font-size:17px;color:#4d6670}
+.sky-home .meter-verdict b{position:relative;display:inline-block;font-family:var(--fun-hand);font-size:30px;font-weight:700;color:var(--fun-teal);transform:rotate(-2deg)}
+.sky-home .fare-meter[data-zone=pricey] .meter-verdict b{color:#c2532f}
+.sky-home .meter-circle{position:absolute;left:-14px;right:-16px;top:-6px;bottom:-8px;width:calc(100% + 30px);height:calc(100% + 14px);fill:none;stroke:var(--fun-sun);stroke-width:2.4;stroke-linecap:round;pointer-events:none}
+.sky-home .meter-circle path{stroke-dasharray:520;stroke-dashoffset:520;transition:stroke-dashoffset 1s cubic-bezier(.5,0,.2,1) .5s}
+.sky-home .fare-meter.in-view .meter-circle path{stroke-dashoffset:0}
+.sky-home .fare-meter.redraw .meter-circle path{transition:none;stroke-dashoffset:520}
+.sky-home .meter-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:8px;padding:12px 0 0 20px;border-top:1.5px dashed #0e2d3726}
+.sky-home .meter-foot p{margin:0;font-size:11px;line-height:1.5;color:#7a8f93;max-width:260px}
+.sky-home .meter-foot a{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px;font-weight:650;color:#fff;text-decoration:none;background:var(--fun-ink);padding:10px 15px;border-radius:30px;box-shadow:3px 3px 0 #a6d9cf;transition:transform .3s var(--fun-spring)}
+.sky-home .meter-foot a:hover{transform:translate(-1px,-2px)}
+.sky-home .meter-foot a .icon{width:15px;height:15px}
+@media(max-width:1180px){.sky-home .meter-body{grid-template-columns:1fr;gap:6px}.sky-home .meter-dial-wrap{max-width:380px}}
+@media(max-width:680px){
+  .sky-home .fare-meter{padding:20px 16px 14px;transform:none;box-shadow:4px 5px 0 #5eb7af88}
+  .sky-home .fare-meter{background-image:repeating-linear-gradient(#fffdf7 0 31px,#d9e6ec 31px 32px)}
+  .sky-home .meter-top,.sky-home .meter-body,.sky-home .meter-foot{padding-left:0}
+  .sky-home .meter-top{flex-direction:column;align-items:flex-start}
+  .sky-home .meter-sample{display:none}
+  .sky-home .fare-meter:not(.is-real) .meter-foot p:before{content:"Sample data. ";font-weight:700;color:#c2532f}
+  .sky-home .meter-copy strong{font-size:36px}
+  .sky-home .meter-foot{flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.sky-home .meter-needle{transition:none}.sky-home .meter-circle path{transition:none;stroke-dashoffset:0}}
+
+/* =====================================================================
+   Doodled characters and objects
+   ===================================================================== */
+.sky-home .dd{overflow:visible}
+.sky-home .dd path,.sky-home .dd circle,.sky-home .dd rect,.sky-home .dd ellipse{fill:none;stroke:#0e2d37;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.sky-home .dd .fill-paper{fill:#fffdf7}.sky-home .dd .fill-teal{fill:#9fd8cf}.sky-home .dd .fill-teal-d{fill:#0f6b66}.sky-home .dd .fill-coral{fill:#ffc1aa}.sky-home .dd .fill-sun{fill:#fde7a6}.sky-home .dd .fill-ink{fill:#0e2d37}
+.sky-home .dd .line-paper{stroke:#fffdf7!important;stroke-width:2!important}
+.sky-home .dd .soft{stroke-opacity:.45;stroke-width:2.2}.sky-home .dd .ground{stroke-opacity:.35;stroke-width:2.2}.sky-home .dd .speed{stroke-opacity:.4;stroke-width:2.4}
+.sky-home .dd .dd-spark path{stroke:#e8704f;stroke-width:2.6}
+.sky-home .dd-hand{font-family:'Flyvis Hand',cursive;font-size:20px;fill:#0e2d37;stroke:none}.sky-home .dd-hand.big{font-size:24px}.sky-home .dd-hand.bigger{font-size:30px}
+.sky-home .dd-light path,.sky-home .dd-light circle{stroke:#d8ecea}.sky-home .dd-light .fill-dark{fill:#0e2d37}.sky-home .dd-light .fill-line{fill:#d8ecea}.sky-home .dd-light .fill-sunline{fill:#ffe38f;stroke:none}
+.sky-home .dd-light .dd-hand{fill:#ffe38f;font-size:22px}.sky-home .dd-light .wall{stroke:#d8ecea;stroke-opacity:.6}.sky-home .doodle-char{position:absolute;z-index:3;pointer-events:none;display:block}
+.sky-home .doodle-char svg{display:block;width:100%;height:auto}
+.sky-home .dc-cap{position:absolute;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--fun-ink);white-space:nowrap;transform:none}
+/* placements */
+.sky-home .fun-roadmap .shell{position:relative}
+.sky-home .intelligence-copy{position:relative}
+.sky-home .destinations-section .section-heading{position:relative}
+.sky-home .dc-camera{right:330px;bottom:8px;width:72px;transform:rotate(8deg)}
+.sky-home .why-human-support{position:relative}
+.sky-home .dc-coffee{position:relative;width:34px;margin-left:auto;margin-right:-4px;transform:rotate(6deg)}
+.sky-home .why-human-support>button{margin-left:0}
+.sky-home .faq-heading{position:relative}
+/* gentle motion */
+.sky-home .dd-spark{animation:dd-twinkle 1.8s ease-in-out infinite}
+.sky-home .dd-z text{animation:dd-z 2.6s ease-in-out infinite}.sky-home .dd-z text:nth-child(2){animation-delay:.4s}.sky-home .dd-z text:nth-child(3){animation-delay:.8s}
+.sky-home .dd-steam{animation:dd-steam 2.2s ease-in-out infinite}
+.sky-home .dd-flash{animation:dd-twinkle 2.6s ease-in-out infinite}
+@keyframes dd-bob{to{transform:translateY(-3px)}}
+@keyframes dd-rattle{to{transform:rotate(-2deg)}}
+@keyframes dd-flick{50%{opacity:.2}}
+@keyframes dd-twinkle{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes dd-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}
+@keyframes dd-peek{0%,30%,100%{transform:translateY(0)}45%,80%{transform:translateY(-12px)}}
+@keyframes dd-z{0%{opacity:0;transform:translateY(6px)}30%,70%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes dd-steam{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(-4px);opacity:.4}}
+@media(max-width:1100px){.sky-home .dc-camera{display:none}}
+@media(max-width:680px){.sky-home .dc-coffee{display:none}}
+@media(prefers-reduced-motion:reduce){.sky-home .doodle-char *{animation:none!important}}
+
+
+/* =====================================================================
+   Objects only (1 Nov 2026): passport stamp, binoculars, neck pillow,
+   suitcase, camera, coffee. Plus the trust strip and visa lines.
+   ===================================================================== */
+.sky-home .dd .stamp-box{fill:#fffdf7;stroke:var(--fun-coral);stroke-width:2.6;stroke-dasharray:5 2}
+.sky-home .dd .stamp-text{font:700 13px/1 'Instrument Sans',sans-serif;letter-spacing:2px;fill:var(--fun-coral);stroke:none}
+.sky-home .dd .soft-paper{stroke-opacity:.4}
+.sky-home .dd-light .glint{stroke:#fffdf7;stroke-width:2.4}
+.sky-home .dd-stamp{animation:dd-thud 4s cubic-bezier(.3,1.6,.5,1) infinite;transform-box:fill-box;transform-origin:center}
+.sky-home .dd-scan{transform-box:fill-box;transform-origin:center;animation:dd-scan 5s ease-in-out infinite}
+.sky-home .dc-pass{right:7%;bottom:0;width:130px;transform:rotate(4deg)}
+.sky-home .dc-bino{position:relative;width:118px;margin:4px 0 14px -4px;z-index:1}
+.sky-home .dc-pillow{position:relative;width:150px;margin-top:40px}
+.sky-home .dc-pillow .dc-cap{left:130px;top:66px;color:var(--fun-teal)}
+@keyframes dd-thud{0%,70%,100%{transform:rotate(14deg) scale(1)}76%{transform:rotate(14deg) scale(1.25);opacity:.4}84%{transform:rotate(14deg) scale(.96);opacity:1}}
+@keyframes dd-scan{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}60%{transform:rotate(5deg)}}
+
+/* Handwritten section tags (replace the old small-caps labels) */
+.sky-home .intelligence-copy .fun-hand-tag{color:var(--fun-sun)}
+.sky-home .fun-hand-tag.light{color:var(--fun-sun);display:block;width:max-content}
+.sky-home .escape-copy .fun-hand-tag{margin-bottom:10px}
+.sky-home .section-heading .fun-hand-tag,.sky-home .faq-heading .fun-hand-tag,.sky-home .why-human-intro .fun-hand-tag{margin-bottom:0}
+.sky-home .curated-label{font-family:'DM Sans',sans-serif;font-size:14px;letter-spacing:0;text-transform:none;color:var(--fun-ink)}
+
+/* Trust strip: real figures only */
+.sky-home .trust-strip{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:70px;margin-bottom:10px;padding:22px 26px;background:#fffdf7;border:1.5px solid var(--fun-ink);border-radius:16px 10px 18px 12px;box-shadow:5px 5px 0 #0e2d3714}
+.sky-home .trust-item{display:flex;flex-direction:column;gap:4px;padding:0 20px;border-left:1.5px dashed #0e2d3726;color:var(--fun-ink);text-decoration:none}
+.sky-home .trust-item:first-child{border-left:0;padding-left:0}
+.sky-home .trust-item strong{font-size:30px;line-height:1.05;letter-spacing:-1px;font-weight:600}
+.sky-home .trust-item span{font-size:13px;line-height:1.45;color:#5b6f73}.sky-home .trust-item b{font-weight:600;color:var(--fun-ink)}
+.sky-home .trust-human strong{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;color:var(--fun-teal)}
+.sky-home .trust-human:hover span{color:var(--fun-teal)}
+.sky-home .trust-human:focus-visible{outline:2px solid var(--fun-teal);outline-offset:4px;border-radius:6px}
+.sky-home .dc-suitcase{right:-26px;top:-46px;width:84px;transform:rotate(10deg)}
+
+/* Visa basics on each destination card */
+.sky-home .destination-visa{display:inline-block;margin:6px 0 2px;padding:4px 9px;border-radius:30px;background:#ffffffe6;color:var(--fun-teal);font-size:11.5px;font-weight:650;letter-spacing:0;text-shadow:none}
+
+@media(max-width:900px){.sky-home .trust-strip{grid-template-columns:1fr 1fr;row-gap:18px}.sky-home .trust-item:nth-child(3){border-left:0;padding-left:0}.sky-home .dc-pass{display:none}}
+@media(max-width:680px){.sky-home .trust-strip{margin-top:46px;padding:18px}.sky-home .trust-item{padding:0 12px}.sky-home .trust-item strong{font-size:24px}.sky-home .dc-suitcase{width:64px;right:-10px;top:-38px}.sky-home .dc-pillow{width:120px}.sky-home .dc-pillow .dc-cap{left:104px;top:52px}}
+
+.sky-home .dd-pillow .strap{stroke:#c2532f;stroke-width:3}
+.sky-home .intelligence-copy p.fun-hand-tag,.sky-home .why-human-intro p.fun-hand-tag{font-size:23px;line-height:1.3;max-width:none;margin:0 0 4px;font-weight:400}
+.sky-home .why-human-intro p.fun-hand-tag{color:var(--fun-ink)}
+@keyframes dd-thud{0%,70%,100%{transform:rotate(14deg) scale(1)}76%{transform:rotate(14deg) scale(1.22);opacity:.75}84%{transform:rotate(14deg) scale(.96);opacity:1}}
+
+/* =====================================================================
+   Motion (1 Nov 2026). Hidden starting states only apply with .motion-on,
+   which js/home-motion.js sets when reduced motion is not requested.
+   ===================================================================== */
+/* Headings rise in line by line */
+.sky-home .mlines .mline{display:inline-block}
+.motion-on .sky-home .mlines .mline{opacity:0;transform:translateY(.45em);filter:blur(6px);transition:opacity .7s var(--fun-spring),transform .9s cubic-bezier(.2,.8,.2,1),filter .7s ease;transition-delay:calc(var(--i,0) * .13s + .05s)}
+.motion-on .sky-home .mlines.mlines-in .mline{opacity:1;transform:none;filter:none}
+
+/* Hero: contrails draw across, the window follows the pointer, the seat tag swings in */
+.motion-on .sky-home .hero-contrails{clip-path:inset(0 100% 0 0);animation:contrail-draw 2.4s cubic-bezier(.5,0,.2,1) .5s forwards}
+@keyframes contrail-draw{to{clip-path:inset(0 0 0 0)}}
+.sky-home .hero-window{translate:0 var(--para,0px)}
+.sky-home .window-frame{transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transform-style:preserve-3d;will-change:transform}
+.sky-home .window-tag{rotate:var(--swing,0deg)}
+.motion-on .sky-home .window-tag{animation:tag-drop .9s cubic-bezier(.34,1.56,.64,1) 1.3s both}
+@keyframes tag-drop{from{opacity:0;translate:0 -36px;scale:.8}}
+.motion-on .sky-home .window-note{animation:note-in .8s ease 1.7s both}
+@keyframes note-in{from{opacity:0;translate:-10px 0}}
+
+/* Roadmap: each stop wakes up as the plane reaches it */
+.motion-on .sky-home .road-stop .road-card{opacity:.32;transform:translateY(10px);transition:opacity .6s ease,transform .7s var(--fun-spring)}
+.motion-on .sky-home .road-stop.is-reached .road-card{opacity:1;transform:none}
+.motion-on .sky-home .road-stop .road-num{scale:.6;transition:scale .5s var(--fun-spring)}
+.motion-on .sky-home .road-stop.is-reached .road-num{scale:1}
+
+/* Fare-o-meter: the dial draws itself, the tag slaps on, the verdict is written in */
+.motion-on .sky-home .fare-meter .meter-dial .seg:not(.hatch),.motion-on .sky-home .fare-meter .meter-dial .ink{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.1s cubic-bezier(.5,0,.2,1)}
+.motion-on .sky-home .fare-meter .meter-dial .fair{transition-delay:.25s}.motion-on .sky-home .fare-meter .meter-dial .pricey{transition-delay:.5s}
+.motion-on .sky-home .fare-meter .meter-dial .hatch,.motion-on .sky-home .fare-meter .meter-dial .ticks,.motion-on .sky-home .fare-meter .meter-dial .lbl{opacity:0;transition:opacity .6s ease .7s}
+.motion-on .sky-home .fare-meter.dial-in .meter-dial .seg,.motion-on .sky-home .fare-meter.dial-in .meter-dial .ink{stroke-dashoffset:0}
+.motion-on .sky-home .fare-meter.dial-in .meter-dial .hatch,.motion-on .sky-home .fare-meter.dial-in .meter-dial .ticks,.motion-on .sky-home .fare-meter.dial-in .meter-dial .lbl{opacity:1}
+.sky-home #meter-verdict{display:inline-block}
+.motion-on .sky-home .fare-meter.meter-play .meter-tag{animation:tag-slap .55s cubic-bezier(.34,1.56,.64,1)}
+.motion-on .sky-home .fare-meter.meter-play #meter-verdict{animation:write-in .9s cubic-bezier(.6,0,.3,1) .35s both}
+.motion-on .sky-home .fare-meter.meter-play .meter-note-in,.motion-on .sky-home .fare-meter.meter-play #meter-note{animation:fade-up .5s ease .2s both}
+@keyframes tag-slap{0%{transform:rotate(-8deg) scale(1.35);opacity:0}60%{opacity:1}100%{transform:rotate(-2deg) scale(1)}}
+@keyframes write-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fade-up{from{opacity:0;transform:translateY(6px)}}
+
+/* Trust strip: figures count up as the boxes settle in; the suitcase drops onto the corner */
+.motion-on .sky-home .trust-strip .trust-item{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .7s var(--fun-spring)}
+.motion-on .sky-home .trust-strip.trust-in .trust-item{opacity:1;transform:none}
+.motion-on .sky-home .trust-strip .trust-item:nth-child(2){transition-delay:.12s}.motion-on .sky-home .trust-strip .trust-item:nth-child(3){transition-delay:.24s}.motion-on .sky-home .trust-strip .trust-item:nth-child(4){transition-delay:.36s}
+.motion-on .sky-home .trust-strip .dc-suitcase{opacity:0;translate:0 -40px}
+.motion-on .sky-home .trust-strip.trust-in .dc-suitcase{animation:suitcase-drop .9s cubic-bezier(.34,1.56,.64,1) .5s forwards}
+@keyframes suitcase-drop{to{opacity:1;translate:0 0}}
+.sky-home .trust-item strong{font-variant-numeric:tabular-nums}
+
+/* Destination cards tilt towards the pointer, with a light that follows it */
+.sky-home .destination-card{animation-fill-mode:backwards;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .6s cubic-bezier(.34,1.56,.64,1),box-shadow .4s ease}
+.sky-home .destination-card.is-tilting{transition:transform .12s linear,box-shadow .4s ease;box-shadow:0 22px 40px #0e2d3733}
+.sky-home .destination-card:before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(240px circle at var(--gx,50%) var(--gy,30%),#ffffff38,transparent 60%);transition:opacity .3s ease}
+.sky-home .destination-card.is-tilting:before{opacity:1}
+.sky-home .destination-visa{transition:transform .4s var(--fun-spring)}
+.sky-home .destination-card:hover .destination-visa{transform:translateY(-2px) scale(1.03)}
+
+/* Singapore banner: the photo pans as you scroll past */
+.sky-home .escape-image{overflow:hidden}
+.sky-home .escape-image>img{scale:1.14;translate:0 var(--pan,0px);will-change:translate}
+
+/* FAQ: answers glide open (height handled in JS) */
+.sky-home .faq-list details>div{overflow:hidden}
+.motion-on .sky-home .faq-list details[open]>div{animation:none}
+.sky-home .faq-list summary{transition:color .2s ease}.sky-home .faq-list summary:hover{color:var(--fun-teal)}
+
+/* Footer: the dotted flight path draws across, then the plane arrives */
+.motion-on .sky-home .fun-footer-trail{clip-path:inset(0 100% 0 0);transition:clip-path 2.2s cubic-bezier(.5,0,.2,1)}
+.motion-on .sky-home .fun-footer-trail.trail-in{clip-path:inset(0 -10% 0 0)}
+
+/* Buttons and links: a little more physical */
+.sky-home .search-submit:active,.sky-home .meter-foot a:active,.sky-home .road-help button:active{scale:.97}
+@media(prefers-reduced-motion:reduce){.sky-home .hero-window{translate:none}.sky-home .window-frame,.sky-home .destination-card{transform:none!important}.sky-home .escape-image>img{translate:none}}
+
+/* 3D header icons on the homepage: light menu bars on the navy scrolled header, chat icon sits on the green pill */
+.sky-home .fv-header.scrolled .fv-menu-button .fv-icon-3d-svg rect{fill:#e6f1f0}
+.sky-home .fv-header .fv-header-actions .fv-contact .fv-nav-icon-box.fv-icon-3d{width:32px;height:32px;border-radius:50%;background:#ffffff26}
+.sky-home .fv-header .fv-header-actions .fv-contact .fv-icon-3d-svg{width:26px;height:26px;margin:3px}
+.sky-home .fv-header .fv-header-actions .fv-contact .fv-icon-3d-svg ellipse{display:none}
+.sky-home .fv-header .fv-menu-button .fv-icon-3d-svg{width:30px;height:30px}
+
+/* 18 Nov: the camera doodle covered the "20 places we love" note; it now sits just above it */
+.sky-home .dc-camera{right:40px;bottom:64px}
+/* 19 Nov: "You pick the flight. We handle the rest." design */
+.sky-home .road-head h2{position:relative;width:max-content;max-width:100%;font-weight:700}
+.sky-home .road-head h2 .fun-marker{position:relative}
+.sky-home .road-head h2 .road-sparks{position:absolute;right:-58px;bottom:14px;width:44px;height:52px;fill:none;stroke:#0f6b66;stroke-width:4;stroke-linecap:round}
+.sky-home .road-note,.sky-home .road-start{display:none!important}
+.sky-home .road-finish{visibility:hidden}
+.sky-home .road-card h3{font-weight:700}
+@media(max-width:680px){.sky-home .road-head h2 .road-sparks{right:-40px;bottom:10px;width:30px}}
+/* 21 Nov: the camera doodle sat on top of "with visa information"; it now sits above the text */
+.sky-home .dc-camera{right:372px!important;bottom:52px!important;top:auto!important}
+/* 21 Nov: the APPROVED stamp's text ran outside its box; bigger box, smaller text, solid stamp */
+.sky-home .dd-pass .stamp-box{fill:#fffdf7!important;stroke:#d9774f!important;stroke-width:2.6!important;stroke-dasharray:none!important}
+.sky-home .dd-pass .stamp-inner{fill:none;stroke:#d9774f;stroke-width:1.2;stroke-dasharray:3 2}
+html body .sky-home .dd-pass:not(#_a):not(#_b) .stamp-text{font-family:'Instrument Sans',sans-serif!important;font-weight:800!important;font-size:10.5px!important;letter-spacing:1.2px!important;text-transform:uppercase!important;fill:#c2563b!important}
+.sky-home .dd-pass .dd-stamp{opacity:1}
+.sky-home .dd-pass .dd-stamp{animation:dd-thud2 4s cubic-bezier(.3,1.6,.5,1) infinite;transform-box:fill-box;transform-origin:center}
+@keyframes dd-thud2{0%,70%,100%{transform:scale(1);opacity:1}76%{transform:scale(1.18);opacity:.55}84%{transform:scale(.97);opacity:1}}
+@media(prefers-reduced-motion:reduce){.sky-home .dd-pass .dd-stamp{animation:none}}
+/* 21 Nov: steps no longer look greyed out before you reach them — full colour, with a short fade-in */
+.motion-on .sky-home .road-stop .road-card{opacity:1!important}
+
+/* Search pop-ups (airport list, calendar, visa country list): left-aligned and not cut off by the bottom of the hero. 24 Nov 2026. */
+body.sky-home .airport-options,body.sky-home .visa-country-options{text-align:left}
+body.sky-home .airport-option b{display:block}
+body.sky-home .hero:has(.airport-options:not([hidden]),.calendar-popover:not([hidden]),.visa-country-options:not([hidden])){overflow-x:clip!important;overflow-y:visible!important;z-index:50}
+body.sky-home .visa-field input:focus,body.sky-home .visa-field input:focus-visible{outline:none}

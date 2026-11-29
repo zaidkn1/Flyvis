@@ -1,7 +1,9 @@
 // ===== FIREBASE SETUP =====
 const firebaseConfig = {
   apiKey: "AIzaSyBPGTMgZtu37v8IWy6P_iPqsJIZNC8cw2o",
-  authDomain: "fly-s-8baec.firebaseapp.com",
+  // 24 Nov 2026: on flyvo.co the sign-in pages are served from flyvo.co itself (Firebase Hosting provides /__/auth/handler),
+  // so Safari, Brave and other privacy-focused browsers don't block Google sign-in as a third-party site.
+  authDomain: (/^(www\.)?flyvo\.co$/.test(location.hostname) ? location.hostname : "fly-s-8baec.firebaseapp.com"),
   projectId: "fly-s-8baec",
   storageBucket: "fly-s-8baec.firebasestorage.app",
   messagingSenderId: "783074951735",
@@ -9,7 +11,7 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase using compat SDK
-firebase.initializeApp(firebaseConfig);
+if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
 // ===== GLOBAL MULTI-CURRENCY ENGINE =====
@@ -158,13 +160,56 @@ if (typeof document !== 'undefined') {
 
 // ===== CACHED DATA =====
 // We keep a local cache so filtering is instant
-window.cachedVisas = (typeof FRESH_ALL_COUNTRIES_DATA !== 'undefined' && Array.isArray(FRESH_ALL_COUNTRIES_DATA)) 
-  ? FRESH_ALL_COUNTRIES_DATA 
-  : [];
+// ONE VISA LIST FOR THE WHOLE SITE (21 Nov 2026): the live Admin → Visas list. Every page (Visas, visa guides,
+// Explore, destination guides, home page) reads it through getVisas() / fvVisaFor(). A copy is kept in this
+// browser for 6 hours so pages show it straight away; it's refreshed from Firestore when older than 1 hour.
+// The built-in seed list is only used if the live list has never loaded on this browser.
+const FV_VISA_CACHE = 'fv_visas_v1';
+function fvReadVisaCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(FV_VISA_CACHE) || 'null');
+    if (c && Array.isArray(c.rows) && c.rows.length && Date.now() - c.t < 6 * 3600e3) return c;
+  } catch (e) {}
+  return null;
+}
+function fvSaveVisaCache(rows) { try { localStorage.setItem(FV_VISA_CACHE, JSON.stringify({ t: Date.now(), rows })); } catch (e) {} }
+const fvVisaCache = fvReadVisaCache();
+window.cachedVisas = fvVisaCache
+  ? fvVisaCache.rows.map(fvTidyVisa)
+  : (typeof FRESH_ALL_COUNTRIES_DATA !== 'undefined' && Array.isArray(FRESH_ALL_COUNTRIES_DATA)) 
+    ? FRESH_ALL_COUNTRIES_DATA.map(fvTidyVisa) 
+    : [];
+// One country's visa (active only), from the same list everywhere.
+function fvVisaFor(country) {
+  const list = window.cachedVisas || [];
+  return list.find(v => v && v.country === country && v.active !== false) || null;
+}
+// Pages that don't load the list themselves refresh it in the background when the saved copy is over an hour old.
+window.addEventListener('load', () => {
+  const fresh = fvVisaCache && Date.now() - fvVisaCache.t < 3600e3;
+  if (!fresh && typeof loadVisasFromDB === 'function') loadVisasFromDB().catch(() => {});
+}, { once: true });
 window.cachedFlights = [];
 
+// ===== COUNTRY PHOTOS KEPT ON THE SITE (17 Nov 2026) =====
+// assets/visa/countries/<code>-card.webp (960x600, visa cards) and <code>.webp (1920 wide, visa page banner).
+// 22 Nov 2026: +20 from Zaid (countryphotos/): AE GB US SG TH LK MV NP VN TR KR SA PH NZ ZA ES NL PT MA TZ.
+const FLYVO_LOCAL_PHOTOS = ['AE','AF','AG','AI','AM','AQ','AR','AT','AU','AZ','BA','BB','BD','BE','BH','BI','BN','BO','BR','BS','BT','BY','CA','CD','CH','CI','CK','CL','CM','CN','CO','CY','CZ','DE','DJ','DK','DM','DO','DZ','EC','EE','EG','ER','ES','ET','FI','FJ','FR','GA','GB','GE','GH','GM','GN','GQ','GR','GT','GW','HK','HN','HR','HT','HU','ID','IE','IL','IS','IT','JM','JO','JP','KE','KG','KH','KM','KR','KW','KZ','LI','LK','LR','LT','LU','MA','MD','MG','MH','ML','MN','MO','MR','MS','MT','MU','MV','MX','MY','MZ','NL','NP','NZ','OM','PH','PL','PT','QA','SA','SG','SV','SZ','TD','TH','TR','TW','TZ','US','UZ','VN','ZA'];
+function flyvoLocalPhoto(countryCode, size) {
+  const c = String(countryCode || '').toUpperCase();
+  return FLYVO_LOCAL_PHOTOS.includes(c) ? 'assets/visa/countries/' + c.toLowerCase() + (size === 'large' ? '' : '-card') + '.webp' : '';
+}
+// The visa's own photo, unless it is one of the stock Unsplash defaults and the site has its own photo for that country.
+function flyvoCountryPhoto(customPhoto, countryCode, size) {
+  const local = flyvoLocalPhoto(countryCode, size);
+  if (local && (!customPhoto || /images\.unsplash\.com/i.test(String(customPhoto)))) return local;
+  return customPhoto || '';
+}
+
 // ===== DEFAULT IMAGES (FALLBACK) =====
-function getCountryImage(countryCode) {
+function getCountryImage(countryCode, size) {
+  const local = flyvoLocalPhoto(countryCode, size);
+  if (local) return local;
   const images = {
     AF: 'https://images.unsplash.com/photo-1598890777032-bde13fbe3492?auto=format&fit=crop&q=80&w=800',
     DZ: 'https://images.unsplash.com/photo-1578328819058-b69f3a3b0f6b?auto=format&fit=crop&q=80&w=800',
@@ -341,11 +386,103 @@ function getFlagUrl(countryCode) {
   return `https://flagcdn.com/w80/${countryCode.toLowerCase()}.png`;
 }
 
+// ===== VISA TEXT TIDY (21 Nov 2026) =====
+// Display-only clean-up of the visa wording as it comes from Firestore. Never changes a fee, an id or
+// anything that is saved; the admin pages read Firestore directly and are not affected.
+//   type: "E-Visa" -> "e-Visa", "Sticker Visa" -> "Sticker visa", "Visa Free" -> "Visa-free", "Visa on Arrival" -> "Visa on arrival"
+//   times: lowercase units, "3 - 5 Days" -> "3–5 days", "4.5 Days" -> "4–5 days", "3.9 Days" -> "4 days"
+//   validity: lowercase units, shortest option first ("1 Year, 90 Days" -> "90 days, 1 year")
+//   documents: "USD 4, 000+" -> "USD 4,000+" (so the checklist doesn't split the number)
+//   description/notes: drops the old "Visa Rejection Insurance / 100% refund guarantee" lines (Flyvo doesn't offer that)
+function fvVisaType(t) {
+  const s = String(t == null ? '' : t).trim(), l = s.toLowerCase();
+  if (!s) return s;
+  if (/^e[\s-]?visa$/.test(l)) return 'e-Visa';
+  if (/^eta$/.test(l)) return 'ETA';
+  if (/^visa[\s-]*free$/.test(l)) return 'Visa-free';
+  return s.charAt(0).toUpperCase() + l.slice(1).replace(/\beta\b/g, 'ETA').replace(/\be-visa\b/g, 'e-Visa');
+}
+function fvTidyUnits(t) {
+  let s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+  if (!s) return s;
+  s = s.replace(/(\d)\s*-\s*(\d)/g, '$1–$2').replace(/\s+-\s+/g, ' – ')
+       .replace(/\b(\d+)\.(\d+)\s*(?=[A-Za-z])/g, (m, n, f) => f === '5' ? n + '–' + (Number(n) + 1) + ' ' : Math.ceil(Number(n + '.' + f)) + ' ')
+       .replace(/\b(Working|Business|Days?|Hours?|Minutes?|Weeks?|Months?|Years?|Per|Trip|Entry|Entries|Single|Multiple|Up|To|Or|And|From|Within|Of|Issue|Arrival)\b/g, w => w.toLowerCase());
+  if (!/\d/.test(s)) s = s.toLowerCase();               // "Appointment Dependent" -> "appointment dependent"
+  return /^[a-z]/.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : s;   // "up to 15 days" -> "Up to 15 days"
+}
+function fvDurationDays(t) {
+  const m = String(t || '').toLowerCase().match(/(\d+(?:\.\d+)?)\s*(minute|hour|day|week|month|year)/);
+  if (!m) return Infinity;
+  return Number(m[1]) * ({ minute: 1 / 1440, hour: 1 / 24, day: 1, week: 7, month: 30, year: 365 })[m[2]];
+}
+function fvTidyValidity(t) {
+  const s = String(t == null ? '' : t).trim();
+  if (!s) return s;
+  const parts = s.split(/\s*,\s*/).map(fvTidyUnits).filter(Boolean);
+  const timed = parts.filter(p => fvDurationDays(p) !== Infinity).sort((a, b) => fvDurationDays(a) - fvDurationDays(b));
+  const other = parts.filter(p => fvDurationDays(p) === Infinity).map(p => timed.length ? p.charAt(0).toLowerCase() + p.slice(1) : p);
+  return timed.concat(other).join(', ');
+}
+// "30 days, 60 days, 5 years" -> "30 days, 60 days or 5 years, depending on the option"
+function fvValidityPhrase(t) {
+  const all = String(fvTidyValidity(t) || '').split(/\s*,\s*/).filter(Boolean);
+  const parts = all.filter(p => fvDurationDays(p) !== Infinity), extra = all.filter(p => fvDurationDays(p) === Infinity);
+  const tail = extra.length ? ' (' + extra.join(', ') + ')' : '';
+  if (!parts.length) return all.join(', ');
+  if (parts.length === 1) return parts[0] + tail + ' from the date of issue';
+  return parts.slice(0, -1).join(', ') + ' or ' + parts[parts.length - 1] + tail + ', depending on the option';
+}
+// "visit the United Arab Emirates", "visit the UK"
+function fvTheCountry(name) {
+  const s = String(name || '').trim();
+  return /^(united\b|uk$|usa?$|uae$|philippines|netherlands|maldives|bahamas|czech republic|dominican republic|gambia|seychelles|solomon islands|marshall islands|comoros|central african republic|cayman islands|british virgin islands|us virgin islands|vatican)/i.test(s) ? 'the ' + s : s;
+}
+function fvTidyDocs(t) {
+  return String(t == null ? '' : t).replace(/(\d),\s+(\d{3})(?!\d)/g, '$1,$2');
+}
+// Split a document list on commas, but not the comma inside a number like "4,000".
+function fvSplitDocs(t) {
+  return fvTidyDocs(t).split(/,(?!\d{3}(?!\d))/).map(d => d.trim()).filter(Boolean);
+}
+function fvStripRefundPromise(t) {
+  if (t == null) return t;
+  return String(t).replace(/Visa Rejection Insurance:\s*Available\s*\(100% Refund Guarantee\)\.?\s*/gi, '')
+    .replace(/\s*100% refund guarantee available on rejection\.?/gi, '').trim();
+}
+// Inside sentences: "E-Visa" -> "e-Visa", "48 Hours" -> "48 hours", "15 Working Days" -> "15 working days"
+function fvTidyProse(t) {
+  if (t == null) return t;
+  return String(t).replace(/^Official Visa[\s-]*Free for ([^.]+)\./i, 'Visa-free entry to $1 for Indian passport holders.')
+    .replace(/\bE-?VISA\b|\bE-Visa\b/g, 'e-Visa')
+    .replace(/(\d)\s*(Working |Business )?(Days?|Hours?|Minutes?|Weeks?|Months?|Years?)\b/g, (m, d, w, u) => d + ' ' + (w || '').toLowerCase() + u.toLowerCase())
+    .replace(/\b(for|to|in|visit|of|enter|from) (United Arab Emirates|United Kingdom|United States|Philippines|Netherlands|Maldives|Bahamas|Czech Republic|Dominican Republic|Seychelles)\b/g, '$1 the $2');
+}
+function fvTidyVisa(v) {
+  if (!v || typeof v !== 'object') return v;
+  const o = Object.assign({}, v);
+  if (o.visaType != null) o.visaType = fvVisaType(o.visaType);
+  if (o.processingTime != null) o.processingTime = fvTidyUnits(o.processingTime);
+  if (o.validity != null) o.validity = fvTidyValidity(o.validity);
+  if (o.documents != null) o.documents = fvTidyDocs(o.documents);
+  if (o.description != null) o.description = fvTidyProse(fvStripRefundPromise(o.description));
+  if (o.notes != null) o.notes = fvStripRefundPromise(o.notes);
+  if (Array.isArray(o.validityPricing)) o.validityPricing = o.validityPricing.map(p => p && typeof p === 'object' ? Object.assign({}, p, p.validity != null ? { validity: fvTidyValidity(p.validity) } : {}) : p);
+  return o;
+}
+
 // ===== DATABASE OPERATIONS =====
 
 // Fetch visas from Firestore (Real-time Listener)
+let fvVisaLoad = null;   // one live listener per page, however many scripts ask for it
 function loadVisasFromDB() {
-  return new Promise((resolve, reject) => {
+  if (fvVisaLoad) return fvVisaLoad;
+  if (typeof db === 'undefined') return Promise.resolve(window.cachedVisas);
+  // 22 Nov 2026: saves database reads. If this browser fetched the list less than an hour ago, use that copy
+  // instead of reading all ~166 visas again (the Visas page and every visa guide used to read them on each visit).
+  // Admin clears this copy in the admin's own browser after saving a visa.
+  if (fvVisaCache && Date.now() - fvVisaCache.t < 3600e3) return (fvVisaLoad = Promise.resolve(window.cachedVisas));
+  return (fvVisaLoad = new Promise((resolve, reject) => {
     db.collection('visas').onSnapshot(snapshot => {
       const visas = [];
       snapshot.forEach(doc => {
@@ -360,9 +497,11 @@ function loadVisasFromDB() {
       });
 
       if (visas.length === 0 && typeof FRESH_ALL_COUNTRIES_DATA !== 'undefined' && Array.isArray(FRESH_ALL_COUNTRIES_DATA)) {
-        window.cachedVisas = FRESH_ALL_COUNTRIES_DATA;
+        // Nothing came back: keep the list saved in this browser if there is one, else the built-in list.
+        window.cachedVisas = fvVisaCache ? fvVisaCache.rows.map(fvTidyVisa) : FRESH_ALL_COUNTRIES_DATA.map(fvTidyVisa);
       } else {
-        window.cachedVisas = visas;
+        window.cachedVisas = visas.map(fvTidyVisa);
+        fvSaveVisaCache(visas);
       }
       
       // Dispatch event to re-render UI automatically
@@ -370,12 +509,13 @@ function loadVisasFromDB() {
       resolve(window.cachedVisas);
     }, error => {
       console.error("Error loading visas:", error);
-      window.cachedVisas = (typeof FRESH_ALL_COUNTRIES_DATA !== 'undefined' && Array.isArray(FRESH_ALL_COUNTRIES_DATA)) 
-        ? FRESH_ALL_COUNTRIES_DATA 
+      window.cachedVisas = fvVisaCache ? fvVisaCache.rows.map(fvTidyVisa)
+        : (typeof FRESH_ALL_COUNTRIES_DATA !== 'undefined' && Array.isArray(FRESH_ALL_COUNTRIES_DATA)) 
+        ? FRESH_ALL_COUNTRIES_DATA.map(fvTidyVisa)
         : [];
       resolve(window.cachedVisas);
     });
-  });
+  }));
 }
 
 // Synchronous getters (rely on the cache loaded initially)
@@ -404,6 +544,7 @@ async function addVisaDB(visaData) {
   try {
     const data = cleanDocData(visaData);
     const docRef = await db.collection('visas').add(data);
+    if (window.FlyvisAudit) window.FlyvisAudit('visa.create', docRef.id, { country: data.country || '' });
     visaData.id = docRef.id;
     return true;
   } catch (error) {
@@ -416,6 +557,7 @@ async function updateVisaDB(id, updates) {
   try {
     const data = cleanDocData(updates);
     await db.collection('visas').doc(id).set(data, { merge: true });
+    if (window.FlyvisAudit) window.FlyvisAudit('visa.update', id, { country: data.country || '' });
     return true;
   } catch (error) {
     console.error("Error updating visa:", error);
@@ -426,6 +568,7 @@ async function updateVisaDB(id, updates) {
 async function deleteVisaDB(id) {
   try {
     await db.collection('visas').doc(id).delete();
+    if (window.FlyvisAudit) window.FlyvisAudit('visa.delete', id);
     return true;
   } catch (error) {
     console.error("Error deleting visa:", error);
@@ -461,6 +604,7 @@ function getFlights() {
 async function addFlightDB(flightData) {
   try {
     const docRef = await db.collection('flights').add(flightData);
+    if (window.FlyvisAudit) window.FlyvisAudit('flight.create', docRef.id);
     flightData.id = docRef.id;
     return true;
   } catch (error) {
@@ -472,6 +616,7 @@ async function addFlightDB(flightData) {
 async function updateFlightDB(id, updates) {
   try {
     await db.collection('flights').doc(id).update(updates);
+    if (window.FlyvisAudit) window.FlyvisAudit('flight.update', id, { fields: Object.keys(updates || {}) });
     return true;
   } catch (error) {
     console.error("Error updating flight:", error);
@@ -482,6 +627,7 @@ async function updateFlightDB(id, updates) {
 async function deleteFlightDB(id) {
   try {
     await db.collection('flights').doc(id).delete();
+    if (window.FlyvisAudit) window.FlyvisAudit('flight.delete', id);
     return true;
   } catch (error) {
     console.error("Error deleting flight:", error);
@@ -491,12 +637,11 @@ async function deleteFlightDB(id) {
 
 
 // ===== ADMIN SETTINGS OPERATIONS =====
+// No sign-in details here: admin sign-in uses Firebase accounts (see SECURITY-SETUP.md).
 window.cachedAdminSettings = {
-  username: 'admin',
-  password: 'admin123',
   email: 'admin@flyvis.com',
   phone: '919207021258',
-  businessName: 'Flyvis Travel & Visas'
+  businessName: 'Flyvo Travel & Visas'
 };
 
 function loadAdminSettingsFromDB() {
@@ -517,6 +662,7 @@ function loadAdminSettingsFromDB() {
 async function saveAdminSettingsToDB(settingsData) {
   try {
     await db.collection('settings').doc('admin_info').set(settingsData, { merge: true });
+    if (window.FlyvisAudit) window.FlyvisAudit('settings.update', 'admin_info');
     window.cachedAdminSettings = { ...window.cachedAdminSettings, ...settingsData };
     return true;
   } catch (error) {
@@ -550,6 +696,10 @@ async function submitArrivalCardDB(applicationData) {
   try {
     applicationData.createdAt = new Date().toISOString();
     applicationData.status = 'Pending';
+    const u = firebase.auth && firebase.auth().currentUser;
+    if (!u) throw new Error('Please sign in to send your arrival card.');
+    applicationData.userId = u.uid;
+    applicationData.messages = [];
     const docRef = await db.collection('arrival_cards').add(applicationData);
     applicationData.id = docRef.id;
     return applicationData;

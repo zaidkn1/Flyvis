@@ -1,0 +1,29 @@
+/* Visas page on phones (15 Nov 2026): each country is one full-width row, photo on the left and the
+   details on the right, so the labels can be read (they were 6-9px in two narrow columns).
+   Desktop and tablet are untouched: everything here is inside the phone-width rule. */
+@media(max-width:680px){
+  .visa-hub .visa-destination-grid{grid-template-columns:1fr;gap:12px}
+  .visa-hub .visa-destination-card{border-radius:18px}
+  .visa-hub .visa-destination-card>a{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:stretch;min-height:150px;height:100%}
+  .visa-hub .visa-card-photo{height:auto;min-height:150px}
+  .visa-hub .visa-card-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .visa-hub .visa-card-type{font-size:10.5px;letter-spacing:.3px;left:8px;top:8px;padding:3px 7px;max-width:calc(100% - 16px)}
+  .visa-hub .visa-card-flag{width:26px;height:19px;right:auto;left:8px;top:auto;bottom:8px}
+  .visa-hub .visa-card-flag small{font-size:9px}
+  .visa-hub .visa-card-purpose{display:none}
+  .visa-hub .visa-card-details{display:flex;flex-direction:column;padding:13px 14px 12px;min-width:0}
+  .visa-hub .visa-card-details h3{font-size:18px;line-height:1.2;min-height:0;margin:0;letter-spacing:-.3px}
+  .visa-hub .visa-card-summary{font-size:13px;line-height:1.35;min-height:0;margin:3px 0 9px;color:#56727d}
+  .visa-hub .visa-card-facts{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding-top:9px}
+  .visa-hub .visa-card-facts span{font-size:10.5px;letter-spacing:.6px;margin-bottom:1px}
+  .visa-hub .visa-card-facts strong{font-size:13.5px;line-height:1.3}
+  .visa-hub .visa-card-bottom{margin-top:auto;padding-top:10px;gap:10px;align-items:end}
+  .visa-hub .visa-card-price small{font-size:11px}
+  .visa-hub .visa-card-price strong{font-size:19px;line-height:1.15}
+  .visa-hub .visa-card-open{width:36px;height:36px;flex:none}
+  .visa-hub .visa-card-open svg{width:15px;height:15px}
+}
+@media(max-width:360px){
+  .visa-hub .visa-destination-card>a{grid-template-columns:96px minmax(0,1fr)}
+  .visa-hub .visa-card-facts{grid-template-columns:1fr}
+}

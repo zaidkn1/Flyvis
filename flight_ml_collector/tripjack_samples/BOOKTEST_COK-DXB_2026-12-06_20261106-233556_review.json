@@ -1,0 +1,250 @@
+{
+ "tripInfos": [
+  {
+   "sI": [
+    {
+     "id": "387",
+     "fD": {
+      "aI": {
+       "code": "IX",
+       "name": "AI Express",
+       "isLcc": true
+      },
+      "fN": "435",
+      "eT": "738"
+     },
+     "stops": 0,
+     "duration": 270,
+     "da": {
+      "code": "COK",
+      "name": "Cochin Internation Arpt",
+      "cityCode": "COK",
+      "city": "Kochi",
+      "country": "India",
+      "countryCode": "IN"
+     },
+     "aa": {
+      "code": "DXB",
+      "name": "Dubai Intl Arpt",
+      "cityCode": "DXB",
+      "city": "Dubai",
+      "country": "United Arab Emirates",
+      "countryCode": "AE"
+     },
+     "dt": "2026-12-06T05:55",
+     "at": "2026-12-06T08:55",
+     "iand": false,
+     "isRs": false,
+     "sN": 0,
+     "ac": []
+    }
+   ],
+   "totalPriceList": [
+    {
+     "fd": {
+      "ADULT": {
+       "fC": {
+        "TF": 12969.5,
+        "BF": 5000.0,
+        "NF": 12969.5,
+        "TAF": 7969.5
+       },
+       "afC": {
+        "TAF": {
+         "YQ": 4592.0,
+         "YR": 300.0,
+         "MFT": 13.5,
+         "OT": 2989.0,
+         "MF": 75.0
+        }
+       },
+       "bI": {
+        "iB": "2 Piece, 30 Kilogram each",
+        "cB": "7 Kg"
+       },
+       "rT": 1,
+       "cc": "ECONOMY",
+       "cB": "Y",
+       "fB": "GNRAX00",
+       "mI": false
+      }
+     },
+     "fareIdentifier": "NDC_Xpress Value",
+     "id": "R81-80-50-8737694483_0COKDXBIX435~6854948783098050",
+     "messages": [],
+     "pc": {
+      "code": "IX",
+      "name": "AI Express",
+      "isLcc": true
+     },
+     "tai": {
+      "cci": {
+       "387": {
+        "ADULT": "ECONOMY"
+       }
+      }
+     },
+     "fareRuleInformation": {
+      "fr": {},
+      "tfr": {
+       "NO_SHOW": [
+        {
+         "policyInfo": "Only Statutory Taxes will be Refunded",
+         "st": "0",
+         "et": "8760"
+        }
+       ],
+       "DATECHANGE": [
+        {
+         "amount": 1100.0,
+         "additionalFee": 200.0,
+         "policyInfo": "+ Difference in Fare + Taxes",
+         "fcs": {
+          "CRF": 200.0,
+          "CRFT": 0.0,
+          "ARFT": 0.0,
+          "ARF": 1100.0
+         },
+         "st": "6",
+         "et": "8760"
+        }
+       ],
+       "CANCELLATION": [
+        {
+         "policyInfo": "Refundable subject to cancellation penalty__nls__Please Note: Fare rules are subject to change without any notice",
+         "fcs": {},
+         "st": "6",
+         "et": "8760"
+        }
+       ],
+       "SEAT_CHARGEABLE": [
+        {
+         "policyInfo": "Paid Seat",
+         "st": "0",
+         "et": "8760"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "airFlowType": "SEARCH",
+   "ipm": "",
+   "issf": false,
+   "icafdgca": false,
+   "isWarCrisisFlow": false,
+   "isFullRefundViaCancellation": false
+  }
+ ],
+ "searchQuery": {
+  "routeInfos": [
+   {
+    "fromCityOrAirport": {
+     "code": "COK",
+     "name": "Cochin Internation Arpt",
+     "cityCode": "COK",
+     "city": "Kochi",
+     "country": "India",
+     "countryCode": "IN"
+    },
+    "toCityOrAirport": {
+     "code": "DXB",
+     "name": "Dubai Intl Arpt",
+     "cityCode": "DXB",
+     "city": "Dubai",
+     "country": "United Arab Emirates",
+     "countryCode": "AE"
+    },
+    "travelDate": "2026-12-06"
+   }
+  ],
+  "cabinClass": "ECONOMY",
+  "paxInfo": {
+   "ADULT": 1,
+   "CHILD": 0,
+   "INFANT": 0
+  },
+  "requestId": "8737694483",
+  "searchType": "ONEWAY",
+  "searchModifiers": {
+   "pft": "REGULAR",
+   "pfts": [
+    "REGULAR"
+   ]
+  },
+  "isDomestic": false,
+  "isUndoCheckIn": false
+ },
+ "bookingId": "TJS112603342431",
+ "totalPriceInfo": {
+  "totalFareDetail": {
+   "fC": {
+    "TF": 12969.5,
+    "BF": 5000.0,
+    "NF": 12969.5,
+    "TAF": 7969.5
+   },
+   "afC": {
+    "TAF": {
+     "YQ": 4592.0,
+     "YR": 300.0,
+     "MFT": 13.5,
+     "OT": 2989.0,
+     "MF": 75.0
+    }
+   }
+  }
+ },
+ "imoqpe": false,
+ "awci": {
+  "eligible": false
+ },
+ "status": {
+  "success": true,
+  "httpStatus": 200
+ },
+ "conditions": {
+  "ffas": [
+   "IX"
+  ],
+  "isa": false,
+  "dob": {
+   "adobr": false,
+   "cdobr": false,
+   "idobr": true
+  },
+  "iecr": false,
+  "dc": {
+   "ida": false,
+   "idm": false,
+   "iqpe": false
+  },
+  "anlm": {
+   "fN": 50,
+   "lN": 50,
+   "n": 100
+  },
+  "ipa": true,
+  "addOns": {
+   "isbpa": false
+  },
+  "iss": false,
+  "isra": false,
+  "isbv": false,
+  "ipua": false,
+  "isfla": false,
+  "ifsm": false,
+  "ifmm": false,
+  "ifbm": false,
+  "isBA": false,
+  "st": 1800,
+  "sct": "2026-11-06T23:36:02.583",
+  "gst": {
+   "gstappl": true,
+   "igm": false,
+   "igcm": false,
+   "igpcm": false,
+   "igsnm": false
+  }
+ }
+}

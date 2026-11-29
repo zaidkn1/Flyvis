@@ -79,3 +79,13 @@ coverage/
 scratch/
 
 
+
+# TripJack test logs and Claude Code worktrees
+tripjack_cert_logs/
+Tripjack API logs/
+.claude/
+backup_*/
+_to_delete/
+*.sqlite
+*.sqlite-*
+flight_ml_collector/.env*

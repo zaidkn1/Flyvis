@@ -1,0 +1,10 @@
+/* Flight search box fixes (r88): one-way only, no inner boxes, popovers above the page. */
+/* 1. One-way only: hide the trip-type pills and the return date. */
+#smart-pane-1 .opt4-card-topbar,#ota-return-box{display:none!important}
+/* 2. No box inside the From/To box: the whole field shows focus instead. */
+#smart-pane-1 .opt4-city-input,#smart-pane-1 .opt4-city-input:focus,#smart-pane-1 .opt4-city-input:focus-visible{outline:none!important;border:0!important;box-shadow:none!important;background:transparent!important}
+#smart-pane-1 .opt4-iata-badge{display:none!important}
+#smart-pane-1 .opt4-route-field:focus-within{border-color:#2E7D7E;box-shadow:0 0 0 3px rgba(46,125,126,.16)}
+/* 3. Layering: the search card and its dropdowns sit above the trust row, airline strip and globe. */
+#smart-pane-1 .opt4-search-card{position:relative;z-index:40}
+#smart-pane-1 .fv-calendar-popover,#smart-pane-1 .fv-passenger-popover,#smart-pane-1 .airport-dropdown-menu{z-index:60}

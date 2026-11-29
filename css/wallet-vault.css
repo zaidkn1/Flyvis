@@ -1,0 +1,150 @@
+/* My Wallet (my-wallet.html): pop-ups, PIN boxes and form controls in the site's style. 13 Nov 2026.
+   Works with js/wallet-vault.js. The date picker is the shared one from js/fv-fields.js. */
+.wv-overlay{position:fixed;inset:0;z-index:10015;display:none;align-items:center;justify-content:center;padding:16px;background:#0e2d37a6;backdrop-filter:blur(6px);font-family:'Instrument Sans',system-ui,sans-serif;color:#0e2d37}
+#mw-pin-modal.wv-overlay{z-index:10025}#mw-preview-modal.wv-overlay{z-index:10020;background:#0e2d37d9}
+.wv-modal{width:100%;max-width:520px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1.5px solid #0e2d37;border-radius:26px;box-shadow:6px 7px 0 #a6d9cf,0 26px 50px #0e2d3733;animation:wv-in .28s cubic-bezier(.34,1.56,.64,1)}
+.wv-modal.is-small{max-width:372px}
+@keyframes wv-in{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.wv-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 22px 6px;flex-shrink:0}
+.wv-head h3{margin:0;font-size:22px;font-weight:600;letter-spacing:-.6px;line-height:1.15;color:#0e2d37}
+.wv-head h3 em,.wv-lock h2 em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;color:#0f6b66;font-size:1.12em;letter-spacing:-.3px}
+.wv-close{flex-shrink:0;width:36px;height:36px;border-radius:50%;border:1.5px solid #0e2d3726;background:#fff;color:#0e2d37;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:rotate .4s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
+.wv-close:hover,.wv-close:focus-visible{rotate:90deg;background:#0e2d37;color:#fff;outline:none}
+.wv-body{padding:12px 22px 22px;overflow-y:auto;flex:1}
+.wv-body>p,.wv-sub{margin:0 0 16px;font-size:14.5px;line-height:1.5;color:#3d5960}
+.wv-field{margin-bottom:16px}
+.wv-label{display:block;margin:0 0 7px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#3d5960}
+.wv-input{width:100%;min-height:48px;box-sizing:border-box;padding:12px 14px;border:1px solid #d8e5e2;border-radius:14px;background:#fbfdfc;color:#0e2d37;font:400 15px/1.3 'Instrument Sans',system-ui,sans-serif;transition:border-color .2s,box-shadow .2s,background .2s}
+.wv-input::placeholder{color:#8aa0a6}
+.wv-input:hover{border-color:#b9d5d0}
+.wv-input:focus{outline:none;background:#fff;border-color:#14857c;box-shadow:0 0 0 4px #14857c1f}
+.wv-wide{width:100%;justify-content:center;min-height:50px;font-size:15px!important}
+.wv-wide:disabled{opacity:.65;cursor:progress}
+.wv-err{min-height:20px;margin:8px 0 10px;font-size:13.5px;line-height:1.4;color:#a8452a;text-align:center}
+.wv-err:empty{margin:0 0 12px;min-height:0}
+.wv-body>p.wv-note,.wv-note{margin:18px 0 0;font-size:13px;line-height:1.45;color:#56727d;text-align:center}
+.wv-ok{color:#0f6b66;font-weight:600}
+.wv-text-btn{margin-top:14px;border:0;background:none;padding:6px;font:600 14px 'Instrument Sans',system-ui,sans-serif;color:#0f6b66;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.wv-text-btn:hover{color:#0e2d37}
+
+/* document type tiles */
+.wv-types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.doc-preset-btn{display:flex;flex-direction:column;align-items:center;gap:7px;padding:13px 6px 11px;border:1px solid #d8e5e2;border-radius:16px;background:#fff;color:#56727d;font:500 13.5px/1.2 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:border-color .2s,background .2s,translate .3s cubic-bezier(.34,1.56,.64,1)}
+.doc-preset-btn span{color:#0e2d37}
+.doc-preset-btn:hover{border-color:#9fcfc6;translate:0 -2px}
+.doc-preset-btn:focus-visible{outline:none;box-shadow:0 0 0 4px #14857c1f;border-color:#14857c}
+.doc-preset-btn.active{border-color:#14857c;background:#e9f6f2;color:#0f6b66;box-shadow:inset 0 0 0 1px #14857c}
+.doc-preset-btn.active span{font-weight:600}
+
+/* file drop area */
+.wv-drop{border:1.5px dashed #9fcfc6;border-radius:18px;padding:20px 16px;text-align:center;background:#f6fbf9;cursor:pointer;transition:border-color .2s,background .2s}
+.wv-drop:hover,.wv-drop.is-over,.wv-drop:focus-visible{border-color:#14857c;background:#e9f6f2;outline:none}
+.wv-drop.has-file{border-style:solid;border-color:#14857c;background:#effaf6}
+.wv-drop.is-error{border-color:#e8704f;background:#fff4ee}
+.wv-drop-icon{color:#0f6b66;margin-bottom:6px}
+.wv-drop-title{font-size:15px;font-weight:600;color:#0e2d37;word-break:break-word}
+.wv-drop-sub{font-size:13px;color:#56727d;margin-top:4px}
+.wv-thumb{max-height:96px;max-width:140px;border-radius:10px;border:1px solid #d8e5e2;margin:0 auto 10px;display:none}
+.wv-pdf{display:none;width:54px;height:54px;margin:0 auto 10px;border-radius:14px;background:#fde4d6;color:#a8452a;align-items:center;justify-content:center;font-weight:700;font-size:13px;letter-spacing:.04em}
+
+/* PIN: one box per digit */
+.wv-pin{display:flex;justify-content:center;gap:10px}
+.wv-pin-box{width:46px;height:54px;padding:0;box-sizing:border-box;border:1.5px solid #cfdedb;border-radius:14px;background:#fff;color:#0e2d37;text-align:center;font:600 22px/1 'Instrument Sans',system-ui,sans-serif;-webkit-text-security:disc;caret-color:#14857c;transition:border-color .2s,box-shadow .2s,background .2s,translate .2s}
+.wv-pin-box:focus{outline:none;border-color:#14857c;box-shadow:0 0 0 4px #14857c1f;translate:0 -2px}
+.wv-pin-box.is-filled{border-color:#0e2d37;background:#f1f8f6}
+.wv-pin.is-wrong{animation:wv-shake .4s}
+.wv-pin.is-wrong .wv-pin-box{border-color:#e8704f;background:#fff4ee}
+@keyframes wv-shake{20%{translate:-7px 0}40%{translate:6px 0}60%{translate:-4px 0}80%{translate:3px 0}}
+.wv-pin-row{margin-bottom:14px;text-align:center}
+.wv-pin-row .wv-label{text-align:center}
+
+/* lock card on the page */
+.wv-lock{max-width:340px;margin:34px auto 20px;padding:28px 26px 22px;text-align:center;background:#fff;border:1.5px solid #0e2d37;border-radius:26px;box-shadow:6px 7px 0 #a6d9cf,0 22px 44px #0e2d3718;font-family:'Instrument Sans',system-ui,sans-serif}
+.wv-lock-icon,.wv-badge-icon{width:50px;height:50px;margin:0 auto 12px;border-radius:50%;background:#e3f3ef;color:#0f6b66;display:flex;align-items:center;justify-content:center}
+.wv-lock h2{margin:0 0 6px;font-size:24px;font-weight:600;letter-spacing:-.7px;color:#0e2d37}
+.wv-lock p{margin:0 0 18px;font-size:14.5px;line-height:1.45;color:#3d5960}
+.wv-lock .wv-err{margin-top:10px}
+.wv-email{margin:0 0 14px;padding:12px 14px;border:1px solid #d8e5e2;border-radius:14px;background:#fbfdfc;font-size:15px;font-weight:600;color:#0e2d37;word-break:break-all;text-align:center}
+.wv-center{text-align:center}
+
+/* page: banners, count line, empty card, lock button */
+.wv-banner{display:flex!important;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 20px!important;padding:14px 16px!important;border-radius:18px!important;border:1px solid #bfe3d9!important;background:#effaf6!important;color:#0e2d37}
+.wv-banner.is-warn{border-color:#ffe38f!important;background:#fff7e3!important}
+.wv-banner-text{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 260px;color:#0f6b66}
+.wv-banner.is-warn .wv-banner-text{color:#925f0c}
+.wv-banner-text svg{flex-shrink:0}
+.wv-banner-text strong{display:block;font-size:15px;font-weight:600;color:#0e2d37}
+.wv-banner-text span{display:block;font-size:13.5px;line-height:1.45;color:#3d5960;margin-top:2px}
+.wv-banner .btn-mw-secondary{padding:9px 16px!important;font-size:14px!important;text-decoration:none}
+.wv-count{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.wv-count strong{font-size:16px;font-weight:600;color:#0e2d37}
+.wv-count span{font-size:13.5px;color:#56727d}
+.wv-empty{max-width:440px;margin:30px auto!important;text-align:center}
+.wv-empty h3{margin:0 0 8px;font-size:22px;font-weight:600;letter-spacing:-.5px;color:#0e2d37}
+.wv-empty p{margin:0 0 20px;font-size:14.5px;line-height:1.5;color:#3d5960}
+.wv-empty .mw-empty-icon{margin:0 auto 14px}
+.wv-empty .btn-mw-primary{margin:0 auto}
+body.acc-fun .wv-lock-btn{color:#a8452a!important;border-color:#f3c9b9!important}
+body.acc-fun .mw-doc-actions :is(.btn-doc-view,.btn-doc-del){border-radius:12px!important;padding:10px 12px!important;font:600 14px 'Instrument Sans',system-ui,sans-serif!important;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+body.acc-fun .btn-doc-view{background:#fff!important;color:#0e2d37!important;border:1.5px solid #0e2d3726!important}
+body.acc-fun .btn-doc-view:hover{background:#0e2d37!important;color:#fff!important;border-color:#0e2d37!important}
+body.acc-fun .btn-doc-del{background:#fff4ee!important;color:#a8452a!important;border:1.5px solid #f3c9b9!important}
+body.acc-fun .mw-doc-name{font-size:17px!important;font-weight:600!important;letter-spacing:-.3px}
+body.acc-fun .mw-doc-meta{font-size:13.5px!important;line-height:1.5!important;color:#56727d!important}
+body.acc-fun .btn-doc-del.is-sure{background:#a8452a!important;color:#fff!important;border-color:#a8452a!important}
+
+/* document viewer */
+.wv-modal.is-viewer{max-width:920px}
+.wv-modal.is-viewer.is-full{max-width:98vw;width:98vw;height:96vh;max-height:96vh;border-radius:16px}
+.wv-pv-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #e0ebe7;flex-shrink:0}
+.wv-pv-title{min-width:0}
+.wv-pv-title h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wv-pv-title span{display:block;font-size:13px;color:#56727d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wv-pv-tools{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.wv-pv-tools .btn-mw-secondary{padding:8px 13px!important;font-size:13.5px!important;border-radius:12px!important;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.wv-pv-body{flex:1;min-height:min(450px,60vh);overflow:auto;padding:12px;background:#12343f;display:flex;align-items:center;justify-content:center;text-align:center}
+.wv-pv-body img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:10px;box-shadow:0 8px 30px #00000066}
+.wv-pv-body iframe{width:100%;height:100%;min-height:540px;border:0;border-radius:10px;background:#fff}
+.wv-pv-note{max-width:380px;padding:30px 22px;border:1.5px dashed #ffffff55;border-radius:18px;color:#d7e6e3;font-size:14.5px;line-height:1.5}
+.wv-pv-note strong{display:block;color:#fff;font-size:16px;margin-bottom:6px;word-break:break-word}
+
+/* where each document is kept, privacy note (13 Nov 2026: documents in the customer's account) */
+.wv-where{display:inline-flex;align-items:center;gap:6px;margin:-6px 0 14px;font-size:12.5px;font-weight:600;color:#0f6b66}
+.wv-where.is-device,.wv-where.is-elsewhere{color:#925f0c}
+.wv-where svg{flex-shrink:0}
+.mw-doc-actions{flex-wrap:wrap}
+.mw-doc-actions .btn-doc-move{flex:1 1 100%;order:3}
+.btn-doc-view:disabled,.btn-doc-del:disabled{opacity:.6;cursor:default}
+.wv-privacy{margin:28px 0 0;padding:18px 20px;border:1px solid #e0ebe7;border-radius:18px;background:#fbfdfc;color:#3d5960;font-size:13.5px;line-height:1.55}
+.wv-privacy h3{margin:0 0 6px;font-size:15px;font-weight:600;color:#0e2d37}
+.wv-privacy p{margin:0 0 8px}
+.wv-privacy .wv-text-btn{margin-top:4px;padding:6px 0}
+.wv-text-btn.wv-danger{color:#a8452a}
+.wv-text-btn.wv-danger.is-sure{font-weight:700}
+.wv-text-btn:disabled{opacity:.6;cursor:default}
+
+/* the shared date picker must sit above the pop-up */
+body.my-wallet-page .fvf-pop{z-index:10100}
+
+@media(max-width:680px){
+  .wv-overlay{align-items:flex-end;padding:0}
+  .wv-modal,.wv-modal.is-small{max-width:none;border-radius:26px 26px 0 0;border-width:1.5px 0 0;box-shadow:0 -12px 40px #0e2d3740;max-height:94vh;animation-name:wv-up}
+  @keyframes wv-up{from{transform:translateY(40px);opacity:0}}
+  .wv-body{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+  .wv-head h3{font-size:20px}
+  .wv-modal.is-viewer{height:94vh}
+  .wv-pv-tools .wv-hide-s{display:none}
+  .wv-pv-body iframe{min-height:60vh}
+  .wv-lock{margin:20px auto;padding:24px 20px 18px}
+  .wv-pin{gap:8px}
+  .wv-banner .btn-mw-secondary{width:100%;justify-content:center;text-align:center}
+}
+@media(max-width:360px){.wv-types{grid-template-columns:repeat(2,1fr)}.wv-pin-box{width:42px;height:50px}}
+@media(prefers-reduced-motion:reduce){.wv-modal,.wv-pin.is-wrong{animation:none}.wv-close,.doc-preset-btn,.wv-pin-box{transition:none}}
+
+/* 21 Nov: notices never squeeze their text: the text column takes the space, the button stays its own size */
+.wv-banner-text>div{flex:1 1 auto;min-width:0}
+.wv-banner-text strong,.wv-banner-text span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.wv-banner>.btn-mw-secondary{flex:0 0 auto}
+
+/* 21 Nov 2026: text colours darkened to pass 4.5:1 contrast (#7d8c8e→#616d6e, #6b7c7e→#5e6d6e, #e8704f→#b84a2c, #c46a1e→#a05618, #b3740f→#925f0c, #b0601e→#a1581b); icons, lines and backgrounds keep the bright colours. */

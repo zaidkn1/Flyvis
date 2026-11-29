@@ -1,0 +1,26 @@
+{
+  "status": {"success": true, "httpStatus": 200},
+  "searchResult": {"tripInfos": {"ONWARD": [
+    {"sI": [{"fD": {"aI": {"code": "6E", "name": "IndiGo"}, "fN": "1475", "eT": "321"},
+             "da": {"code": "COK", "terminal": "T3"}, "aa": {"code": "DXB", "terminal": "T1"},
+             "dt": "2026-12-10T04:20", "at": "2026-12-10T07:05", "duration": 255}],
+     "totalPriceList": [
+       {"id": "P-6E-SAVER", "fareIdentifier": "PUBLISHED",
+        "fd": {"ADULT": {"fC": {"TF": 11250.5, "BF": 8000, "TAF": 3250.5}, "bI": {"iB": "30 Kg", "cB": "7 Kg"}, "rT": 1, "cc": "ECONOMY", "sR": 4}},
+        "notes": ["International partner booking: Changes or reissues may take 24-36 hours.", "Ticket voiding is not permitted under any circumstances."]},
+       {"id": "P-6E-LITE", "fareIdentifier": "SOTO_LITE",
+        "fd": {"ADULT": {"fC": {"TF": 10400, "BF": 7300, "TAF": 3100}, "bI": {"iB": "None", "cB": "7 Kg"}, "rT": 0, "cc": "ECONOMY", "sR": 9}},
+        "notes": ["International partner booking: Changes or reissues may take 24-36 hours.", "Refunds: Timelines may vary due to supplier processing.", "Ticket voiding is not permitted under any circumstances."]},
+       {"id": "P-6E-BIZ", "fareIdentifier": "PUBLISHED",
+        "fd": {"ADULT": {"fC": {"TF": 9000}, "bI": {"iB": "40 Kg"}, "rT": 1, "cc": "BUSINESS", "sR": 2}}}
+     ]},
+    {"sI": [{"fD": {"aI": {"code": "AI", "name": "Air India"}, "fN": "933"}, "da": {"code": "COK"}, "aa": {"code": "BOM"},
+             "dt": "2026-12-10T06:00", "at": "2026-12-10T08:00", "duration": 120},
+            {"fD": {"aI": {"code": "AI", "name": "Air India"}, "fN": "983"}, "da": {"code": "BOM"}, "aa": {"code": "DXB"},
+             "dt": "2026-12-10T10:30", "at": "2026-12-10T12:15", "duration": 195}],
+     "totalPriceList": [
+       {"id": "P-AI", "fareIdentifier": "PUBLISHED",
+        "fd": {"ADULT": {"fC": {"TF": 9800, "BF": 7000, "TAF": 2800}, "bI": {"iB": "2 Piece, 23 Kilogram each", "cB": "7 Kg"}, "rT": 0, "cc": "ECONOMY"}}}
+     ]}
+  ]}}
+}

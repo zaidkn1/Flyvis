@@ -1,0 +1,118 @@
+{
+ "E2E-TEST-1": {
+  "status": "Booked",
+  "paymentVerified": true,
+  "origin": "COK",
+  "destination": "DXB",
+  "travelDate": "2026-12-23",
+  "airType": "International",
+  "paxCount": 1,
+  "email": "test@flyvo.in",
+  "phone": "+91 9847000000",
+  "fareSecured": 16191,
+  "nationality": "India (IND)",
+  "passengerList": [
+   {
+    "type": "ADULT",
+    "title": "Mr",
+    "firstName": "Flyvo",
+    "lastName": "Testpassenger",
+    "passportNumber": "Z9999999",
+    "passportExpiry": "2032-01-01",
+    "nationality": "India (IND)",
+    "dob": "1990-01-01"
+   }
+  ],
+  "lockedFare": {
+   "source": "tripjack",
+   "fareKey": "IX431@2026-12-23T11:05",
+   "fareName": "NDC_Xpress Lite",
+   "checkinKg": null,
+   "farePerTraveler": 16191.24,
+   "flightNumbers": [
+    "IX 431"
+   ]
+  },
+  "bookingPlan": {
+   "mode": "watch"
+  },
+  "engine": {
+   "quote": {
+    "ok": true,
+    "costTotal": 15568.5,
+    "markupTotal": 622.74,
+    "priceTotal": 16191.24
+   },
+   "state": "booked",
+   "bookBy": "2026-12-09",
+   "looks": 1.0,
+   "nextCheckAt": null,
+   "history": [
+    {
+     "at": 1795455328.6124969,
+     "found": true,
+     "price": 15568.5,
+     "fareName": "NDC_Xpress Lite",
+     "checkinKg": null,
+     "seats": null,
+     "seatsByClass": {
+      "NDC_Xpress Lite": null,
+      "NDC_Corporate Value": null,
+      "NDC_Corporate Flex": null
+     },
+     "fareClasses": 3,
+     "note": "Decision mode is 'book now' (the buy-or-wait model isn't validated for these routes yet)",
+     "model": "NO_SIGNAL",
+     "modelGain": null
+    }
+   ],
+   "modelAdvice": {
+    "model": "challenger_c",
+    "signal": "NO_SIGNAL",
+    "reason": "Not enough price history yet (0 of the 7 days needed in the last two weeks)",
+    "priceSource": "tripjack",
+    "at": 1795455328.6124969
+   },
+   "decision": {
+    "action": "book",
+    "reasons": [
+     "Decision mode is 'book now' (the buy-or-wait model isn't validated for these routes yet)"
+    ],
+    "at": 1795455328.6124969
+   },
+   "advice": {
+    "wait": false,
+    "note": "TripJack doesn't show how many seats are left at this fare; not waiting inside 30 days",
+    "lowestSeen": null
+   },
+   "tripjackBookingId": "TJS115003441972",
+   "bookedTotal": 15568.5,
+   "bookedFareName": "NDC_Xpress Lite",
+   "bookedAtTs": 1795455328.6124969,
+   "attention": null,
+   "updatedAt": 1795455988.6124969,
+   "priceChange": {
+    "change": 0.0,
+    "rise": 0.0,
+    "drop": 0.0,
+    "margin": 622.74
+   }
+  },
+  "pnr": "TESTPNR",
+  "ticketNumber": "",
+  "ticketingStatus": "Issued",
+  "bookedFare": 15568.5,
+  "bookedFarePaise": 1556850,
+  "flyvisCovered": 0.0,
+  "bookedAt": "2026-11-23T17:46:28.612497+00:00",
+  "bookedBy": "Flyvo booking engine",
+  "statusDetail": "Ticket booked by Flyvo.",
+  "history": [
+   {
+    "at": "2026-11-23T17:46:28.612497+00:00",
+    "by": "Flyvo booking engine",
+    "text": "Booked: PNR TESTPNR, paid airline \u20b915,568"
+   }
+  ]
+ }
+}

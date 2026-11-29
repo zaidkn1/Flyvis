@@ -1,0 +1,246 @@
+/* Visa detail page, new look (with js/visa-detail-fun.js). Fonts and voice match the
+   homepage and the visa catalog; layout and data still come from detail.css and detail.js. */
+@font-face{font-family:'Instrument Sans';src:url('../assets/fonts/instrument-sans.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('../assets/fonts/instrument-serif-italic.woff2') format('woff2');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:'Flyvis Hand';src:url('../assets/fonts/kalam.woff2') format('woff2');font-weight:400 800;font-display:swap}
+body.vd-fun{--vd-ink:#0e2d37;--vd-teal:#0f6b66;--vd-mint:#5eb7af;--vd-sun:#ffe38f;--vd-coral:#e8704f;--vd-soft:#5b737a;--vd-line:#e0ebe7;--vd-head:87px;background:#fbfaf6}
+body.vd-fun,body.vd-fun #detail-content,body.vd-fun #detail-content :is(h1,h2,h3,h4,p,button,input,select,a,span,dd,dt,label){font-family:'Instrument Sans',system-ui,sans-serif}
+body.vd-fun .vd-hand,body.vd-fun #detail-content .vd-hand{font-family:'Flyvis Hand',cursive;font-weight:400;letter-spacing:0;text-transform:none;color:var(--vd-coral)}
+body.vd-fun #detail-content h2 em,body.vd-fun #detail-content h1 em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;color:var(--vd-teal);letter-spacing:-.3px}
+body.vd-fun .vd-sec-tag{display:inline-block;font-size:19px!important;line-height:1.2;transform:rotate(-2deg);transform-origin:left center;background:none!important;padding:0!important;border:0!important}
+
+/* Header sits over the photo at the top, like the homepage */
+body.vd-fun .fv-header{margin-bottom:calc(var(--vd-head) * -1)}
+body.vd-fun .fv-header:not(.scrolled){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+
+/* Hero */
+body.vd-fun .atl-hero-container{background:#f4f8f2}
+body.vd-fun .atl-hero-card{min-height:560px;padding-top:calc(var(--vd-head) + 40px);padding-bottom:70px;background:#f4f8f2;justify-content:center}
+body.vd-fun .atl-hero-bg{opacity:1!important;background-size:cover!important;background-position:60% 55%!important}
+body.vd-fun .atl-hero-overlay{background:linear-gradient(90deg,#f6f9f3f5 0%,#f4f8f2dc 34%,#f4f8f200 66%),linear-gradient(0deg,#fbfaf6 0%,#fbfaf600 24%)!important}
+body.vd-fun .atl-hero-flag-row,body.vd-fun #main-hero-green,body.vd-fun .atl-hero-content>.visa-hero-description,body.vd-fun .atl-hero-content>.hero-actions,body.vd-fun .atl-hero-stats{display:none!important}
+body.vd-fun .visa-breadcrumb{font-size:13px;color:var(--vd-soft);text-decoration:none}
+body.vd-fun .visa-breadcrumb b{color:var(--vd-ink);font-weight:550}
+body.vd-fun .vd-tag{display:block;width:fit-content;margin-top:20px;font-size:23px;transform:rotate(-2.5deg);transform-origin:left center}
+body.vd-fun #main-hero-title{font-size:clamp(52px,5.3vw,76px);line-height:1;letter-spacing:-3.2px;font-weight:600;color:var(--vd-ink);margin:6px 0 0;max-width:780px}
+body.vd-fun #main-hero-title em{font-size:1.1em;position:relative;white-space:nowrap;letter-spacing:-1px}
+body.vd-fun #main-hero-title em::after{content:'';position:absolute;left:3%;right:6%;bottom:-.04em;height:.18em;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9c40-6 92-8 194-3' fill='none' stroke='%23f6c445' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+body.vd-fun .atl-hero-content{position:relative;z-index:1}
+/* facts strip */
+.vd-strip{display:flex;width:fit-content;max-width:100%;flex-wrap:wrap;align-items:center;margin-top:28px;padding:6px;border-radius:18px;background:#ffffffd9;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 0 1px #fff,0 10px 28px #0e2d3712}
+.vd-strip>span{display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:14.5px;color:#4a646b;white-space:nowrap}
+.vd-strip>span+span{border-left:1px solid #e3ecea}.vd-strip>.vd-type+span{border-left:0}
+.vd-strip b{color:var(--vd-ink);font-weight:600}
+.vd-strip svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--vd-teal);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vd-strip .vd-type{background:var(--vd-ink);color:#fff;font-weight:600;border-radius:12px}
+.vd-visa-free .vd-strip .vd-type{background:var(--vd-teal)}
+.vd-ac-note{display:flex;width:fit-content;align-items:center;gap:8px;margin:14px 0 0 6px;font-family:'Flyvis Hand',cursive!important;font-size:18px;color:#c4532f;text-decoration:none}
+.vd-ac-note i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fbe3d6;font:700 15px/1 'Instrument Sans',sans-serif}
+.vd-ac-note span{transition:transform .2s}.vd-ac-note:hover span{transform:translateX(4px)}
+
+/* Section tabs: pills */
+body.vd-fun .atl-nav-strip{background:#fbfaf6ee!important;gap:6px!important;min-height:0!important;padding-top:10px!important;padding-bottom:10px!important}
+body.vd-fun .atl-nav-link{min-height:0!important;padding:8px 15px;border-radius:30px;border:0!important;font-size:14px!important;color:var(--vd-soft)!important;text-decoration:none}
+body.vd-fun .atl-nav-link:hover{background:#eef5f3}
+body.vd-fun .atl-nav-link.active{background:#e3f1ee;color:var(--vd-teal)!important}
+
+/* Section headings */
+body.vd-fun .visa-summary-heading{display:block;margin-bottom:16px}
+body.vd-fun .visa-summary-heading h2,body.vd-fun .vd-land h2,body.vd-fun .paper-main-title,body.vd-fun .process-intro h2,body.vd-fun #section-faq .detail-section-title,body.vd-fun #section-overview .detail-section-title{font-size:34px!important;letter-spacing:-1.3px!important;line-height:1.1!important;font-weight:600!important;color:var(--vd-ink);margin:4px 0 16px!important}
+
+/* At a glance: chooser + facts (replaces the illustrated sticker) */
+body.vd-fun .vd-glance-host{all:unset;display:block}
+body.vd-fun .vd-glance-host>:not(.vd-glance){display:none!important}
+.vd-glance{background:#fff;border-radius:22px;padding:22px 24px 4px;box-shadow:0 0 0 1px var(--vd-line),0 14px 34px #0e2d370d}
+.vd-g-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}.vd-g-head b{font-size:16px;font-weight:600;color:var(--vd-ink)}.vd-g-head span{font-size:13px;color:var(--vd-soft)}
+.vd-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.vd-opt{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;border:1.5px solid #d8e5e2;background:#fff;text-align:left;cursor:pointer;color:var(--vd-ink);transition:border-color .2s,background .2s,box-shadow .2s}
+.vd-opt:hover{border-color:#9cc7bf}
+.vd-opt i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #b7cdc8;transition:border .2s}
+.vd-opt.on{border-color:var(--vd-teal);background:#f1f8f5;box-shadow:0 0 0 3px #5eb7af26}.vd-opt.on i{border:6px solid var(--vd-teal)}
+.vd-opts.one .vd-opt{cursor:default}.vd-opts.one .vd-opt i{display:none}
+.vd-opt>span{flex:1;min-width:0}.vd-opt b{display:block;font-size:17px;font-weight:600;line-height:1.2}.vd-opt small{font-size:13px;color:var(--vd-soft)}
+.vd-opt strong{font-size:22px;letter-spacing:-.6px;font-weight:600;color:var(--vd-teal);white-space:nowrap}
+.vd-opt:focus-visible{outline:3px solid var(--vd-mint);outline-offset:2px}
+.vd-facts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:18px 0 0;border-top:1px solid #edf2f0}
+.vd-facts-grid div{padding:15px 0 18px 16px;border-left:1px solid #edf2f0}.vd-facts-grid div:first-child{border-left:0;padding-left:0}
+.vd-facts-grid dt{font-size:12px;color:var(--vd-soft)}.vd-facts-grid dd{margin:2px 0 0;font-size:15px;font-weight:600;color:var(--vd-ink)}.vd-facts-grid dd.ac{color:#c4532f}
+
+/* Before you land (only for countries marked with an arrival card) */
+.vd-land{margin:44px 0 8px;scroll-margin-top:160px}
+.vd-acard{display:grid;grid-template-columns:110px minmax(0,1fr) 230px;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #f0d9c9,0 14px 34px #e8704f14}
+.vd-ac-stub{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:18px 16px;background:linear-gradient(160deg,#f08a5d,#d95f3d);color:#fff}
+.vd-ac-stub::after{content:'';position:absolute;right:-1px;top:10px;bottom:10px;border-right:3px dotted #fff}
+.vd-ac-stub span{font-size:11px;letter-spacing:2px;font-weight:700;line-height:1.5}.vd-ac-stub b{font-size:34px;letter-spacing:-1px;line-height:1}
+.vd-ac-main{padding:20px 22px}.vd-ac-main small{font-size:12px;color:var(--vd-soft)}
+.vd-ac-main h3{margin:2px 0 6px;font-size:22px;letter-spacing:-.6px;font-weight:600;color:var(--vd-ink);line-height:1.2}
+.vd-ac-main p{margin:0 0 12px;font-size:13.5px;color:var(--vd-soft);line-height:1.55}
+.vd-ac-tags{display:flex;gap:6px;flex-wrap:wrap}.vd-ac-tags span{font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:#fff1e8;color:#a2421f}
+.vd-ac-go{display:flex;flex-direction:column;justify-content:center;padding:20px;border-left:1.5px dashed #f0d9c9;background:#fffaf6}
+.vd-ac-btn{display:flex;justify-content:center;align-items:center;gap:10px;padding:13px;border:0;border-radius:14px;background:linear-gradient(135deg,#ef8459,#cf5733);color:#fff;font:600 14px/1.2 'Instrument Sans',sans-serif;cursor:pointer;box-shadow:0 10px 20px #e8704f40;transition:transform .2s,box-shadow .2s}
+.vd-ac-btn:hover{transform:translateY(-1px);box-shadow:0 14px 24px #e8704f50}.vd-ac-btn span{transition:transform .2s}.vd-ac-btn:hover span{transform:translateX(4px)}
+.vd-ac-btn:focus-visible{outline:3px solid var(--vd-sun);outline-offset:3px}
+.vd-ac-go p{margin:10px 0 0;font-size:12px;color:var(--vd-soft);text-align:center;line-height:1.45}
+
+/* Checklist: two-column cards, progress bar */
+body.vd-fun .paper-check-row{border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--vd-line);border:0!important;padding:14px 16px!important;margin:0!important}
+body.vd-fun .paper-checklist-items{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+body.vd-fun .paper-check-row.is-checked{background:#f1f8f5}
+body.vd-fun .paper-check-row.is-checked .paper-item-title{text-decoration:line-through;text-decoration-color:#0f6b6688;color:#3d5d63}
+body.vd-fun .paper-item-index{display:none}
+body.vd-fun .paper-item-title{font-size:14.5px!important;font-weight:550!important}
+body.vd-fun .document-progress-track{height:10px!important;border-radius:10px!important;background:#e6efec!important}
+body.vd-fun #document-progress-bar{border-radius:10px;background:linear-gradient(90deg,var(--vd-mint),var(--vd-teal))!important}
+body.vd-fun .paper-dest-badge{color:var(--vd-coral)!important}
+
+/* Side panel */
+body.vd-fun .detail-sidebar-card{border-radius:22px!important;overflow:hidden}
+body.vd-fun .visa-application-heading .vd-hand{font-size:18px}
+body.vd-fun .calc-total-price{letter-spacing:-1.5px}
+body.vd-fun .calc-start-btn{border-radius:14px!important;background:linear-gradient(135deg,#14857c,#0e4d56)!important;box-shadow:0 10px 22px #0f6b6640}
+
+/* How it works + FAQ */
+body.vd-fun .process-intro .vd-hand{font-size:19px}
+body.vd-fun .process-number{color:var(--vd-coral)!important}
+
+@media(max-width:900px){
+  body.vd-fun{--vd-head:73px}
+  body.vd-fun .vd-acard{grid-template-columns:90px minmax(0,1fr)}
+  body.vd-fun .vd-ac-go{grid-column:1/-1;border-left:0;border-top:1.5px dashed #f0d9c9}
+}
+@media(max-width:680px){
+  body.vd-fun .atl-hero-card{min-height:0;padding-top:calc(var(--vd-head) + 22px);padding-bottom:36px}
+  body.vd-fun .atl-hero-overlay{background:linear-gradient(0deg,#fbfaf6 0%,#f6f9f3e6 45%,#f6f9f3a6 100%)!important}
+  body.vd-fun #main-hero-title{font-size:44px;letter-spacing:-2px}
+  body.vd-fun .vd-tag{font-size:19px}
+  .vd-strip{flex-direction:column;align-items:stretch;width:100%}
+  .vd-strip>span{white-space:normal;padding:9px 12px}
+  .vd-strip>span+span{border-left:0;border-top:1px solid #e3ecea}.vd-strip>.vd-type+span{border-top:0}
+  .vd-strip .vd-type{align-self:flex-start}
+  .vd-ac-note{font-size:16px}
+  body.vd-fun .paper-checklist-items{grid-template-columns:1fr}
+  .vd-facts-grid{grid-template-columns:1fr 1fr}.vd-facts-grid div:nth-child(odd){border-left:0;padding-left:0}.vd-facts-grid div{border-top:1px solid #edf2f0}
+  .vd-g-head{flex-direction:column;gap:0}
+  body.vd-fun .visa-summary-heading h2,body.vd-fun .vd-land h2,body.vd-fun .paper-main-title,body.vd-fun .process-intro h2,body.vd-fun #section-faq .detail-section-title{font-size:29px!important}
+}
+@media(prefers-reduced-motion:reduce){.vd-opt,.vd-ac-btn,.vd-ac-btn span,.vd-ac-note span{transition:none}}
+
+/* Header: at the top of the page it matches the homepage (plain text in a frosted pill);
+   once you scroll it becomes the navy header with the 3D icons. */
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav{gap:2px;padding:5px;background:#ffffffb3;border:1px solid #fff;border-radius:40px;box-shadow:0 8px 24px #0e2d3712;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a{flex-direction:row;min-width:0;padding:10px 18px;border-radius:40px;transition:background .2s}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a::after{display:none}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) :is(.fv-main-nav>a,.fv-login) .fv-nav-icon-box{display:none}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a .fv-nav-label{font-size:14px;font-weight:550;color:#0e2d37}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a:hover{background:#0e2d370d}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a[aria-current=page]{background:#0e2d37}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a[aria-current=page] .fv-nav-label{color:#fff}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-menu-button .fv-nav-label{display:none}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-menu-button .fv-icon-3d-svg{width:30px;height:30px}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions{gap:10px}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login{flex-direction:row}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login .fv-nav-label{padding:11px 16px;font-size:14px;font-weight:550;color:#0e2d37}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login:hover .fv-nav-label{color:#0f6b66}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact{flex-direction:row;gap:8px;padding:6px 18px 6px 6px;background:#0f6b66;border-radius:40px;transition:background .25s,transform .3s}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact:hover{background:#0b5853;transform:translateY(-1px)}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-icon-box.fv-icon-3d{width:32px;height:32px;border-radius:50%;background:#ffffff26}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-icon-3d-svg{width:26px;height:26px;margin:3px}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-icon-3d-svg ellipse{display:none}
+body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-label{font-size:14px;font-weight:550;color:#fff}
+/* the icons pop in when the header turns navy */
+@keyframes vh-icon-in{from{opacity:0;transform:translateY(6px) scale(.85)}}
+body.vd-fun.fv-shared-nav .fv-header.scrolled :is(.fv-main-nav>a,.fv-login) .fv-nav-icon-box{animation:vh-icon-in .35s cubic-bezier(.34,1.56,.64,1) both}
+body.vd-fun.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(2) .fv-nav-icon-box{animation-delay:.04s}
+body.vd-fun.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(3) .fv-nav-icon-box{animation-delay:.08s}
+body.vd-fun.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(4) .fv-nav-icon-box{animation-delay:.12s}
+@media(max-width:680px){
+  body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login .fv-nav-label{padding:8px 4px;font-size:13px}
+  body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact{padding:4px}
+  body.vd-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-label{display:none}
+}
+@media(prefers-reduced-motion:reduce){body.vd-fun.fv-shared-nav .fv-header.scrolled .fv-nav-icon-box{animation:none}}
+body.vd-fun #section-overview{margin-top:44px}
+
+/* =================== More colour and play =================== */
+/* soft colour washes behind the page body */
+body.vd-fun .detail-body{position:relative;background:
+  radial-gradient(520px 380px at 4% 6%,#dff3ee 0%,transparent 70%),
+  radial-gradient(460px 360px at 96% 30%,#fff1d6 0%,transparent 70%),
+  radial-gradient(520px 420px at 10% 72%,#fde7dc 0%,transparent 70%),
+  #fbfaf6}
+
+/* facts strip: each icon its own colour */
+.vd-strip>span:nth-child(2) svg{stroke:#2f7de1}
+.vd-strip>span:nth-child(3) svg{stroke:#e8704f}
+.vd-strip>span:nth-child(4) svg{stroke:#c98a12}
+
+/* at a glance: a colour edge and a marker under the chosen price */
+.vd-glance{position:relative;overflow:hidden}
+.vd-glance::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#5eb7af,#ffe38f 50%,#e8704f)}
+.vd-opt.on strong{background:linear-gradient(transparent 62%,#ffe38f99 62%);padding:0 2px}
+.vd-facts-grid dt::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#5eb7af}
+.vd-facts-grid div:nth-child(2) dt::before{background:#2f7de1}.vd-facts-grid div:nth-child(3) dt::before{background:#e8704f}
+.vd-facts-grid div:nth-child(4) dt::before{background:#ffe38f}.vd-facts-grid div:nth-child(5) dt::before{background:#a98bff}
+
+/* doodles (objects only), drawn in ink like the homepage */
+body.vd-fun .vd-has-doodle{position:relative}
+.vd-doodle{position:absolute;fill:none;stroke:#0e2d37;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.vd-doodle .fill-sun{fill:#ffe38f66}.vd-doodle .fill-coral{fill:#e8704f40}
+.vd-doodle .vd-dash{stroke-dasharray:5 7;stroke-width:2}
+.vd-d-plane{width:150px;right:0;top:-6px;transform:rotate(-4deg)}
+.vd-d-stamp{width:64px;right:-6px;top:-10px;stroke:#0f6b66;transform:rotate(12deg)}
+.vd-d-case{width:72px;right:34px;top:26px;transform:rotate(8deg)}
+.vd-d-pin{width:46px;right:max(0px,calc(50% - 400px));top:-14px;transform:rotate(-8deg)}
+body.vd-fun .paper-header{position:relative}
+body.vd-fun .paper-header-left{padding-right:70px}
+
+/* documents: coloured object icons on soft tiles */
+body.vd-fun .doc-icon-badge.vd-doc-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,#f4f8f6,#e8f1ee)}
+.vd-doc-svg{width:36px;height:36px;display:block;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+body.vd-fun .paper-check-row:hover .vd-doc-svg{transform:translateY(-2px) rotate(-6deg)}
+body.vd-fun .paper-check-row.is-checked .vd-doc-svg{transform:scale(.92);filter:saturate(.75)}
+body.vd-fun .paper-check-row{transition:background .25s,box-shadow .25s,transform .25s}
+body.vd-fun .paper-check-row:hover{box-shadow:0 0 0 1px #b9d6cf,0 8px 18px #0e2d370d;transform:translateY(-1px)}
+body.vd-fun .paper-checkbox{border-radius:7px!important}
+body.vd-fun .paper-check-row.is-checked .paper-checkbox{background:#0f6b66!important;border-color:#0f6b66!important}
+
+/* "all set!" stamp + confetti when everything is ticked */
+body.vd-fun .clipboard-paper{position:relative}
+.vd-allset{position:absolute;right:8px;top:4px;pointer-events:none;opacity:0;transform:rotate(-10deg) scale(1.6);transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+.vd-allset span{display:block;font:600 20px/1 'DM Sans','Instrument Sans',sans-serif;color:#0e2d37;border:3px solid #0e2d37;border-radius:12px;padding:6px 14px;background:#fffaf6e6}
+.vd-allset.on{opacity:1;transform:rotate(-10deg) scale(1)}
+.vd-confetti{position:absolute;right:70px;top:40px;width:0;height:0;pointer-events:none}
+.vd-confetti i{position:absolute;width:8px;height:12px;border-radius:2px;opacity:0;animation:vd-pop 1.3s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes vd-pop{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 220px)) rotate(var(--r))}}
+
+/* how it works: coloured numbered stops joined by a dashed route */
+body.vd-fun .flight-airway-section{background:linear-gradient(135deg,#e9f6f2,#fdf5e3 60%,#fde9df);border:0;border-radius:24px;position:relative}
+body.vd-fun .visa-process-steps{position:relative}
+body.vd-fun .visa-process-steps::before{content:'';position:absolute;left:22px;right:22px;top:22px;border-top:2.5px dashed #0e2d3733}
+body.vd-fun .visa-process-steps li{border-top:0!important;padding-top:0!important;position:relative}
+body.vd-fun .process-number{display:grid!important;place-items:center;width:44px;height:44px;border-radius:50%;font-size:15px!important;font-weight:700!important;color:#fff!important;background:#0f6b66;box-shadow:0 6px 14px #0e2d3722;position:relative}
+body.vd-fun .visa-process-steps li:nth-child(2) .process-number{background:#2f7de1}
+body.vd-fun .visa-process-steps li:nth-child(3) .process-number{background:#e8704f}
+body.vd-fun .visa-process-steps li:nth-child(4) .process-number{background:#ffe38f;color:#0e2d37!important}
+body.vd-fun .visa-process-steps h3{font-size:16px!important;margin-top:14px!important}
+body.vd-fun .visa-process-steps p{font-size:13px!important}
+
+/* side panel: warmer header, marker under the price */
+body.vd-fun .visa-application-heading{background:linear-gradient(120deg,#fff4d9,#e6f5f0)!important}
+body.vd-fun .calc-total-price{display:inline-block;background:linear-gradient(transparent 64%,#ffe38f88 64%);padding:0 3px}
+
+/* FAQ: open answers get a soft tint */
+body.vd-fun #section-faq{position:relative}
+
+@media(max-width:900px){body.vd-fun .visa-process-steps::before{display:none}.vd-d-plane{width:110px;top:-20px}.vd-d-case{width:56px;right:14px;top:14px}}
+@media(max-width:680px){.vd-d-plane{display:none}.vd-d-stamp{width:48px;right:0}.vd-d-pin{width:36px;right:6px}body.vd-fun .paper-header-left{padding-right:50px}body.vd-fun .doc-icon-badge.vd-doc-icon{width:40px;height:40px}.vd-doc-svg{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.vd-doc-svg,.vd-allset,body.vd-fun .paper-check-row{transition:none}}
+body.vd-fun .doc-icon-badge.vd-doc-icon svg.vd-doc-svg{width:36px!important;height:36px!important;max-width:none}
+body.vd-fun #detail-content h3 em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;color:var(--vd-teal);letter-spacing:-.3px}
+.vd-allset{top:auto;bottom:-14px;right:14px}
+.vd-confetti{top:auto;bottom:30px;right:90px}
+@media(max-width:680px){body.vd-fun .doc-icon-badge.vd-doc-icon svg.vd-doc-svg{width:32px!important;height:32px!important}}
+
+/* 21 Nov: from the visa checklist to Travel documents */
+.paper-footer .paper-save-docs{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:9px 14px;border-radius:999px;background:#e9f6f2;color:#0f6b66;font-weight:600;font-size:14px;text-decoration:none;transition:background .2s}
+.paper-footer .paper-save-docs:hover{background:#d6efe7}

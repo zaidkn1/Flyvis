@@ -1,0 +1,40 @@
+/* Shared customer brand colours. Intentionally changes colour only, preserving each page's layout and controls. */
+body.fv-shared-nav{
+ --fv-sky:#EEF8F6;--fv-soft:#D8EEEB;--fv-light:#BFE3DF;--fv-teal:#5EB7AF;--fv-teal-hover:#79C5BD;--fv-teal-edge:#378B86;--fv-teal-ink:#287C78;--fv-ink:#0E2D37;
+ --brand:var(--fv-teal-ink);--teal:var(--fv-teal-ink);--mf-teal:var(--fv-teal-ink);--brand-teal:var(--fv-teal);--brand-teal-light:var(--fv-light);--deep-teal:var(--fv-teal-ink);--ocean:var(--fv-teal-ink);--ocean-dark:var(--fv-teal-ink);--ocean-light:var(--fv-light);--flight-action:var(--fv-teal);--sb-active-color:var(--fv-teal-ink);
+ --fv-primary:var(--fv-teal-ink);--fv-primary-dark:var(--fv-teal-ink);--fv-primary-light:var(--fv-sky);
+}
+/* Light teal actions use navy labels: 6.1:1 contrast at the darkest end. */
+body.fv-shared-nav :is(.fv-header .fv-contact,.button:not(.button-outline):not(.button-white),.btn-primary,.btn-ota-track,.mf-primary,.search-submit,.visa-search-row>.button,.visa-hub-search>button,.atl-hero-btn,.calc-start-btn,.vmodal-apply-btn,.ac-btn-submit-ac,.opt4-cta-btn,.result-flight-price button,#flight-choice-continue){background:var(--fv-teal)!important;color:var(--fv-ink)!important;border-color:var(--fv-teal)!important}
+body.fv-shared-nav :is(.fv-header .fv-contact,.button:not(.button-outline):not(.button-white),.btn-primary,.btn-ota-track,.mf-primary,.search-submit,.visa-search-row>.button,.visa-hub-search>button,.atl-hero-btn,.calc-start-btn,.vmodal-apply-btn,.ac-btn-submit-ac,.opt4-cta-btn,.result-flight-price button,#flight-choice-continue):hover{background:var(--fv-teal-hover)!important;color:var(--fv-ink)!important;border-color:var(--fv-teal-hover)!important}
+body.fv-shared-nav :is(.search-submit,.visa-search-row>.button,.result-flight-price button){background:linear-gradient(115deg,var(--fv-light),var(--fv-teal))!important}
+body.fv-shared-nav :is(.calc-start-btn,.vmodal-apply-btn,.atl-hero-btn,.btn-primary,.opt4-cta-btn) svg path:is([fill="white"],[fill="#FFFFFF"],[fill="#fff"]){fill:currentColor!important}
+/* Readable teal text on white: 4.95:1 contrast. */
+body.fv-shared-nav :is(.fv-main-nav>a[aria-current=page],.fv-wordmark>span,.fv-contact-top>span,.fv-contact-options>a>.fv-icon,.text-teal,.sky-opening h1 .text-teal,.visa-hub-hero h1>span,.visa-eyebrow,.detail-eyebrow,.atl-hero-green,.atl-nav-link.active,.visa-summary-heading button,.paper-dest-badge,.visa-card-fee,.visa-place-copy>span,.search-method-eyebrow,.flight-choice-link,.quick-route-code,.quick-return-btn,.quick-calendar-header>div>span,.results-time-slider output,.results-context-current strong,.fare-history-metrics>div:last-child strong){color:var(--fv-teal-ink)!important}
+body.fv-shared-nav :is(.sky-opening h1 .text-teal,.atl-hero-green){color:var(--fv-teal-edge)!important}
+body.fv-shared-nav :is(.fv-main-nav>a:after,.document-progress-track span,.signal-dot,.current-dot,.review-chart-legend i,.time-range-track span){background:var(--fv-teal)!important}
+body.fv-shared-nav :is(.fv-main-nav>a[aria-current=page],.atl-nav-link.active,.mf-tabs button[aria-current=true]){border-color:var(--fv-teal-edge)!important}
+body.fv-shared-nav .fv-main-nav>a:after{background:var(--fv-teal-edge)!important}
+body.fv-shared-nav :is(.search-tabs>button[aria-selected=true],.sky-home .search-tabs>button[aria-selected=true]){color:var(--fv-teal-ink)!important;border-bottom-color:var(--fv-teal-edge)!important}
+/* Catalog and flight selection states. */
+body.fv-shared-nav :is(.visa-type-filters>button.active,.result-date-cell.is-selected,.results-sort-buttons button[aria-pressed=true],.results-stops-filter input:checked+span,.quick-calendar-week button[aria-selected=true],.fv-cal-day.selected,.fv-cal-day.in-range,.smart-step-badge.active,.smart-step-badge.completed){background:var(--fv-teal)!important;color:var(--fv-ink)!important;border-color:var(--fv-teal-edge)!important}
+body.fv-shared-nav :is(.result-date-cell.is-selected,.visa-type-filters>button.active) :is(strong,p,span,small){color:var(--fv-ink)!important}
+body.fv-shared-nav :is(.visa-card:hover .visa-card-arrow,.visa-card:focus-visible .visa-card-arrow){background:var(--fv-teal)!important;color:var(--fv-ink)!important}
+body.fv-shared-nav :is(.fv-dropdown-item.selected,.fv-dropdown-item:hover,.scenario-controls button[aria-pressed=true],.route-choices button[aria-pressed=true]){background:var(--fv-sky)!important;color:var(--fv-teal-ink)!important}
+body.fv-shared-nav :is(.calc-step-btn:hover:not(:disabled),.quick-swap-btn,.date-strip-arrow,.results-filter-title button,.quick-calendar-navigation button,.quick-calendar-footer button){color:var(--fv-teal-ink)!important}
+body.fv-shared-nav .paper-check-row.is-checked .paper-checkbox{background:var(--fv-teal)!important;border-color:var(--fv-teal-edge)!important}
+body.fv-shared-nav .paper-check-row.is-checked .check-svg{stroke:var(--fv-ink)!important}
+body.fv-shared-nav .paper-check-row.is-checked .paper-item-title{color:var(--fv-ink)!important}
+body.fv-shared-nav :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--fv-teal-edge)}
+body.fv-shared-nav .time-range-control input::-webkit-slider-thumb{background:var(--fv-teal)!important;box-shadow:0 0 0 1px var(--fv-teal-edge)!important}
+body.fv-shared-nav .time-range-control input::-moz-range-thumb{background:var(--fv-teal)!important;box-shadow:0 0 0 1px var(--fv-teal-edge)!important}
+/* Flight review ticket and active step markers. */
+body.fv-shared-nav #smart-pane-3 .boarding-ticket-header{background:linear-gradient(115deg,var(--fv-light),var(--fv-teal))!important;color:var(--fv-ink)!important}
+body.fv-shared-nav #smart-pane-3 .boarding-ticket-header :is(h2,h3,p,span,.review-eyebrow){color:var(--fv-ink)!important}
+body.fv-shared-nav :is(.smart-funnel-step.active,.smart-funnel-step.completed) .smart-step-title{color:var(--fv-teal-ink)!important}
+body.fv-shared-nav #flight-exact-results :is(.result-airline strong,.result-airport strong,.result-flight-price strong,.exact-results-header h1){color:var(--fv-ink)!important}
+body.fv-shared-nav :is(.history-line,.forecast-line,.review-chart-line){stroke:var(--fv-teal-edge)!important}
+body.fv-shared-nav .current-dot{fill:var(--fv-teal-edge)!important}
+/* Search remains an unboxed icon, as previously requested. */
+body.fv-shared-nav #flight-exact-results #quick-search-submit{background:transparent!important;border-color:transparent!important;color:var(--fv-teal-ink)!important}
+body.fv-shared-nav #flight-exact-results #quick-search-submit:hover{background:transparent!important;color:var(--fv-ink)!important}

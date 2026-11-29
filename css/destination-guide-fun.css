@@ -1,0 +1,132 @@
+/* Destination guide: homepage fonts and voice, quick facts, when-to-go strip, tips, colour. */
+@font-face{font-family:'Instrument Sans';src:url('../assets/fonts/instrument-sans.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('../assets/fonts/instrument-serif-italic.woff2') format('woff2');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:'Flyvis Hand';src:url('../assets/fonts/kalam.woff2') format('woff2');font-weight:400 800;font-display:swap}
+body.dg-fun{font-family:'Instrument Sans',system-ui,sans-serif;background:
+  radial-gradient(620px 420px at 0% 0%,#fde4d6 0%,transparent 70%),
+  radial-gradient(700px 460px at 100% 10%,#e3f1f4 0%,transparent 70%),
+  radial-gradient(900px 700px at 20% 70%,#fff4dc 0%,transparent 70%),#fbfaf6}
+body.dg-fun :is(h1,h2,h3,p,a,span,li,dt,dd,button){font-family:inherit}
+body.dg-fun .dg-hand{font-family:'Flyvis Hand',cursive!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;color:#b84a2c!important}
+body.dg-fun .eyebrow.dg-hand{display:inline-block;font-size:20px!important;transform:rotate(-2.5deg);transform-origin:left center}
+body.dg-fun :is(h1,h2) em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;color:#0f6b66;letter-spacing:-.5px}
+
+/* intro: tighter, with the facts filling the space beside the photo */
+body.dg-fun .guide-intro{align-items:center;gap:56px;padding-top:28px}
+body.dg-fun .guide-copy h1{font-weight:600;letter-spacing:-2.6px;color:#0e2d37;margin:6px 0 16px}
+body.dg-fun .guide-copy h1 em{font-size:1.08em;position:relative;white-space:nowrap}
+body.dg-fun .guide-copy h1 em::after{content:'';position:absolute;left:3%;right:8%;bottom:-.02em;height:.16em;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9c40-6 92-8 194-3' fill='none' stroke='%23f6c445' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+body.dg-fun .guide-copy>p:not(.eyebrow){font-size:17px;color:#3d5960}
+body.dg-fun .guide-country{display:inline-flex;padding:5px 12px;border-radius:30px;background:#e3f3ef;color:#0f6b66!important;font-weight:550}
+body.dg-fun .guide-photo{border-radius:28px 28px 28px 120px!important;box-shadow:0 24px 50px #0e2d3722;transform:rotate(1deg)}
+body.dg-fun .guide-photo>span.dg-hand{font-size:22px!important;color:#fff!important;text-shadow:0 2px 10px #0006}
+.dg-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:24px 0 0}
+.dg-facts>div{padding:13px 15px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px #e0ebe7,0 8px 20px #0e2d370a}
+.dg-facts>div.dg-f-best{grid-column:1/-1;background:linear-gradient(120deg,#fff7e0,#fffdf7 60%,#e3f3ef);box-shadow:0 0 0 1.5px #0e2d37,4px 5px 0 #a6d9cf}
+.dg-facts dt{display:flex;align-items:center;gap:7px;font-size:12px;color:#5b737a;font-weight:500}
+.dg-facts dt svg{width:17px;height:17px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dg-f-best dt svg{stroke:#d99a1e}.dg-f-fly dt svg{fill:#2f7de1;stroke:none}.dg-f-tz dt svg{stroke:#e8704f}.dg-f-cash dt svg{stroke:#0f6b66}.dg-f-lang dt svg{stroke:#a98bff}
+.dg-facts dd{margin:3px 0 0;font-size:14.5px;font-weight:600;color:#0e2d37;line-height:1.35}
+.dg-facts .dg-f-best dd{font-size:17px}
+
+/* planner card */
+body.dg-fun .guide-planner{background:linear-gradient(120deg,#0f6b66,#0e4d56 60%,#0e2d37)!important;border:0!important;border-radius:26px!important;color:#fff;box-shadow:0 20px 44px #0f6b6633;position:relative;overflow:hidden}
+body.dg-fun .guide-planner::after{content:'';position:absolute;right:28%;top:-20px;width:180px;height:90px;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 80' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 70c26 4 48-6 52-22 4-17-14-24-22-12-9 13 9 27 37 21 26-6 50-24 72-40' stroke-dasharray='5 7'/%3E%3Cpath d='M166 14l-29 6 9 7-1 11 7-8 10 6zM146 27l11-7'/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none}
+body.dg-fun .guide-planner h2{color:#fff!important;font-weight:600;letter-spacing:-1px}
+body.dg-fun .guide-planner h2 em{color:#ffe38f!important}
+body.dg-fun .guide-planner .eyebrow.dg-hand{color:#ffd9c7!important}
+body.dg-fun .guide-planner p:not(.eyebrow){color:#d6ebe7!important}
+body.dg-fun .guide-planner .button{background:#ffe38f!important;color:#0e2d37!important;border:0!important;border-radius:14px!important;font-weight:650}
+body.dg-fun .guide-planner .button-outline{background:#ffffff1a!important;color:#fff!important;box-shadow:inset 0 0 0 1px #ffffff55}
+.dg-visa{display:inline-flex!important;gap:4px;margin-top:10px!important;padding:5px 12px;border-radius:30px;background:#ffffff1f;color:#fff!important;font-size:13px}
+.dg-visa b{font-weight:650}.dg-visa.is-free{background:#ffe38f;color:#0e2d37!important}
+
+/* highlights + months */
+body.dg-fun .guide-section h2{font-weight:600;letter-spacing:-1.5px;color:#0e2d37}
+body.dg-fun .guide-highlights article{border-radius:18px;padding:18px 20px!important;margin-bottom:10px;background:#fff;box-shadow:0 0 0 1px #e0ebe7;border:0!important;transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+body.dg-fun .guide-highlights article:hover{transform:translateX(4px);box-shadow:0 0 0 1px #b9d6cf,0 10px 24px #0e2d370d}
+body.dg-fun .guide-highlights article>span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#0f6b66;color:#fff!important;font-weight:700;font-size:13px}
+body.dg-fun .guide-highlights article:nth-child(2)>span{background:#2f7de1}
+body.dg-fun .guide-highlights article:nth-child(3)>span{background:#e8704f}
+body.dg-fun .guide-highlights h3{font-weight:600;letter-spacing:-.4px}
+.dg-months{margin-top:28px;max-width:420px}
+.dg-mini{font-size:18px!important;margin:0 0 8px}
+.dg-months ol{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;list-style:none;margin:0;padding:0}
+.dg-months li{display:grid;place-items:center;height:42px;border-radius:10px;background:#eef3f1;color:#8aa0a3;font-size:13px;font-weight:600}
+.dg-months li.on{background:linear-gradient(180deg,#ffe38f,#ffe38f);color:#0e2d37;box-shadow:0 6px 12px #ffe38f40}
+.dg-months-note{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;color:#4d6670}
+.dg-months-note i{width:12px;height:12px;border-radius:4px;background:#ffe38f}
+
+/* good to know */
+body.dg-fun .guide-notes{background:linear-gradient(140deg,#fff7e0,#fffdf7 55%,#e3f3ef)!important;border:1.5px solid #0e2d37!important;border-radius:24px!important;box-shadow:7px 8px 0 #a6d9cf!important}
+body.dg-fun .guide-notes h2{font-weight:600;letter-spacing:-1px;color:#0e2d37}
+.dg-tips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;list-style:none;margin:18px 0;padding:0}
+.dg-tips li{position:relative;padding:14px 16px 14px 40px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px #e8e1cf;font-size:14px;line-height:1.5;color:#3d5960}
+.dg-tips li::before{content:'';position:absolute;left:14px;top:17px;width:16px;height:16px;border-radius:50%;background:#e8704f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.2 2.2 4.8-5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.dg-tips li:nth-child(2)::before{background-color:#0f6b66}.dg-tips li:nth-child(3)::before{background-color:#2f7de1}
+
+/* more places */
+body.dg-fun .more-places h2{font-weight:600;letter-spacing:-1.3px;color:#0e2d37}
+body.dg-fun .more-places .destination-card{border-radius:22px!important}
+body.dg-fun .destination-tag{font-family:'Flyvis Hand',cursive!important;font-size:16px!important;letter-spacing:0!important;text-transform:lowercase!important;color:#fff3c4!important}
+
+@media(max-width:900px){.dg-tips{grid-template-columns:1fr}body.dg-fun .guide-photo{transform:none;border-radius:24px!important}}
+@media(max-width:680px){.dg-facts{grid-template-columns:1fr 1fr;gap:8px}.dg-facts>div{padding:11px 12px}.dg-facts dd{font-size:13.5px}.dg-months li{height:34px;font-size:11px;border-radius:7px}body.dg-fun .guide-planner::after{display:none}}
+@media(prefers-reduced-motion:reduce){body.dg-fun .guide-highlights article{transition:none}}
+
+/* Header: at the top of the page it matches the homepage (plain text in a frosted pill);
+   once you scroll it becomes the navy header with the 3D icons. */
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav{gap:2px;padding:5px;background:#ffffffb3;border:1px solid #fff;border-radius:40px;box-shadow:0 8px 24px #0e2d3712;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a{flex-direction:row;min-width:0;padding:10px 18px;border-radius:40px;transition:background .2s}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a::after{display:none}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) :is(.fv-main-nav>a,.fv-login) .fv-nav-icon-box{display:none}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a .fv-nav-label{font-size:14px;font-weight:550;color:#0e2d37}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a:hover{background:#0e2d370d}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a[aria-current=page]{background:#0e2d37}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a[aria-current=page] .fv-nav-label{color:#fff}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-menu-button .fv-nav-label{display:none}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-menu-button .fv-icon-3d-svg{width:30px;height:30px}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions{gap:10px}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login{flex-direction:row}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login .fv-nav-label{padding:11px 16px;font-size:14px;font-weight:550;color:#0e2d37}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login:hover .fv-nav-label{color:#0f6b66}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact{flex-direction:row;gap:8px;padding:6px 18px 6px 6px;background:#0f6b66;border-radius:40px;transition:background .25s,transform .3s}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact:hover{background:#0b5853;transform:translateY(-1px)}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-icon-box.fv-icon-3d{width:32px;height:32px;border-radius:50%;background:#ffffff26}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-icon-3d-svg{width:26px;height:26px;margin:3px}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-icon-3d-svg ellipse{display:none}
+body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-label{font-size:14px;font-weight:550;color:#fff}
+/* the icons pop in when the header turns navy */
+@keyframes vh-icon-in{from{opacity:0;transform:translateY(6px) scale(.85)}}
+body.dg-fun.fv-shared-nav .fv-header.scrolled :is(.fv-main-nav>a,.fv-login) .fv-nav-icon-box{animation:vh-icon-in .35s cubic-bezier(.34,1.56,.64,1) both}
+body.dg-fun.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(2) .fv-nav-icon-box{animation-delay:.04s}
+body.dg-fun.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(3) .fv-nav-icon-box{animation-delay:.08s}
+body.dg-fun.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(4) .fv-nav-icon-box{animation-delay:.12s}
+@media(max-width:680px){
+  body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-login .fv-nav-label{padding:8px 4px;font-size:13px}
+  body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact{padding:4px}
+  body.dg-fun.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-label{display:none}
+}
+@media(prefers-reduced-motion:reduce){body.dg-fun.fv-shared-nav .fv-header.scrolled .fv-nav-icon-box{animation:none}}
+body.vd-fun #section-overview{margin-top:44px}
+
+body.dg-fun .guide-breadcrumb{display:flex;width:fit-content;margin-bottom:14px}
+
+/* Arrival from the homepage discs (js/dg-arrive.js) */
+html.dg-arriving::after{content:'';position:fixed;inset:0;z-index:99999;background:#0e2d37 var(--arrive-img) center/cover no-repeat}
+.dg-arrive{position:fixed;inset:0;z-index:99999;overflow:hidden;pointer-events:none;will-change:clip-path}
+.dg-arrive img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 50%;will-change:transform;backface-visibility:hidden}
+.dg-arrive span{position:absolute;left:50%;top:70%;transform:translateX(-50%);color:#fff;font:600 clamp(40px,7vw,96px)/1 'Instrument Sans',sans-serif;letter-spacing:-3px;text-shadow:0 4px 30px #0006;white-space:nowrap}
+body.dg-fun #destination-guide{will-change:transform}
+body.dg-fun{overflow-x:clip}
+
+/* while arriving, the photo frame sits still (no slide-in or tilt) so the hand-over lines up exactly */
+html.dg-arrived .guide-photo,html.dg-arrived .guide-photo img{animation:none!important;transform:none!important;transition:none!important;opacity:1!important}
+
+/* 21 Nov: place tags are one style everywhere: a small spaced capitals label */
+html body.dg-fun .destination-card .destination-tag:not(#_a):not(#_b),html body.ex-fun .destination-card .destination-tag:not(#_a):not(#_b),html body .guide-copy .eyebrow.dg-tag{
+  font-family:'Instrument Sans','DM Sans',system-ui,sans-serif!important;font-style:normal!important;font-weight:700!important;font-size:11.5px!important;
+  letter-spacing:.14em!important;text-transform:uppercase!important}
+html body .guide-copy .eyebrow.dg-tag{color:#a05618!important}
+
+/* 21 Nov 2026: text colours darkened to pass 4.5:1 contrast (#7d8c8e→#616d6e, #6b7c7e→#5e6d6e, #e8704f→#b84a2c, #c46a1e→#a05618, #b3740f→#925f0c, #b0601e→#a1581b); icons, lines and backgrounds keep the bright colours. */

@@ -1,0 +1,200 @@
+/* Clean, modern typography across the entire site:
+   - Handwriting and italic serif fonts converted to standard upright sans ('DM Sans' / 'Instrument Sans').
+   - Any orange text converted to black (#0e2d37).
+   - All dropdowns and popovers elevated to the correct top layer. */
+
+/* All former handwriting and italic serif text: converted to clean, modern sans */
+html body :is(
+  .sky-home .fun-hand-tag, .sky-home .road-note, .sky-home .window-note, .sky-home .dc-cap,
+  .sky-home .why-handwritten, .sky-home .why-margin-note,
+  .wk-item small, .disc-quote span, .visa-flight-card .vf-tag, .bp-fields .bp-hand, .vd-ac-note,
+  .sky-home .road-start, .sky-home .curated-label, .sky-home .fun-footer-note,
+  .sky-home .road-stamp span, .sky-home .road-stamp strong, .sky-home .meter-sample,
+  .why-hero .why-hand, .visa-hub .visa-eyebrow.visa-hand, .visa-hub .visa-hero .visa-eyebrow.visa-hand,
+  .acc-fun .acc-hand, .vd-hand, .fl-hand, .ex-hand, .dg-hand, .rf-hand
+){
+  font-family:'DM Sans','Instrument Sans',system-ui,-apple-system,sans-serif!important;
+  font-style:normal!important;
+  letter-spacing:0!important;
+  transform:none!important;
+  rotate:none!important;
+}
+
+/* Road notes (from "Pick your flight" etc.): clean sans, black, upright */
+html body :is(.sky-home .road-note){
+  font-family:'DM Sans','Instrument Sans',system-ui,sans-serif!important;
+  font-style:normal!important;
+  font-weight:550!important;
+  font-size:14.5px!important;
+  line-height:1.4!important;
+  color:#0e2d37!important;
+  letter-spacing:0!important;
+  transform:none!important;
+  rotate:none!important;
+}
+
+/* Tags & section badges: clean sans, black (light on dark backgrounds) */
+html body :is(.sky-home .fun-hand-tag){
+  font-family:'DM Sans','Instrument Sans',system-ui,sans-serif!important;
+  font-style:normal!important;
+  font-weight:600!important;
+  font-size:13px!important;
+  letter-spacing:.08em!important;
+  text-transform:uppercase!important;
+  color:#0e2d37!important;
+  transform:none!important;
+  rotate:none!important;
+}
+html body :is(.sky-home .fun-hand-tag.light, .sky-home .intelligence-copy .fun-hand-tag){color:#a6d9cf!important}
+html body :is(.wk-item small){font-size:14px!important;color:#0e2d37!important;text-transform:none!important}
+html body :is(.sky-home .window-note){font-size:15px!important;color:#0e2d37!important;font-weight:500!important}
+
+/* Section labels and eyebrow tags: small, uppercase, black */
+html body :is(
+  .why-hand, .visa-hub .visa-eyebrow.visa-hand, .visa-hub label.visa-hand, .vd-sec-tag, .dg-hand.dg-mini,
+  .review-eyebrow.rf-hand, footer.fv-footer .fv-foot-h, .flyvis-sidebar .sb-section-label,
+  .fl-hand.fl-callout-tag, .fl-hand.fl-airlines-tag, #smart-pane-3 #flight-choice-match-label,
+  .why-hero .why-hand, .visa-hub .visa-eyebrow.visa-hand.visa-enter, .visa-hub .visa-hero .visa-eyebrow.visa-hand.visa-enter
+){
+  font-family:'DM Sans','Instrument Sans',system-ui,sans-serif!important;
+  font-style:normal!important;
+  font-weight:600!important;
+  font-size:12px!important;
+  line-height:1.3!important;
+  letter-spacing:.11em!important;
+  text-transform:uppercase!important;
+  transform:none!important;
+  rotate:none!important;
+  color:#0e2d37!important;
+}
+html body .why-hand.light{color:#a6d9cf!important}
+html body footer.fv-footer .fv-foot-h{color:#9fd3cb!important;font-size:11.5px!important;margin:6px 0 8px!important}
+html body .flyvis-sidebar .sb-section-label{color:#0e2d37!important;font-size:11px!important;padding:6px 10px 2px!important}
+
+/* Turn any orange accent texts into black (#0e2d37) */
+html body :is(
+  .sky-home .road-note,
+  .sky-home .dc-cap,
+  .sky-home .meter-sample,
+  .sky-home .curated-label,
+  .sky-home .why-human-intro p.fun-hand-tag,
+  .sky-home .road-stamp,
+  .sky-home .road-stamp span,
+  .sky-home .road-stamp strong,
+  .sky-home .dd .stamp-text,
+  .bp-fields .bp-hand,
+  .bp-tear,
+  .vd-ac-note,
+  .visa-flight-card .vf-tag,
+  .tvr-kicker,
+  .fvl-kicker,
+  .visa-hub .visa-eyebrow.visa-hand,
+  .visa-hub .visa-hero-caption.visa-hand,
+  .visa-assurance span,
+  .visa-assurance button
+){
+  color:#0e2d37!important;
+}
+html body .sky-home .dd .stamp-box{stroke:#0e2d37!important}
+html body .sky-home .dd .stamp-text{fill:#0e2d37!important}
+
+/* Small notes and captions: plain sans */
+html body :is(
+  .acc-fun .mf-sync, .flyvis-sidebar .sb-footer, .flyvis-sidebar .sb-user-role, #smart-pane-1 .opt4-airlines-more,
+  #smart-pane-3 .boarding-review-caption, #flight-exact-results .rv-today-label, #flight-exact-results .rv-says,
+  .sky-home .meter-range small, .sky-home .meter-verdict>span, .sky-home .road-start, .sky-home .curated-label,
+  .visa-hub .visa-hero-caption.visa-hand, .visa-hub span.visa-hand, footer.fv-footer .fv-foot-lead .fv-foot-hand, .sky-home .fun-footer-note,
+  .bp-tear, .ex-fun p.ex-hand:not(.eyebrow)
+){
+  font-family:'DM Sans','Instrument Sans',system-ui,sans-serif!important;
+  font-style:normal!important;
+  font-weight:500!important;
+  font-size:13.5px!important;
+  letter-spacing:0!important;
+  text-transform:none!important;
+  transform:none!important;
+  rotate:none!important;
+}
+html body .flyvis-sidebar .sb-user-role{font-size:12.5px!important;color:#0e2d37!important}
+html body.sky-home .fun-footer-note{color:#a6d9cf!important;font-size:14px!important}
+html body #flight-exact-results .rv-says{font-weight:600!important;font-size:12px!important;letter-spacing:.1em!important;text-transform:uppercase!important}
+
+/* Sticker tags: sans, upright */
+html body :is(
+  #flight-exact-results .rv-tag, #flight-exact-results .fr-featured-tag, .why-tag, body.ex-fun .destination-tag,
+  body.dg-fun .destination-tag, .sky-home .meter-tag, .sky-home .meter-sample
+){
+  font-family:'DM Sans','Instrument Sans',system-ui,sans-serif!important;
+  font-style:normal!important;
+  font-weight:600!important;
+  font-size:12.5px!important;
+  letter-spacing:.01em!important;
+  text-transform:none!important;
+  transform:none!important;
+  rotate:none!important;
+}
+html body #flight-exact-results .fr-featured-tag{background:#0e2d37!important;color:#fbf6ea!important}
+html body.sky-home .meter-tag{background:#e3f1ee!important}
+html body.sky-home .meter-sample{color:#0e2d37!important;border-color:#0e2d3733!important}
+
+/* Numbers and big words */
+html body.sky-home .road-num{font-family:'DM Sans','Instrument Sans',system-ui,sans-serif!important;font-weight:600!important;font-size:14px!important}
+html body.sky-home .meter-verdict b{font-family:'DM Sans','Instrument Sans',system-ui,sans-serif!important;font-style:normal!important;font-weight:700!important;transform:none!important}
+html body.sky-home :is(.dd-hand, .meter-dial .lbl){font-family:'DM Sans','Instrument Sans',system-ui,sans-serif!important;font-style:normal!important}
+html body .xp-word.is-hand{font-family:'DM Sans','Instrument Sans',system-ui,sans-serif!important;font-style:normal!important}
+
+/* =====================================================================
+   Home Page Search Controls & Dropdown Layering:
+   Ensures departure date picker, from, to, and visa dropdowns
+   are positioned on the correct top layer and never clipped by parent sections.
+   ===================================================================== */
+html body.sky-home .sky-opening {
+  position: relative !important;
+  z-index: 30 !important;
+  overflow: visible !important;
+}
+html body.sky-home .fun-roadmap {
+  position: relative !important;
+  z-index: 1 !important;
+}
+html body.sky-home .search-section,
+html body.sky-home .search-surface,
+html body.sky-home .flight-search-row,
+html body.sky-home .visa-search-row {
+  position: relative !important;
+  z-index: 50 !important;
+  overflow: visible !important;
+}
+html body.sky-home .route-fields {
+  position: relative !important;
+  z-index: 20 !important;
+}
+html body.sky-home .route-fields:focus-within {
+  z-index: 60 !important;
+}
+html body.sky-home .airport-field {
+  position: relative !important;
+}
+html body.sky-home .airport-field:focus-within {
+  z-index: 70 !important;
+}
+html body.sky-home .date-field {
+  position: relative !important;
+  z-index: 15 !important;
+}
+html body.sky-home .date-field:focus-within {
+  z-index: 60 !important;
+}
+html body.sky-home .airport-options,
+html body.sky-home .calendar-popover,
+html body.sky-home .visa-country-options {
+  position: absolute !important;
+  z-index: 9999 !important;
+}
+html body.sky-home .visa-field {
+  position: relative !important;
+  z-index: 20 !important;
+}
+html body.sky-home .visa-field:focus-within {
+  z-index: 60 !important;
+}

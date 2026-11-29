@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.flyvo.google_history_upload</string>
+    <!-- Runs Python directly: macOS blocks launchd's own bash from reading ~/Documents ("Operation not permitted"). -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Library/Frameworks/Python.framework/Versions/3.13/bin/python3</string>
+        <string>-u</string>
+        <string>/Users/zaidkhaleel/Documents/visa/flight_ml_collector/upload_cycle.py</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/zaidkhaleel/Documents/visa/flight_ml_collector</string>
+    <key>StartInterval</key>
+    <integer>10800</integer>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/Users/zaidkhaleel/Documents/visa/flight_ml_collector/google_upload.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/zaidkhaleel/Documents/visa/flight_ml_collector/google_upload.log</string>
+</dict>
+</plist>

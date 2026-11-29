@@ -1,0 +1,48 @@
+rules_version = '2';
+// Flyvo Firebase Storage rules.
+// Publish with:  firebase deploy --only storage
+//
+// Travel documents (13 Nov 2026, Zaid: "Cloud (Firebase Storage) … only the customer and your admins can open").
+//   users/{uid}/documents/{docId}/{fileName}
+//   - the customer (signed in as {uid}) can upload, open and delete their own files
+//   - active admins (admin_users/{verified email}.status == "Active", same test as firestore.rules) can open them
+//   users/{uid}/applications/{appId}/{fileId}/{fileName}  (14 Nov 2026)
+//   - the passport copies sent with a visa application; same access as above. The server deletes them after the
+//     application is finished (functions/alerts.js, with admin rights that bypass these rules).
+//   - uploads: PDF, JPEG, PNG or WebP only, at most 10 MB, and never overwrite an existing file
+//   - nobody else can read, list or write anything; every other path stays closed
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function myEmail() {
+      return signedIn() && request.auth.token.get('email', null) is string ? request.auth.token.email.lower() : '';
+    }
+    function verified() { return signedIn() && request.auth.token.get('email_verified', false) == true; }
+    function isAdmin() {
+      return verified() && myEmail() != ''
+        && firestore.exists(/databases/(default)/documents/admin_users/$(myEmail()))
+        && firestore.get(/databases/(default)/documents/admin_users/$(myEmail())).data.status == 'Active';
+    }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function okFile() {
+      return request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('application/pdf|image/jpeg|image/png|image/webp');
+    }
+
+    match /users/{uid}/documents/{docId}/{fileName} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && okFile() && docId.matches('doc_[A-Za-z0-9_-]{4,60}');
+      allow delete: if isOwner(uid);
+      // no update (replace = delete + upload), no list
+    }
+
+    match /users/{uid}/applications/{appId}/{fileId}/{fileName} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && okFile() && appId.matches('[A-Za-z0-9]{10,40}') && fileId.matches('doc_[A-Za-z0-9_-]{4,60}');
+      allow delete: if isOwner(uid);
+    }
+
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}

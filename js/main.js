@@ -94,7 +94,7 @@ function createVisaCard(visa, index = 0) {
   const typeClass = getVisaTypeClass(visa.visaType);
 
   wrapper.innerHTML = `
-    <a href="visa-detail.html?id=${visa.id}" class="visa-card-link" aria-label="View ${visa.country} visa details">
+    <a href="/visa?id=${visa.id}" class="visa-card-link" aria-label="View ${visa.country} visa details">
       <div class="visa-card" style="background-color: ${visa.bgColor || '#0f172a'};">
         <div class="visa-card-bg" style="background-color: ${visa.bgColor || '#0f172a'}; background-image: url('${bgImage}'), ${visa.bgGradient || 'linear-gradient(135deg, #020617 0%, #1e293b 100%)'}; background-size: cover; background-position: center;"></div>
         <div class="visa-card-overlay"></div>
@@ -200,7 +200,7 @@ function buildFlightTicketHTML(flight, index) {
   const formattedPrice = formatPriceDisplay(flight.price);
 
   const waMsg = encodeURIComponent(
-    `Hi Flyvis Team, I am interested in booking the flight deal: ${flight.route} with ${flight.airline || 'Airline'} starting at ${flight.price || ''}. Please share availability and details.`
+    `Hi Flyvo Team, I am interested in booking the flight deal: ${flight.route} with ${flight.airline || 'Airline'} starting at ${flight.price || ''}. Please share availability and details.`
   );
   const waUrl = `https://wa.me/919207021258?text=${waMsg}`;
 
@@ -503,15 +503,15 @@ function renderSearchAutocomplete(query) {
             const priceDisplay = typeof formatCurrencyPrice === 'function' ? formatCurrencyPrice(rawFee) : rawFee;
             const flagSrc = typeof getFlagUrl === 'function' ? getFlagUrl(v.countryCode) : '';
             const flagOrImg = flagSrc
-              ? `<img src="${flagSrc}" alt="${escapeHTML(v.country)}" loading="lazy" onerror="this.src='assets/brand/flyvis-icon.png'" />`
+              ? `<img src="${flagSrc}" alt="${escapeHTML(v.country)}" loading="lazy" onerror="this.src='assets/brand/flyvo-plane-icon.svg'" />`
               : (v.customPhoto 
-                  ? `<img src="${v.customPhoto}" alt="${escapeHTML(v.country)}" loading="lazy" onerror="this.src='assets/brand/flyvis-icon.png'" />`
-                  : `<img src="assets/brand/flyvis-icon.png" alt="Visa" />`);
+                  ? `<img src="${v.customPhoto}" alt="${escapeHTML(v.country)}" loading="lazy" onerror="this.src='assets/brand/flyvo-plane-icon.svg'" />`
+                  : `<img src="assets/brand/flyvo-plane-icon.svg" alt="Visa" />`);
             const validityText = v.validity || v.processingTime || 'Fast processing';
             const visaTypeName = v.visaType || v.type || 'Visa';
 
             return `
-              <a href="visa-detail.html?id=${encodeURIComponent(v.id)}" class="search-drop-item">
+              <a href="/visa?id=${encodeURIComponent(v.id)}" class="search-drop-item">
                 <div class="search-item-left">
                   <div class="search-item-icon-badge">${flagOrImg}</div>
                   <div class="search-item-texts">
@@ -550,7 +550,7 @@ function renderSearchAutocomplete(query) {
             const route = (f.fromCity || 'India') + ' → ' + (f.toCity || f.destination || 'Destination');
             
             return `
-              <a href="flight-fares.html?q=${encodeURIComponent(f.toCity || f.destination || query)}" class="search-drop-item">
+              <a href="/flights?q=${encodeURIComponent(f.toCity || f.destination || query)}" class="search-drop-item">
                 <div class="search-item-left">
                   <div class="search-item-icon-badge" style="background:rgba(46,125,126,0.1); color:#2E7D7E;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3.5c-.5-.5-2.5 0-4 1.5L13.5 8.5 5.3 6.7c-.8-.2-1.6.2-1.9.9l-.3.7 5.7 3.3-3.2 3.2-2.3-.6c-.5-.1-1 .1-1.2.5l-.2.4 2.8 1.8 1.8 2.8c.3.5.8.6 1.2.5l.4-.2-.6-2.3 3.2-3.2 3.3 5.7.7-.3c.7-.3 1.1-1.1.9-1.9Z"/></svg>
@@ -572,43 +572,14 @@ function renderSearchAutocomplete(query) {
     `;
   }
 
-  // C. Dummy Ticket Section (Always Relevant for Travel Searches)
-  html += `
-    <div class="search-drop-group">
-      <div class="search-drop-header">
-        <span class="search-drop-title">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>
-          Dummy Ticket / Flight Proof
-        </span>
-        <span class="search-drop-count">Embassy-Approved</span>
-      </div>
-      <div class="search-drop-list">
-        <a href="dummy-ticket.html?dest=${encodeURIComponent(query)}" class="search-drop-item" style="border: 1px dashed rgba(46, 125, 126, 0.35); background: rgba(46, 125, 126, 0.03);">
-          <div class="search-item-left">
-            <div class="search-item-icon-badge" style="background:rgba(46,125,126,0.12); color:#2E7D7E;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-            </div>
-            <div class="search-item-texts">
-              <span class="search-item-title">Book Flight Proof for <strong>${highlightMatch(query, query)}</strong></span>
-              <span class="search-item-subtitle">Live PNR on Airline Website &bull; Instant PDF for Visa Application</span>
-            </div>
-          </div>
-          <div class="search-item-right">
-            <span class="search-item-tag" style="background:linear-gradient(135deg, #0D1B2A, #2E7D7E); color:#FFF;">Instant PDF &rarr;</span>
-          </div>
-        </a>
-      </div>
-    </div>
-  `;
-
   // D. Search Dropdown Footer
   html += `
     <div class="search-drop-footer">
-      <a href="visas.html?q=${encodeURIComponent(query)}">
+      <a href="/visas?q=${encodeURIComponent(query)}">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         See all visa matches for "<strong>${escapeHTML(query)}</strong>"
       </a>
-      <a href="flight-fares.html?q=${encodeURIComponent(query)}">
+      <a href="/flights?q=${encodeURIComponent(query)}">
         Browse Flight Deals &rarr;
       </a>
     </div>
@@ -631,23 +602,11 @@ function handleUniversalSearch(e) {
   const query = (input ? input.value : '').trim();
 
   if (!query) {
-    window.location.href = 'visas.html';
+    window.location.href = '/visas';
     return;
   }
 
   const qLower = query.toLowerCase();
-
-  // Check for Dummy Ticket intent
-  if (
-    qLower.includes('dummy') ||
-    qLower.includes('reservation') ||
-    qLower.includes('embassy') ||
-    qLower.includes('pnr') ||
-    qLower.includes('proof')
-  ) {
-    window.location.href = 'dummy-ticket.html?dest=' + encodeURIComponent(query);
-    return;
-  }
 
   // Check for Flight Deals intent
   if (
@@ -656,12 +615,12 @@ function handleUniversalSearch(e) {
     qLower.includes('airfare') ||
     qLower.includes('deal')
   ) {
-    window.location.href = 'flight-fares.html?q=' + encodeURIComponent(query);
+    window.location.href = '/flights?q=' + encodeURIComponent(query);
     return;
   }
 
   // Default: Open Visas catalog filtered with query
-  window.location.href = 'visas.html?q=' + encodeURIComponent(query);
+  window.location.href = '/visas?q=' + encodeURIComponent(query);
 }
 
 // Legacy alias for backwards compatibility

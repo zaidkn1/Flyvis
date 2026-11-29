@@ -3,7 +3,25 @@
     {
       "source": "functions",
       "codebase": "default",
-      "ignore": ["node_modules", ".git", "firebase-debug.log", "firebase-debug.*.log"]
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ]
+    },
+    {
+      "source": "functions_py",
+      "codebase": "fares",
+      "runtime": "python312",
+      "ignore": [
+        "venv",
+        "__pycache__",
+        ".pytest_cache",
+        "tests",
+        "*.pyc",
+        "README.md"
+      ]
     }
   ],
   "hosting": {
@@ -12,12 +30,115 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      ".git/**",
+      "**/.*/**",
+      "**/node_modules/**",
+      "flight_ml_collector/**",
+      "**/*.sqlite*",
+      "**/*.log",
+      "**/*.pyc",
+      "**/*.tar.gz",
+      "**/*.zip",
+      "backup*/**",
+      "_to_delete/**",
+      "*.command",
+      "*.csv",
+      "*.xlsx",
+      "*.pptx",
+      "admin_users.json",
+      "active_price_alerts.json",
+      "server.py",
+      "**/*.py",
+      "**/*.ipynb",
+      "**/__pycache__/**",
+      "functions/**",
+      "functions_py/**",
+      "scraper/**",
+      "offer_contract/**",
+      "scratch/**",
+      "previews/**",
+      "frontend/**",
+      "cloudflared",
+      "firestore.rules",
+      "**/*.backup.*",
+      "firestore.indexes.json",
+      "storage.rules",
+      "**/*.md",
+      "live_quotes*",
+      "data/accounting_logs.json",
+      "data/ancillaries.json",
+      "data/email_templates.json",
+      "data/flight_bookings.json",
+      "data/payment_transactions.json",
+      "data/revenue_analytics.json",
+      "tests/**",
+      "countryphotos/**",
+      "new-photos/**",
+      "*.md",
+      "firebase.hosting-only.json"
+    ],
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "redirects": [
+      {
+        "source": "/home",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/index",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/index.html",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/my-wallet",
+        "destination": "/documents",
+        "type": 301
+      },
+      {
+        "source": "/my-wallet.html",
+        "destination": "/documents",
+        "type": 301
+      }
     ],
     "rewrites": [
       {
-        "source": "/api/seatmap",
-        "function": "seatmap"
+        "source": "/flights",
+        "destination": "/flight-fares.html"
+      },
+      {
+        "source": "/visa",
+        "destination": "/visa-detail.html"
+      },
+      {
+        "source": "/documents",
+        "destination": "/my-wallet.html"
+      },
+      {
+        "source": "/api/fares",
+        "function": {
+          "functionId": "fareSearch",
+          "region": "asia-south1"
+        }
+      },
+      {
+        "source": "/api/route-price-history",
+        "function": {
+          "functionId": "routePriceHistory",
+          "region": "asia-south1"
+        }
+      },
+      {
+        "source": "/api/fare-verdict",
+        "function": {
+          "functionId": "fareVerdict",
+          "region": "asia-south1"
+        }
       },
       {
         "source": "/accounting/logs",
@@ -61,7 +182,23 @@
             "value": "no-cache, no-store, must-revalidate"
           }
         ]
+      },
+      {
+        "source": "**/*.@(webp|png|jpg|jpeg|svg|gif|ico|woff2|mp4)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
       }
     ]
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
   }
 }

@@ -1,0 +1,19 @@
+Country photos check, 18 Nov 2026
+Size: landscape, at least 1920 px wide (1920 x 1200 is ideal). JPG, WebP or PNG.
+
+UPDATED 19 Nov: the screenshots and wrong places are fixed. Still to replace (12):
+
+TOO SMALL (under 1000 px wide, will look blurry on the visa page banner):
+Benin (777), British Virgin Islands (739), Bulgaria (719), Cuba (678), Latvia (683), Lesotho (576),
+Malawi (715), Maldives (678), Montenegro (704), Morocco (640), Burkina Faso (586)
+
+STILL LOOKS LIKE A DIFFERENT PLACE:
+Micronesia - still the Rock Islands of Palau. Try Pohnpei, Nan Madol or Chuuk Lagoon.
+
+NOT SENT YET (54):
+Namibia, Nepal, Netherlands, New Zealand, Nigeria, Niue, North Korea, Norway, Palau, Papua New Guinea, Paraguay,
+Philippines, Portugal, Romania, Russia, Rwanda, Reunion, Samoa, Saudi Arabia, Senegal, Seychelles, Sierra Leone,
+Singapore, Slovakia, Slovenia, Solomon Islands, Somalia, South Africa, South Korea, South Sudan, Spain, Sri Lanka,
+St. Kitts & Nevis, St. Lucia, St. Vincent & Grenadines, Sweden, Sao Tome & Principe, Tajikistan, Tanzania, Thailand,
+Togo, Trinidad & Tobago, Tunisia, Turkey, Turks & Caicos Islands, Uganda, United Arab Emirates, United Kingdom,
+United States, Uruguay, Venezuela, Vietnam, Zambia, Zimbabwe

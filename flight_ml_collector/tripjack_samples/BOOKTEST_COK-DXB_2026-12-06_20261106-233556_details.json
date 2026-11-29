@@ -1,0 +1,151 @@
+{
+ "order": {
+  "bookingId": "TJS112603342431",
+  "amount": 12969.5,
+  "markup": 0.0,
+  "deliveryInfo": {
+   "emails": [
+    "test@flyvo.in"
+   ],
+   "contacts": [
+    "+919847000000"
+   ]
+  },
+  "status": "SUCCESS",
+  "createdOn": "2026-11-06T23:36:05.108",
+  "isPassportConsentTaken": false
+ },
+ "itemInfos": {
+  "AIR": {
+   "tripInfos": [
+    {
+     "sI": [
+      {
+       "id": "530865",
+       "fD": {
+        "aI": {
+         "code": "IX",
+         "name": "AI Express",
+         "isLcc": true
+        },
+        "fN": "435",
+        "eT": "738"
+       },
+       "stops": 0,
+       "duration": 270,
+       "da": {
+        "code": "COK",
+        "name": "Cochin Internation Arpt",
+        "cityCode": "COK",
+        "city": "Kochi",
+        "country": "India",
+        "countryCode": "IN"
+       },
+       "aa": {
+        "code": "DXB",
+        "name": "Dubai Intl Arpt",
+        "cityCode": "DXB",
+        "city": "Dubai",
+        "country": "United Arab Emirates",
+        "countryCode": "AE"
+       },
+       "dt": "2026-12-06T05:55",
+       "at": "2026-12-06T08:55",
+       "iand": false,
+       "isRs": false,
+       "sN": 0,
+       "ifo": false,
+       "isbpo": false,
+       "israa": true,
+       "sid": 50
+      }
+     ],
+     "ipm": "",
+     "issf": false,
+     "icafdgca": false,
+     "isWarCrisisFlow": false,
+     "isFullRefundViaCancellation": false
+    }
+   ],
+   "travellerInfos": [
+    {
+     "pnrDetails": {
+      "COK-DXB": "TESTPNR"
+     },
+     "checkinStatusMap": {
+      "COK-DXB": false
+     },
+     "fd": {
+      "fC": {
+       "BF": 5000.0,
+       "MF": 75.0,
+       "OC": 2316.0,
+       "TF": 12969.5,
+       "YQ": 4592.0,
+       "YR": 300.0,
+       "MFT": 13.5,
+       "UDF": 673.0,
+       "CGST": 6.75,
+       "SGST": 6.75
+      },
+      "sfc": {
+       "BF": 5000.0,
+       "OC": 2316.0,
+       "YQ": 4592.0,
+       "YR": 300.0,
+       "UDF": 673.0
+      },
+      "bI": {
+       "iB": "2 Piece, 30 Kilogram each",
+       "cB": "7 Kg"
+      },
+      "rT": 1,
+      "cc": "ECONOMY",
+      "cB": "Y",
+      "fB": "GNRAX00",
+      "mI": false
+     },
+     "ti": "Mr",
+     "pt": "ADULT",
+     "fN": "Flyvo",
+     "lN": "Testpassenger",
+     "dob": "1990-01-01",
+     "pNum": "Z9999999",
+     "eD": "2032-01-01",
+     "pNat": "IN",
+     "id": 1,
+     "ipct": false
+    }
+   ],
+   "totalPriceInfo": {
+    "totalFareDetail": {
+     "fC": {
+      "TAF": 7969.5,
+      "SGST": 6.75,
+      "TF": 12969.5,
+      "CGST": 6.75,
+      "NF": 12969.5,
+      "BF": 5000.0
+     },
+     "afC": {
+      "TAF": {
+       "MFT": 13.5,
+       "YR": 300.0,
+       "MF": 75.0,
+       "OT": 2989.0,
+       "YQ": 4592.0
+      }
+     }
+    }
+   }
+  }
+ },
+ "gstInfo": {
+  "isez": false
+ },
+ "isSotoBooking": false,
+ "status": {
+  "success": true,
+  "httpStatus": 200
+ }
+}

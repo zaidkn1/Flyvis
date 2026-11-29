@@ -1,9 +1,15 @@
 /**
  * ============================================================================
  * FLYVIS COMMERCIAL FLIGHT SEARCH & TRAVEL-FINTECH ENGINE (v6.0)
- * Combining Google Flights & Skyscanner UX with 18+ Credit Cards & AI Pricing
+ * Flyvo does not offer card discounts or bank offers (removed 7 Nov 2026): every price is the full fare.
  * ============================================================================
  */
+
+// Mascot safe stubs (mascot disabled)
+window.triggerOttoReaction = window.triggerOttoReaction || function() {};
+window.dismissOtterBubble = window.dismissOtterBubble || function() {};
+window.triggerOttoBeachKeyFun = window.triggerOttoBeachKeyFun || function() {};
+window.createOttoLockParticles = window.createOttoLockParticles || function() {};
 
 // Global State
 const FlyvisOtaState = {
@@ -23,7 +29,6 @@ const FlyvisOtaState = {
     timeWindow: "any",
     selectedAirlines: [],
     baggage: "standard",
-    selectedCardIds: [], // Start clean with exact Google Flights parity
     maxPrice: Infinity
   },
   rawFlights: [],
@@ -1160,7 +1165,7 @@ function checkAlertPassportInad() {
   } else {
     if (badge) {
       badge.style.backgroundColor = "#FEF3C7";
-      badge.style.borderColor = "#FDE68A";
+      badge.style.borderColor = "#ffe38f";
       badge.style.color = "#92400E";
       badge.innerHTML = "Enter Passport Expiry";
     }
@@ -1257,23 +1262,6 @@ function evaluateConnectionSafety(flight, origCode, destCode) {
 
 // Initialization on DOM Load
 document.addEventListener("DOMContentLoaded", () => {
-  try {
-    const rawStored = localStorage.getItem('flyvis_user_cards');
-    const authProfileCards = typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.savedCards;
-    const cardsToUse = authProfileCards || (rawStored ? JSON.parse(rawStored) : null);
-    if (cardsToUse && Array.isArray(cardsToUse) && cardsToUse.length > 0) {
-      FlyvisOtaState.filters.selectedCardIds = [...cardsToUse];
-    }
-  } catch (e) {}
-
-  window.addEventListener('userCardsUpdated', (e) => {
-    if (e.detail && Array.isArray(e.detail)) {
-      FlyvisOtaState.filters.selectedCardIds = [...e.detail];
-      renderSidebarCardsList();
-      applyFilters();
-    }
-  });
-
   // URL Parameter Handling (e.g. ?orig=BOM&dest=GOI&date=2026-09-22)
   const urlParams = new URLSearchParams(window.location.search);
   const paramOrig = urlParams.get("orig") || urlParams.get("from") || urlParams.get("source");
@@ -1321,11 +1309,20 @@ document.addEventListener("DOMContentLoaded", () => {
           if (slotBtn) slotBtn.click();
         }, 200);
       }
+      if (urlParams.get("unlock") === "all") {
+        setTimeout(() => {
+          if (window.NomadiqPrefStepper) {
+            NomadiqPrefStepper.unlockStep(1);
+            NomadiqPrefStepper.unlockStep(2);
+            NomadiqPrefStepper.unlockStep(3);
+            NomadiqPrefStepper.unlockStep(4);
+          }
+        }, 400);
+      }
     }, 200);
   }
 
   initDatePresets();
-  renderSidebarCardsList();
   executeOtaFlightSearch();
 });
 
@@ -1450,6 +1447,27 @@ if (typeof window !== 'undefined') {
 /**
  * Custom Dropdowns Controller (Trip Type, Cabin, Travelers, Sort)
  */
+/* If a pop-up opens below the visible screen (or under the phone tab bar), scroll just enough to show it. 24 Nov 2026. */
+function fvRevealPopover(el) {
+  if (!el) return;
+  const reveal = () => {
+    try {
+      if (el.style.display === "none") return;
+      const r = el.getBoundingClientRect();
+      const bar = document.getElementById("fv-tabbar");
+      const barTop = (bar && getComputedStyle(bar).display !== "none") ? bar.getBoundingClientRect().top : window.innerHeight;
+      const limit = Math.min(window.innerHeight, barTop) - 12;
+      const bottom = r.top + Math.max(r.height, el.offsetHeight); // full height, even while it animates in
+      if (bottom <= limit) return;
+      const by = Math.max(0, Math.min(bottom - limit, r.top - 90));
+      if (by > 0) window.scrollBy({ top: by, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    } catch (e) {}
+  };
+  // Check again once it has finished drawing (the calendar grows after it first appears).
+  requestAnimationFrame(reveal);
+  setTimeout(reveal, 450);
+}
+
 function toggleFvDropdown(name, event) {
   if (event) event.stopPropagation();
   const menu = document.getElementById(`menu-${name}`);
@@ -1462,6 +1480,7 @@ function toggleFvDropdown(name, event) {
   if (!isOpen) {
     menu.style.display = "block";
     if (btn) btn.classList.add("open");
+    fvRevealPopover(menu);
   }
 }
 
@@ -1481,7 +1500,20 @@ document.addEventListener("click", (e) => {
   }
 });
 
+function selectOpt4TripType(val, btnEl) {
+  document.querySelectorAll(".opt4-tab-btn").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+
+  const label = val === "roundtrip" ? "Round-trip" : (val === "multicity" ? "Multi-city" : "One-way");
+  selectFvTripType(val === "multicity" ? "oneway" : val, label);
+  if (val === "multicity") {
+    alert("Multi-city route hedging is in preview. Monitoring your primary route leg.");
+  }
+}
+
 function selectFvTripType(val, label) {
+  // Flyvo sells one-way trips only (Zaid, 10 Nov 2026): round-trip is hidden and never switched on.
+  if (val !== "oneway") { val = "oneway"; label = "One-way"; }
   FlyvisOtaState.route.tripType = val;
   const labelEl = document.getElementById("label-trip-type");
   if (labelEl) labelEl.textContent = label;
@@ -1558,25 +1590,30 @@ function selectFvSort(val, label) {
   sortAndRenderFlights(val);
 }
 
+/* The party picker. Rules (TripJack's): 1-9 adults; adults + children at most 9 (they need seats); every infant sits on
+   an adult's lap, so infants can't outnumber adults. Changing adults moves children / infants down to fit. */
+function fvFitParty(P, changed) {
+  P.adults = Math.max(1, Math.min(9, P.adults | 0));
+  P.children = Math.max(0, P.children | 0);
+  P.infants = Math.max(0, P.infants | 0);
+  if (changed === "children") P.children = Math.min(P.children, 9 - P.adults);
+  P.children = Math.min(P.children, 9 - P.adults);
+  P.infants = Math.min(P.infants, P.adults);
+  return P;
+}
+
 function stepPassenger(type, delta) {
-  const current = FlyvisCustomUIState.passengers[type] || 0;
-  let next = current + delta;
-  
-  if (type === "adults") {
-    next = Math.max(1, Math.min(9, next));
-  } else {
-    next = Math.max(0, Math.min(6, next));
-  }
+  const P = FlyvisCustomUIState.passengers;
+  P[type] = (P[type] || 0) + delta;
+  fvFitParty(P, type);
 
-  FlyvisCustomUIState.passengers[type] = next;
-
-  const countEl = document.getElementById(`count-${type}`);
-  if (countEl) countEl.textContent = next;
-
-  const minusBtn = document.getElementById(`btn-step-minus-${type}`);
-  if (minusBtn) {
-    minusBtn.disabled = (type === "adults" && next === 1) || (type !== "adults" && next === 0);
-  }
+  ["adults", "children", "infants"].forEach(t => {
+    const countEl = document.getElementById(`count-${t}`);
+    if (countEl) countEl.textContent = P[t];
+    const minusBtn = document.getElementById(`btn-step-minus-${t}`);
+    if (minusBtn) minusBtn.disabled = (t === "adults" && P[t] === 1) || (t !== "adults" && P[t] === 0);
+  });
+  FlyvisOtaState.route.pax = { adults: P.adults, children: P.children, infants: P.infants };
 
   const total = FlyvisCustomUIState.passengers.adults + FlyvisCustomUIState.passengers.children + FlyvisCustomUIState.passengers.infants;
   FlyvisOtaState.route.travelers = total;
@@ -1596,7 +1633,7 @@ function formatDisplayDateWithDay(dateStr) {
   if (!dateStr) return "";
   const d = new Date(dateStr);
   if (isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 }
 
 function openFvCalendar(mode, event) {
@@ -1622,6 +1659,7 @@ function openFvCalendar(mode, event) {
     cal.style.display = "block";
     const leftOffset = triggerBox.offsetLeft;
     cal.style.left = `${Math.max(0, leftOffset)}px`;
+    fvRevealPopover(cal);
   }
 }
 
@@ -1735,8 +1773,8 @@ function selectCalendarDate(dateIso) {
     }
     if (retHidden) retHidden.value = dateIso;
 
-    // Switch to roundtrip if return selected
-    selectFvTripType("roundtrip", "Round-trip");
+    // One-way only (Zaid, 10 Nov 2026): a return date is never used
+    selectFvTripType("oneway", "One-way");
     closeAllFvDropdowns();
     executeOtaFlightSearch();
   }
@@ -1835,26 +1873,17 @@ async function executeOtaFlightSearch() {
   if (counterEl) counterEl.textContent = `Searching live flights for ${origCode} → ${destCode}...`;
 
   try {
-    const url = `/api/scrape-flights?from=${encodeURIComponent(origCode)}&to=${encodeURIComponent(destCode)}&date=${encodeURIComponent(depDate)}`;
-    const res = await fetch(url);
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.flights && data.flights.length > 0) {
-        FlyvisOtaState.rawFlights = data.flights.map(f => ({
-          ...f,
-          orig: origCode,
-          dest: destCode,
-          departureDate: depDate
-        }));
-      } else {
-        FlyvisOtaState.rawFlights = generateCalibratedFallbackFlights(origCode, destCode, depDate);
-      }
+    // TripJack fares (saved per route + date and shared by every customer); see js/fv-fares.js
+    const result = await window.FlyvisFares.search(origCode, destCode, depDate, { pax: window.FlyvisPax.current() });
+    if (result.ok && result.flights.length > 0) {
+      FlyvisOtaState.liveFaresUnavailable = null;
+      FlyvisOtaState.rawFlights = result.flights;
     } else {
-      FlyvisOtaState.rawFlights = generateCalibratedFallbackFlights(origCode, destCode, depDate);
+      FlyvisOtaState.rawFlights = markLiveFaresUnavailable(origCode, destCode, depDate);
     }
   } catch (err) {
     console.warn("Live scraper fallback notice:", err);
-    FlyvisOtaState.rawFlights = generateCalibratedFallbackFlights(origCode, destCode, depDate);
+    FlyvisOtaState.rawFlights = markLiveFaresUnavailable(origCode, destCode, depDate);
   }
 
   // Hide scanner
@@ -1885,7 +1914,7 @@ function render7DayDateStrip() {
     const dateStr = d.toISOString().split("T")[0];
     const isSelected = offset === 0;
 
-    const dayName = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+    const dayName = d.toLocaleDateString("en-GB", { weekday: "short", month: "short", day: "numeric" });
     const dayOfWeek = d.getDay();
     let dayMultiplier = 1.0;
     if (dayOfWeek === 5 || dayOfWeek === 6 || dayOfWeek === 0) {
@@ -1895,12 +1924,13 @@ function render7DayDateStrip() {
     } else {
       dayMultiplier = 1.01;
     }
-    const dayPrice = isSelected ? basePrice : Math.round((basePrice * dayMultiplier) / 50) * 50;
+    // Only the searched date has a live fare; other dates are never estimated.
+    const dayPrice = isSelected && Number.isFinite(basePrice) && basePrice > 0 ? basePrice : null;
 
     html += `
       <div class="ota-date-card ${isSelected ? 'active' : ''}" onclick="selectStripDate('${dateStr}')">
         <div class="ota-date-day">${dayName}</div>
-        <div class="ota-date-price">₹${dayPrice.toLocaleString('en-IN')}</div>
+        <div class="ota-date-price">${dayPrice ? '₹' + dayPrice.toLocaleString('en-IN') : 'Check fares'}</div>
         ${isSelected ? '<div class="ota-date-badge">● Selected Date</div>' : '<div class="ota-date-badge" style="background:#F1F5F9; color:#64748B;">Available</div>'}
       </div>
     `;
@@ -2153,86 +2183,73 @@ function resetAllFilters() {
 }
 
 /**
- * 18+ Credit Cards Benefit Sidebar List
- */
-function renderSidebarCardsList(searchQuery) {
-  const container = document.getElementById("ota-cards-sidebar-list");
-  const countBadge = document.getElementById("sidebar-card-count");
-  if (!container) return;
-
-  const allCards = typeof MASTER_CREDIT_CARDS !== 'undefined' ? MASTER_CREDIT_CARDS : [];
-  const q = (searchQuery || "").trim().toLowerCase();
-
-  const filtered = allCards.filter(c => 
-    !q || c.name.toLowerCase().includes(q) || (c.bank && c.bank.toLowerCase().includes(q))
-  );
-
-  const selectedCount = FlyvisOtaState.filters.selectedCardIds.length;
-  if (countBadge) countBadge.textContent = `${selectedCount} Applied`;
-
-  container.innerHTML = filtered.map(c => {
-    const isSelected = FlyvisOtaState.filters.selectedCardIds.includes(c.id);
-    return `
-      <div class="ota-card-pill-item ${isSelected ? 'selected' : ''}" onclick="toggleOtaCard('${c.id}')">
-        <div class="ota-card-pill-dot" style="background:${c.color || '#2E7D7E'};"></div>
-        <div style="flex:1; min-width:0;">
-          <div style="font-size:12px; font-weight:800; color:var(--fv-navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.name}</div>
-          <div style="font-size:10px; color:#16A34A; font-weight:700;">${c.flightMultiplier || c.rewardRate || 'Travel Perks'}</div>
-        </div>
-        <span style="font-size:11px; font-weight:800; color:${isSelected ? '#166534' : '#64748B'};">${isSelected ? '' : '+'}</span>
-      </div>
-    `;
-  }).join("");
-}
-
-function toggleOtaCard(cardId) {
-  const arr = FlyvisOtaState.filters.selectedCardIds;
-  const idx = arr.indexOf(cardId);
-  if (idx > -1) {
-    arr.splice(idx, 1);
-  } else {
-    arr.push(cardId);
-  }
-  renderSidebarCardsList();
-  applyFilters();
-}
-
-/**
- * Compute Net Price with Credit Card Multipliers & Instant Promos
+ * Fare shown and charged. Flyvo has no card or bank offers, so there is never a discount (cards removed 7 Nov 2026).
+ * The shape is kept because the review, payment and booking code read these fields.
  */
 function computeFlightFintechPrice(baseFare) {
-  const allCards = typeof MASTER_CREDIT_CARDS !== 'undefined' ? MASTER_CREDIT_CARDS : [];
-  let maxDiscount = 0;
-  let bestCardName = null;
-
-  FlyvisOtaState.filters.selectedCardIds.forEach(cardId => {
-    const c = allCards.find(card => card.id === cardId);
-    if (!c) return;
-
-    let disc = 0;
-    if (c.flightMultiplierValue) {
-      disc = Math.round(baseFare * c.flightMultiplierValue);
-    } else if (c.instantDiscounts && c.instantDiscounts.length > 0) {
-      disc = Math.round(baseFare * (c.instantDiscounts[0].discountPct || 0.10));
-    } else {
-      disc = Math.round(baseFare * 0.05);
-    }
-    disc = Math.min(3500, disc);
-
-    if (disc > maxDiscount) {
-      maxDiscount = disc;
-      bestCardName = c.name;
-    }
-  });
-
-  const netPrice = Math.max(0, baseFare - maxDiscount);
-  return {
-    grossPrice: baseFare,
-    cardDiscount: maxDiscount,
-    bestCardName: bestCardName,
-    netPrice: netPrice
-  };
+  const fare = Math.max(0, Number(baseFare) || 0);
+  return { grossPrice: fare, cardDiscount: 0, bestCardName: null, netPrice: fare };
 }
+
+/*
+ * Smart Booking fee (Zaid, 24-25 Nov 2026). GST included, separate from the fare, never part of a saving.
+ *   Domestic:      ₹299 for up to 2 travellers + ₹149 for each extra traveller. Savings share 100%.
+ *   International: ₹899 for up to 2 travellers + ₹399 for each extra traveller. Savings share 80%.
+ * Only Smart Bookings pay it (domestic 14+ days out, international 21+ days, a route we can watch).
+ * Book now bookings pay no fee. The savings share is given as Flyvo Credits by the server (functions/wallet.js).
+ */
+const FLYVO_SMART_BOOKING_FEE = Object.freeze({
+  domestic: Object.freeze({ base: 299, extra: 149, sharePercent: 100 }),
+  international: Object.freeze({ base: 899, extra: 399, sharePercent: 80 })
+});
+function flyvoSmartBookingFee(eligibility, travellers) {
+  const n = Math.max(1, Math.floor(Number(travellers) || 1));
+  const kind = eligibility && eligibility.isDomestic ? 'domestic' : 'international';
+  const t = FLYVO_SMART_BOOKING_FEE[kind];
+  if (!eligibility || !eligibility.isEligible) return { applies: false, amount: 0, kind, travellers: n, sharePercent: t.sharePercent };
+  const extraTravellers = Math.max(0, n - 2);
+  return { applies: true, amount: t.base + extraTravellers * t.extra, base: t.base, extra: t.extra, extraTravellers, kind, travellers: n, sharePercent: t.sharePercent };
+}
+const flyvoRound2 = v => Math.round(Number(v) * 100) / 100;
+/* Who is travelling right now: the traveller cards once they exist (each card knows if it is an adult, a child or an
+   infant), else the party picker. Search, fare check and totals all ask here, so they always agree. */
+window.FlyvisPax = {
+  current() {
+    const cards = (typeof FlyvisOtaState !== "undefined" && FlyvisOtaState.modalTravelers) || [];
+    if (cards.length) {
+      const n = { adults: 0, children: 0, infants: 0 };
+      cards.forEach(c => { n[c.ptype === "CHILD" ? "children" : c.ptype === "INFANT" ? "infants" : "adults"] += 1; });
+      return n;
+    }
+    const P = (typeof FlyvisCustomUIState !== "undefined" && FlyvisCustomUIState.passengers) || {};
+    return { adults: Math.max(1, P.adults | 0), children: P.children | 0, infants: P.infants | 0 };
+  }
+};
+/* The one place the checkout total is worked out: the payment summary and the saved booking both use it.
+   Fare per traveller x travellers + extras + Smart Booking fee. Flyvo Credits can't be spent yet (that will be
+   done on the server), so nothing is taken off here. */
+function flyvoCheckoutTotals() {
+  const st = FlyvisOtaState || {};
+  const flight = st.selectedFlightForBooking;
+  if (!flight) return null;
+  const unit = Number(computeFlightFintechPrice(Number(flight.adjustedPrice ?? flight.basePrice)).grossPrice);
+  if (!Number.isFinite(unit) || unit <= 0) return null;
+  const travellers = Math.max(1, Math.min(30, Number((st.modalTravelers && st.modalTravelers.length) || (st.route && st.route.travelers)) || 1));
+  // Each passenger type has its own fare (TripJack prices them separately). If a child's or infant's fare wasn't sent,
+  // the adult fare stands in (children almost always pay the adult fare); infants are never added after the search.
+  const pax = window.FlyvisPax.current();
+  const sel = flight.selectedFare || {};
+  const grossOf = base => { const g = Number(computeFlightFintechPrice(Number(base)).grossPrice); return Number.isFinite(g) && g > 0 ? g : unit; };
+  const unitChild = Number(sel.priceChild) > 0 ? grossOf(sel.priceChild) : unit;
+  const unitInfant = Number(sel.priceInfant) > 0 ? grossOf(sel.priceInfant) : unit;
+  const fareTotal = flyvoRound2(unit * pax.adults + unitChild * pax.children + unitInfant * pax.infants);
+  const ancTotal = flyvoRound2((st.selectedAncillaries || []).reduce((sum, a) => sum + (Number(a.price) || 0), 0));
+  const eligibility = evaluatePriceLockEligibility(st.route, st.rawFlights);
+  const fee = flyvoSmartBookingFee(eligibility, travellers);
+  return { unit, unitChild, unitInfant, pax, travellers, fareTotal, ancTotal, fee, eligibility, total: flyvoRound2(fareTotal + ancTotal + fee.amount) };
+}
+window.flyvoSmartBookingFee = flyvoSmartBookingFee;
+window.flyvoCheckoutTotals = flyvoCheckoutTotals;
 
 /**
  * Realistic Commercial Aircraft Fleet Mapping
@@ -2311,8 +2328,6 @@ function sortAndRenderFlights(sortBy) {
     flights.sort((a, b) => parseDurationToMinutes(a.duration) - parseDurationToMinutes(b.duration));
   } else if (sortBy === "earliest") {
     flights.sort((a, b) => parseDepartureTimeInMinutes(a.departureTime) - parseDepartureTimeInMinutes(b.departureTime));
-  } else if (sortBy === "card_savings") {
-    flights.sort((a, b) => computeFlightFintechPrice(b.basePrice).cardDiscount - computeFlightFintechPrice(a.basePrice).cardDiscount);
   }
 
   // Synchronize state so modal selection indexes match 1-to-1 with rendered cards
@@ -2363,7 +2378,7 @@ function sortAndRenderFlights(sortBy) {
       `;
     } else if (eligibility.status === 'SURGE_WINDOW') {
       protectionBadge = `
-        <div style="display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:800; color:#92400E; background:#FFFBEB; border:1px solid #FDE68A; padding:2px 7px; border-radius:5px; margin-bottom:4px;">
+        <div style="display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:800; color:#92400E; background:#FFFBEB; border:1px solid #ffe38f; padding:2px 7px; border-radius:5px; margin-bottom:4px;">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           <span>Surge Window (Instant Only)</span>
         </div>
@@ -2425,7 +2440,7 @@ function sortAndRenderFlights(sortBy) {
           <div class="ota-price-col" style="text-align: right; border-left: 1px solid #F1F5F9; padding-left: 20px;">
             ${protectionBadge}
             <div class="ota-net-price" style="font-size: 20px; font-weight: 900; color: #0D1B2A; letter-spacing: -0.5px;">₹${fin.netPrice.toLocaleString('en-IN')}</div>
-            ${fin.cardDiscount > 0 ? `<div style="font-size: 10.5px; font-weight: 700; color: #059669; margin: 2px 0 2px;">Save ₹${fin.cardDiscount.toLocaleString('en-IN')} with ${fin.bestCardName.replace(' Metal', '').replace(' Edition', '')}</div>` : '<div style="font-size: 10.5px; color: #94A3B8; margin: 2px 0 2px;">Taxes included</div>'}
+            <div style="font-size: 10.5px; color: #94A3B8; margin: 2px 0 2px;">Taxes included</div>
             <div style="font-size: 10px; font-weight: 600; color: #64748B; margin-bottom: 6px;">Verified Retail Benchmark</div>
             
             <button type="button" class="btn-ota-select" onclick="openFlightBookingModal(${idx})" style="padding: 8px 16px; background: #2E7D7E; color: #FFFFFF; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; transition: all 0.15s ease;">
@@ -2465,8 +2480,7 @@ function sortAndRenderFlights(sortBy) {
               <strong>Operating Aircraft:</strong> <span style="color:#2E7D7E; font-weight:700;">${aircraftModel}</span>
             </div>
             <div>
-              <strong>Pricing Benchmark:</strong> <span style="color:#0F766E; font-weight:700;">MakeMyTrip / Standard Retail Parity</span><br>
-              <strong>Card Perks:</strong> ${fin.bestCardName ? `Applied: <strong>${fin.bestCardName}</strong> (-₹${fin.cardDiscount.toLocaleString('en-IN')})` : 'Select cards in sidebar for discounts.'}<br>
+              <strong>Fare:</strong> <span style="color:#0F766E; font-weight:700;">Live airline fare</span><br>
               <button type="button" onclick="openFlightSpecificAlertModal(${idx})" style="margin-top:6px; background:#EAF6F6; color:#2E7D7E; border:1px solid #2E7D7E; border-radius:6px; padding:5px 10px; font-size:11.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
                 <span>${eligibility.isEligible ? `Set Preferences & Lock Fare (${flight.name})` : `Flight Preferences & Tariffs (${flight.name})`}</span>
@@ -2656,7 +2670,7 @@ function renderStep1FlightSummary(flight) {
     </div>
 
     ${mi ? `
-      <div style="margin-top:10px; padding:10px 14px; background:#FFFBEB; border:1px solid #FCD34D; border-radius:10px; font-size:11.5px; color:#92400E; line-height:1.45;">
+      <div style="margin-top:10px; padding:10px 14px; background:#FFFBEB; border:1px solid #ffe38f; border-radius:10px; font-size:11.5px; color:#92400E; line-height:1.45;">
         <div style="font-weight:800; display:flex; align-items:center; gap:6px; margin-bottom:2px;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           <span>Airport Arrival Notice</span>
@@ -2688,7 +2702,7 @@ function renderStep1Baggage(flight) {
   if (badge) {
     badge.textContent = isLite ? "0kg Checked" : `${bp.includedKg}kg Included`;
     badge.style.background = isLite ? "#FEF3C7" : "#DCFCE7";
-    badge.style.borderColor = isLite ? "#FDE68A" : "#BBF7D0";
+    badge.style.borderColor = isLite ? "#ffe38f" : "#BBF7D0";
     badge.style.color = isLite ? "#92400E" : "#166534";
   }
 
@@ -2764,7 +2778,7 @@ function renderStep3ReviewSummary() {
   const fin = computeFlightFintechPrice(flight.basePrice);
   const pointsDiscount = FlyvisOtaState.pointsBurn.cashValue || 0;
   const ancTotal = (FlyvisOtaState.selectedAncillaries || []).reduce((sum, a) => sum + (a.price || 0), 0);
-  const finalTotal = Math.max(0, fin.grossPrice - fin.cardDiscount - pointsDiscount + ancTotal);
+  const finalTotal = Math.max(0, fin.grossPrice - pointsDiscount + ancTotal);
 
   card.innerHTML = `
     <div style="font-size:13.5px; font-weight:800; color:#0D1B2A; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
@@ -2820,11 +2834,12 @@ function goToBookingStep(stepNum) {
     if (!FlyvisOtaState.selectedFlightForBooking) return;
   } else if (stepNum === 3) {
     syncDomToModalTravelers();
+    if (window.FlyvisTraveler && !window.FlyvisTraveler.validate()) return;
 
     // STRICT VALIDATION FOR ALL TRAVELERS: NAMES, PASSPORT NUMBER, EXPIRY & BIO-PAGE SCAN ARE STRICTLY MANDATORY
     for (let i = 0; i < (FlyvisOtaState.modalTravelers || []).length; i++) {
       const pax = FlyvisOtaState.modalTravelers[i];
-      const paxLabel = pax.isLead ? "Lead Passenger" : `Traveler ${i + 1}`;
+      const paxLabel = pax.isLead ? "Lead Passenger" : `Traveller ${i + 1}`;
 
       if (!pax.firstName || !pax.lastName) {
         alert(`Please enter the ${paxLabel} First and Last Name before continuing.`);
@@ -2937,96 +2952,12 @@ function goPreviousBookingStep() {
 }
 
 function selectPaymentMethod(method) {
-  FlyvisOtaState.selectedPaymentMethod = method;
-
-  const upiTab = document.getElementById("pay-tab-upi");
-  const cardTab = document.getElementById("pay-tab-card");
-  const nbTab = document.getElementById("pay-tab-netbanking");
-
-  const upiPane = document.getElementById("pay-pane-upi");
-  const cardPane = document.getElementById("pay-pane-card");
-  const nbPane = document.getElementById("pay-pane-netbanking");
-
-  [upiTab, cardTab, nbTab].forEach(t => {
-    if (t) {
-      t.style.border = "1px solid #E2E8F0";
-      t.style.background = "#FAFAFA";
-      t.style.color = "#475569";
-    }
-  });
-
-  if (upiPane) upiPane.style.display = "none";
-  if (cardPane) cardPane.style.display = "none";
-  if (nbPane) nbPane.style.display = "none";
-
-  if (method === 'upi') {
-    if (upiTab) { upiTab.style.border = "2px solid #2E7D7E"; upiTab.style.background = "#F0FDFA"; upiTab.style.color = "#0F766E"; }
-    if (upiPane) upiPane.style.display = "block";
-  } else if (method === 'card') {
-    if (cardTab) { cardTab.style.border = "2px solid #2E7D7E"; cardTab.style.background = "#F0FDFA"; cardTab.style.color = "#0F766E"; }
-    if (cardPane) cardPane.style.display = "block";
-  } else if (method === 'netbanking') {
-    if (nbTab) { nbTab.style.border = "2px solid #2E7D7E"; nbTab.style.background = "#F0FDFA"; nbTab.style.color = "#0F766E"; }
-    if (nbPane) nbPane.style.display = "block";
-  }
+  return window.FlyvisPayment?.select(method);
 }
 
-function handleDirectPassportUpload(input) {
-  if (!input || !input.files || input.files.length === 0) return;
-  const file = input.files[0];
+function handleDirectPassportUpload(input) { return window.FlyvisTraveler?.upload(input,0); }
 
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const dataUrl = e.target.result;
-    const formattedSize = formatBytes(file.size);
-
-    FlyvisOtaState.uploadedPassportFile = {
-      fileName: file.name,
-      fileSize: formattedSize,
-      fileType: file.type || "application/pdf",
-      dataUrl: dataUrl
-    };
-
-    if (FlyvisOtaState.modalTravelers && FlyvisOtaState.modalTravelers[0]) {
-      FlyvisOtaState.modalTravelers[0].docAttachment = {
-        name: file.name,
-        size: formattedSize,
-        fileType: file.type || "application/pdf",
-        isVault: false,
-        dataUrl: dataUrl
-      };
-
-      const extracted = extractCleanPassportNumber(file.name);
-      if (extracted) {
-        FlyvisOtaState.modalTravelers[0].passportNumber = extracted;
-        const passEl = document.getElementById("pax-input-passport-0");
-        if (passEl) passEl.value = extracted;
-      }
-    }
-
-    const badge = document.getElementById("direct-passport-uploaded-badge");
-    const nameLabel = document.getElementById("direct-passport-filename");
-    if (badge && nameLabel) {
-      nameLabel.textContent = `${file.name} (${formattedSize}) • Attached & Verified`;
-      badge.style.display = "flex";
-    }
-
-    renderModalTravelerCards();
-  };
-  reader.readAsDataURL(file);
-}
-
-function removeDirectPassportUpload() {
-  FlyvisOtaState.uploadedPassportFile = null;
-  if (FlyvisOtaState.modalTravelers && FlyvisOtaState.modalTravelers[0]) {
-    FlyvisOtaState.modalTravelers[0].docAttachment = null;
-  }
-  const badge = document.getElementById("direct-passport-uploaded-badge");
-  if (badge) badge.style.display = "none";
-  const fileInput = document.getElementById("direct-passport-file-input");
-  if (fileInput) fileInput.value = "";
-  renderModalTravelerCards();
-}
+function removeDirectPassportUpload() { return window.FlyvisTraveler?.removeFile(0); }
 
 function formatBytes(bytes) {
   if (!bytes || bytes === 0) return "0 Bytes";
@@ -3076,43 +3007,7 @@ function extractCleanPassportNumber(str) {
   return "";
 }
 
-function previewPaxPassportDoc(index) {
-  const pax = FlyvisOtaState.modalTravelers && FlyvisOtaState.modalTravelers[index];
-  if (!pax || !pax.docAttachment) return;
-
-  const modal = document.getElementById("client-passport-preview-modal");
-  const title = document.getElementById("client-pv-title");
-  const sub = document.getElementById("client-pv-sub");
-  const body = document.getElementById("client-pv-body");
-
-  const doc = pax.docAttachment;
-  const pName = (pax.firstName || pax.lastName) ? `${pax.title || 'Mr'} ${pax.firstName} ${pax.lastName}`.trim() : `Traveler ${index + 1}`;
-
-  if (title) title.textContent = `Passport Bio-Page: ${doc.name}`;
-  if (sub) sub.textContent = `${pName} • ${doc.isVault ? 'Travel Vault Synced' : 'Directly Uploaded'} • ${doc.size || 'Verified'}`;
-
-  if (body) {
-    if (doc.dataUrl) {
-      if (doc.dataUrl.startsWith("data:image/") || (doc.name && doc.name.match(/\.(jpe?g|png|webp|gif)$/i))) {
-        body.innerHTML = `<img src="${doc.dataUrl}" alt="Passport Scan" style="max-width:100%; max-height:65vh; object-fit:contain; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);" />`;
-      } else {
-        body.innerHTML = `<iframe src="${doc.dataUrl}" style="width:100%; height:480px; border:none; border-radius:8px;"></iframe>`;
-      }
-    } else {
-      body.innerHTML = `
-        <div style="text-align:center; padding:30px 20px; color:#475569;">
-          <div style="width:50px; height:50px; border-radius:50%; background:#DCFCE7; color:#15803D; display:flex; align-items:center; justify-content:center; margin:0 auto 12px auto;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-          </div>
-          <div style="font-size:15px; font-weight:800; color:#0F172A;">Passport Verified & Attached</div>
-          <div style="font-size:12px; margin-top:4px; color:#64748B;">Document securely held in Flyvis Travel Vault • File: ${doc.name}</div>
-        </div>
-      `;
-    }
-  }
-
-  if (modal) modal.style.display = "flex";
-}
+function previewPaxPassportDoc(index) { return window.FlyvisTraveler?.preview(index); }
 
 function closePaxPassportPreview() {
   const modal = document.getElementById("client-passport-preview-modal");
@@ -3121,16 +3016,9 @@ function closePaxPassportPreview() {
 
 function initModalTravelerSection() {
   const user = (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.currentUser) || null;
-  const activeUid = user ? user.uid : 'current_user';
-  
-  let docs = [];
-  try {
-    let raw = localStorage.getItem('flyvis_wallet_docs_' + activeUid);
-    if (!raw && activeUid !== 'current_user') raw = localStorage.getItem('flyvis_wallet_docs_current_user');
-    if (raw) docs = JSON.parse(raw);
-  } catch (e) {}
 
-  const passportDoc = docs.find(d => d.category === 'passport') || null;
+  // The passport kept in the customer's wallet (js/fv-vault-store.js, 13 Nov 2026). Nothing is read from a shared slot.
+  const passportDoc = (window.FlyvoVault && window.FlyvoVault.passportDoc()) || null;
   FlyvisOtaState.vaultPassport = passportDoc;
 
   // Retrieve user identity and profile details
@@ -3151,9 +3039,8 @@ function initModalTravelerSection() {
   if (passportDoc) {
     // Intelligently extract clean passport number: NEVER use document title like "Primary Passport - Front Page"
     leadPassportNum = extractCleanPassportNumber(passportDoc.passportNumber) || 
-                      extractCleanPassportNumber(passportDoc.number) || 
-                      extractCleanPassportNumber(passportDoc.title) || 
-                      extractCleanPassportNumber(passportDoc.fileName) || "";
+                      extractCleanPassportNumber(passportDoc.number) ||
+                      extractCleanPassportNumber(passportDoc.title) || "";
     leadPassportExp = passportDoc.expiryDate || "";
   }
 
@@ -3166,35 +3053,41 @@ function initModalTravelerSection() {
     FlyvisOtaState.modalTravelers.push({
       id: 1,
       isLead: true,
+      ptype: "ADULT",
       title: "Mr",
-      firstName: leadFirst,
-      lastName: leadLast,
-      dob: "1995-04-12",
-      gender: "Male",
-      nationality: (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.nationality) || "India (IND)",
+      firstName: passportDoc?.travelerDetails?.firstName || leadFirst,
+      lastName: passportDoc?.travelerDetails?.lastName || leadLast,
+      dob: passportDoc?.travelerDetails?.dob || "",
+      gender: passportDoc?.travelerDetails?.gender || "",
+      nationality: passportDoc?.travelerDetails?.nationality || (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.nationality) || "",
       passportNumber: leadPassportNum,
       passportExpiry: leadPassportExp,
       docAttachment: passportDoc ? {
-        name: passportDoc.fileName || passportDoc.title || "Passport_BioPage.pdf",
-        size: passportDoc.fileSize || "180 KB",
+        name: passportDoc.fileName || passportDoc.title || "Passport",
+        size: passportDoc.fileSize || "",
         fileType: passportDoc.fileType || "pdf",
         isVault: true,
-        dataUrl: passportDoc.dataUrl || null
+        docId: passportDoc.id,
+        storagePath: passportDoc.storagePath || null,
+        dataUrl: null
       } : null,
       isVaultFilled: !!passportDoc
     });
 
-    // Additional co-travelers based on search count
+    // Additional co-travelers based on the party chosen in the search: adults first, then children, then infants
+    const party = (FlyvisOtaState.route && FlyvisOtaState.route.pax) || { adults: requestedPaxCount, children: 0, infants: 0 };
     for (let i = 2; i <= requestedPaxCount; i++) {
+      const ptype = i <= party.adults ? "ADULT" : i <= party.adults + party.children ? "CHILD" : (party.infants > 0 ? "INFANT" : "ADULT");
       FlyvisOtaState.modalTravelers.push({
         id: i,
         isLead: false,
-        title: "Mr",
+        ptype,
+        title: ptype === "ADULT" ? "Mr" : "Mstr",
         firstName: "",
         lastName: "",
         dob: "",
-        gender: "Male",
-        nationality: "India (IND)",
+        gender: "",
+        nationality: "",
         passportNumber: "",
         passportExpiry: "",
         docAttachment: null,
@@ -3212,10 +3105,10 @@ function initModalTravelerSection() {
   if (passportDoc) {
     if (vaultBanner) {
       vaultBanner.style.display = "flex";
-      if (vaultTitle) vaultTitle.textContent = `Travel Vault Synced: ${passportDoc.title || 'Passport on file'}`;
-      if (vaultDesc) vaultDesc.textContent = `Valid through ${passportDoc.expiryDate || 'N/A'} • Pre-filled for 1-click booking`;
+      if (vaultTitle) vaultTitle.textContent = 'Saved passport available';
+      if (vaultDesc) vaultDesc.textContent = 'Use saved details or upload a new copy.';
     }
-    if (vaultBtnText) vaultBtnText.textContent = "Re-sync from Vault";
+    if (vaultBtnText) vaultBtnText.textContent = "Use saved passport";
   } else {
     if (vaultBanner) vaultBanner.style.display = "none";
     if (vaultBtnText) vaultBtnText.textContent = "Auto-Fill from Vault";
@@ -3234,257 +3127,30 @@ function initModalTravelerSection() {
   renderModalTravelerCards();
 }
 
-function renderModalTravelerCards() {
-  const container = document.getElementById("modal-passengers-container");
-  if (!container) return;
+function renderModalTravelerCards() { return window.FlyvisTraveler?.renderCards(); }
 
-  const orig = FlyvisOtaState.route?.origCode || 'DEL';
-  const dest = FlyvisOtaState.route?.destCode || 'DXB';
-  const travelDate = FlyvisOtaState.route?.departureDate || '2026-10-28';
-  const isIntl = isInternationalRoute(orig, dest);
-
-  if (!FlyvisOtaState.modalTravelers || FlyvisOtaState.modalTravelers.length === 0) {
-    FlyvisOtaState.modalTravelers = [{
-      id: 1,
-      isLead: true,
-      title: "Mr",
-      firstName: "",
-      lastName: "",
-      dob: "",
-      gender: "Male",
-      nationality: "India (IND)",
-      passportNumber: "",
-      passportExpiry: "",
-      docAttachment: null,
-      isVaultFilled: false
-    }];
-  }
-
-  container.innerHTML = FlyvisOtaState.modalTravelers.map((pax, index) => {
-    const isLead = pax.isLead;
-    const displayName = (pax.firstName || pax.lastName)
-      ? `${pax.title || 'Mr'} ${pax.firstName || ''} ${pax.lastName || ''}`.trim()
-      : (isLead ? 'Lead Passenger' : `Co-Traveler ${index + 1}`);
-
-    const inadCheck = isIntl ? validatePassportValidity(pax.passportExpiry, travelDate) : null;
-
-    return `
-      <div class="modal-pax-card" id="modal-pax-card-${index}" style="border:1.5px solid ${isLead ? '#CCFBF1' : '#E2E8F0'}; border-radius:10px; background:${isLead ? '#F0FDFA' : '#FAFAFA'}; padding:14px; position:relative; box-shadow:0 1px 3px rgba(0,0,0,0.03);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="background:${isLead ? '#0D9488' : '#475569'}; color:#FFFFFF; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:12px; letter-spacing:0.3px; display:inline-flex; align-items:center; gap:4px;">
-              ${isLead 
-                ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Lead Traveler' 
-                : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Traveler ${index + 1}`}
-            </span>
-            <span id="pax-card-name-${index}" style="font-size:12.5px; font-weight:800; color:#0F172A;">
-              ${displayName}
-            </span>
-            ${pax.isVaultFilled ? '<span style="font-size:10px; font-weight:700; color:#059669; background:#DCFCE7; border:1px solid #BBF7D0; padding:1px 6px; border-radius:4px; display:inline-flex; align-items:center; gap:3px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Vault Synced</span>' : ''}
-          </div>
-          ${!isLead ? `
-            <button type="button" onclick="removeCoTravelerModalCard(${index})" style="background:#FEE2E2; border:1px solid #FECACA; color:#DC2626; font-size:11px; font-weight:700; cursor:pointer; padding:3px 8px; border-radius:6px; display:inline-flex; align-items:center; gap:3px;">
-              Remove
-            </button>
-          ` : ''}
-        </div>
-
-        <!-- Name Row -->
-        <div style="display:grid; grid-template-columns:80px 1fr 1fr; gap:8px; margin-bottom:8px;">
-          <div>
-            <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">TITLE *</label>
-            <select id="pax-input-title-${index}" onchange="syncModalPaxField(${index}, 'title', this.value)" style="width:100%; box-sizing:border-box; padding:6px 6px; font-size:12px; border-radius:6px; border:1px solid #CBD5E1; background:#FFF; font-weight:600;">
-              <option value="Mr" ${pax.title === 'Mr' ? 'selected' : ''}>Mr</option>
-              <option value="Ms" ${pax.title === 'Ms' ? 'selected' : ''}>Ms</option>
-              <option value="Mrs" ${pax.title === 'Mrs' ? 'selected' : ''}>Mrs</option>
-              <option value="Dr" ${pax.title === 'Dr' ? 'selected' : ''}>Dr</option>
-              <option value="Mstr" ${pax.title === 'Mstr' ? 'selected' : ''}>Mstr</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">FIRST &amp; MIDDLE NAME *</label>
-            <input type="text" id="pax-input-fname-${index}" oninput="syncModalPaxField(${index}, 'firstName', this.value)" value="${pax.firstName || ''}" placeholder="As shown on Passport / ID" style="width:100%; box-sizing:border-box; padding:6px 8px; font-size:12px; border-radius:6px; border:1px solid #CBD5E1; background:#FFF; font-weight:600;" required />
-          </div>
-          <div>
-            <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">LAST NAME / SURNAME *</label>
-            <input type="text" id="pax-input-lname-${index}" oninput="syncModalPaxField(${index}, 'lastName', this.value)" value="${pax.lastName || ''}" placeholder="As shown on Passport / ID" style="width:100%; box-sizing:border-box; padding:6px 8px; font-size:12px; border-radius:6px; border:1px solid #CBD5E1; background:#FFF; font-weight:600;" required />
-          </div>
-        </div>
-
-        <!-- Demographics Row -->
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:8px;">
-          <div>
-            <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">DATE OF BIRTH</label>
-            <input type="date" id="pax-input-dob-${index}" onchange="syncModalPaxField(${index}, 'dob', this.value)" value="${pax.dob || ''}" style="width:100%; box-sizing:border-box; padding:5px 6px; font-size:11.5px; border-radius:6px; border:1px solid #CBD5E1; background:#FFF;" />
-          </div>
-          <div>
-            <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">GENDER</label>
-            <select id="pax-input-gender-${index}" onchange="syncModalPaxField(${index}, 'gender', this.value)" style="width:100%; box-sizing:border-box; padding:6px 6px; font-size:11.5px; border-radius:6px; border:1px solid #CBD5E1; background:#FFF;">
-              <option value="Male" ${pax.gender === 'Male' ? 'selected' : ''}>Male</option>
-              <option value="Female" ${pax.gender === 'Female' ? 'selected' : ''}>Female</option>
-              <option value="Other" ${pax.gender === 'Other' ? 'selected' : ''}>Other</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:10px; font-weight:700; color:#475569; display:block; margin-bottom:2px;">NATIONALITY</label>
-            <input type="text" id="pax-input-nat-${index}" oninput="syncModalPaxField(${index}, 'nationality', this.value)" value="${pax.nationality || 'India (IND)'}" placeholder="e.g. India (IND)" style="width:100%; box-sizing:border-box; padding:6px 6px; font-size:11.5px; border-radius:6px; border:1px solid #CBD5E1; background:#FFF;" />
-          </div>
-        </div>
-
-        <!-- Passport / ID Row (MANDATORY) -->
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div>
-            <label style="font-size:10px; font-weight:800; color:#0F172A; display:flex; align-items:center; gap:4px; margin-bottom:2px;">
-              <span>PASSPORT NUMBER *</span>
-              <span style="font-size:9px; color:#DC2626; font-weight:700; background:#FEE2E2; padding:1px 4px; border-radius:3px;">REQUIRED</span>
-            </label>
-            <input type="text" id="pax-input-passport-${index}" oninput="syncModalPaxField(${index}, 'passportNumber', this.value)" value="${pax.passportNumber || ''}" placeholder="e.g. A1234567 *" style="width:100%; box-sizing:border-box; padding:6px 8px; font-size:12px; border-radius:6px; border:1.5px solid ${pax.passportNumber ? '#CBD5E1' : '#FDA4AF'}; background:#FFF; text-transform:uppercase; font-family:monospace; font-weight:700;" required />
-          </div>
-          <div>
-            <label style="font-size:10px; font-weight:800; color:#0F172A; display:flex; align-items:center; gap:4px; margin-bottom:2px;">
-              <span>PASSPORT EXPIRY DATE *</span>
-              <span style="font-size:9px; color:#DC2626; font-weight:700; background:#FEE2E2; padding:1px 4px; border-radius:3px;">REQUIRED</span>
-            </label>
-            <input type="date" id="pax-input-expiry-${index}" onchange="syncModalPaxField(${index}, 'passportExpiry', this.value)" value="${pax.passportExpiry || ''}" style="width:100%; box-sizing:border-box; padding:5px 6px; font-size:11.5px; border-radius:6px; border:1.5px solid ${pax.passportExpiry ? '#CBD5E1' : '#FDA4AF'}; background:#FFF;" required />
-          </div>
-        </div>
-
-        <!-- Real-Time INAD / Document Validity Banner -->
-        <div id="pax-inad-box-${index}">
-          ${!isIntl ? `
-            <div style="margin-top:6px; padding:6px 10px; background:#F0FDFA; border:1px solid #99F6E4; border-radius:6px; font-size:11px; color:#0F766E; font-weight:600; display:flex; align-items:center; gap:6px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2" ry="2"/><line x1="7" y1="8" x2="11" y2="8"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="14" y2="16"/></svg>
-              <span>Domestic Route: Aadhaar, Voter ID, or Driving License accepted at boarding gate.</span>
-            </div>
-          ` : (inadCheck && inadCheck.isValid ? `
-            <div style="margin-top:6px; padding:5px 8px; background:#F0FDF4; border:1px solid #BBF7D0; border-radius:6px; font-size:11px; color:#166534; display:flex; align-items:center; gap:6px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-              <span><strong>6-Month Validity Verified:</strong> Passport valid through ${inadCheck.expiryDateFormatted} (INAD Clear for ${dest}).</span>
-            </div>
-          ` : (inadCheck && (inadCheck.status === 'INAD_RISK' || inadCheck.status === 'EXPIRED') ? `
-            <div style="margin-top:6px; padding:7px 10px; background:#FFF1F2; border:1.5px solid #FECDD3; border-radius:6px; font-size:11px; color:#9F1239; line-height:1.4; display:flex; align-items:flex-start; gap:6px;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E11D48" stroke-width="2.5" style="flex-shrink:0; margin-top:1px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              <div><strong>INAD Boarding Refusal Risk:</strong> ${inadCheck.warning}</div>
-            </div>
-          ` : `
-            <div style="margin-top:6px; padding:5px 8px; background:#FFFBEB; border:1px solid #FDE68A; border-radius:6px; font-size:11px; color:#92400E; display:flex; align-items:center; gap:6px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-              <span>International flight: Passport must be valid until at least ${inadCheck ? inadCheck.requiredExpiryFormatted : '6 months beyond travel'}.</span>
-            </div>
-          `))}
-        </div>
-
-        <!-- Mandatory Passport Bio-Page Requirement Container -->
-        <div style="margin-top:10px; border-top:1px solid #E2E8F0; padding-top:10px;">
-          <input type="file" id="pax-file-input-${index}" style="display:none;" onchange="handleModalPaxFileUpload(this, ${index})" accept="image/*,application/pdf" />
-
-          ${pax.docAttachment ? `
-            <div style="background:#F0FDF4; border:1.5px solid #86EFAC; border-radius:8px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div style="display:flex; align-items:center; gap:10px;">
-                <div style="width:32px; height:32px; border-radius:6px; background:#DCFCE7; color:#166534; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                </div>
-                <div>
-                  <div style="font-size:12px; font-weight:800; color:#166534; display:flex; align-items:center; gap:6px;">
-                    <span>Passport Bio-Page Attached</span>
-                    <span style="font-size:9.5px; font-weight:800; background:#DCFCE7; color:#15803D; padding:1px 6px; border-radius:4px; border:1px solid #BBF7D0;">VERIFIED</span>
-                  </div>
-                  <div style="font-size:11px; color:#15803D; margin-top:2px;">
-                    <strong>${escapeHtml(pax.docAttachment.name)}</strong> (${pax.docAttachment.size || 'Ready'}) • ${pax.docAttachment.isVault ? 'Travel Vault Synced' : 'Directly Uploaded'}
-                  </div>
-                </div>
-              </div>
-
-              <div style="display:flex; align-items:center; gap:6px;">
-                <button type="button" onclick="previewPaxPassportDoc(${index})" style="font-size:11px; font-weight:700; color:#0F766E; background:#FFFFFF; border:1px solid #99F6E4; padding:5px 10px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  Preview
-                </button>
-                <button type="button" onclick="document.getElementById('pax-file-input-${index}').click()" style="font-size:11px; font-weight:700; color:#475569; background:#F8FAFC; border:1px solid #CBD5E1; padding:5px 10px; border-radius:6px; cursor:pointer;">
-                  Replace
-                </button>
-                <button type="button" onclick="removeModalPaxFile(${index})" style="font-size:11px; font-weight:700; color:#DC2626; background:#FEE2E2; border:1px solid #FECACA; padding:5px 8px; border-radius:6px; cursor:pointer;">
-                  Remove
-                </button>
-              </div>
-            </div>
-          ` : `
-            <div style="background:#FFF1F2; border:1.5px dashed #FDA4AF; border-radius:8px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-              <div style="display:flex; align-items:flex-start; gap:10px;">
-                <div style="width:32px; height:32px; border-radius:6px; background:#FFE4E6; color:#E11D48; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                </div>
-                <div>
-                  <div style="font-size:12.5px; font-weight:800; color:#9F1239; display:flex; align-items:center; gap:6px;">
-                    <span>Passport Bio-Page Scan (Mandatory) *</span>
-                    <span style="font-size:9.5px; font-weight:800; background:#FFE4E6; color:#BE123C; padding:1px 6px; border-radius:4px;">REQUIRED</span>
-                  </div>
-                  <div style="font-size:11px; color:#BE123C; margin-top:2px; max-width:480px; line-height:1.4;">
-                    Airline and immigration security clearance require an official passport bio-page scan (PDF, JPG, or PNG) for ticket issuance.
-                  </div>
-                </div>
-              </div>
-
-              <button type="button" onclick="document.getElementById('pax-file-input-${index}').click()" style="background:#E11D48; color:#FFFFFF; border:none; padding:7px 14px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 1px 3px rgba(225,29,72,0.3);">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <span>Upload Passport Scan *</span>
-              </button>
-            </div>
-          `}
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-function syncModalPaxField(index, field, value) {
-  if (!FlyvisOtaState.modalTravelers || !FlyvisOtaState.modalTravelers[index]) return;
-  FlyvisOtaState.modalTravelers[index][field] = value;
-
-  if (field === 'firstName' || field === 'lastName' || field === 'title') {
-    const pax = FlyvisOtaState.modalTravelers[index];
-    const nameLabel = document.getElementById(`pax-card-name-${index}`);
-    if (nameLabel) {
-      const displayName = (pax.firstName || pax.lastName)
-        ? `${pax.title || 'Mr'} ${pax.firstName || ''} ${pax.lastName || ''}`.trim()
-        : (pax.isLead ? 'Lead Passenger' : `Companion ${index + 1}`);
-      nameLabel.textContent = displayName;
-    }
-  }
-
-  if (field === 'passportExpiry') {
-    const orig = FlyvisOtaState.route?.origCode || 'DEL';
-    const dest = FlyvisOtaState.route?.destCode || 'DXB';
-    const travelDate = FlyvisOtaState.route?.departureDate || '2026-10-28';
-    const isIntl = isInternationalRoute(orig, dest);
-    const box = document.getElementById(`pax-inad-box-${index}`);
-    if (box && isIntl) {
-      const check = validatePassportValidity(value, travelDate);
-      if (check.isValid) {
-        box.innerHTML = `<div style="margin-top:6px; padding:5px 8px; background:#F0FDF4; border:1px solid #BBF7D0; border-radius:6px; font-size:11px; color:#166534; display:flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <span><strong>6-Month Validity Verified:</strong> Passport valid through ${check.expiryDateFormatted} (INAD Clear for ${dest}).</span></div>`;
-      } else if (check.status === 'INAD_RISK' || check.status === 'EXPIRED') {
-        box.innerHTML = `<div style="margin-top:6px; padding:7px 10px; background:#FFF1F2; border:1.5px solid #FECDD3; border-radius:6px; font-size:11px; color:#9F1239; line-height:1.4; display:flex; align-items:flex-start; gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E11D48" stroke-width="2.5" style="flex-shrink:0; margin-top:1px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <div><strong>INAD Boarding Refusal Risk:</strong> ${check.warning}</div></div>`;
-      } else {
-        box.innerHTML = `<div style="margin-top:6px; padding:5px 8px; background:#FFFBEB; border:1px solid #FDE68A; border-radius:6px; font-size:11px; color:#92400E; display:flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg> <span>International flight: Passport must be valid until at least 6 months beyond travel date.</span></div>`;
-      }
-    }
-  }
-}
+function syncModalPaxField(index,field,value) { return window.FlyvisTraveler?.syncField(index,field,value); }
 
 function addNewCoTravelerModalCard() {
   if (!FlyvisOtaState.modalTravelers) FlyvisOtaState.modalTravelers = [];
   syncDomToModalTravelers();
 
+  const nowParty = window.FlyvisPax.current();
+  if (nowParty.adults + nowParty.children >= 9) {
+    alert("A booking can have at most 9 travellers who need a seat (adults and children). Infants are added in the search.");
+    return;
+  }
   const nextIdx = FlyvisOtaState.modalTravelers.length;
   FlyvisOtaState.modalTravelers.push({
     id: nextIdx + 1,
     isLead: false,
+    ptype: "ADULT",
     title: "Mr",
     firstName: "",
     lastName: "",
     dob: "",
-    gender: "Male",
-    nationality: "India (IND)",
+    gender: "",
+    nationality: "",
     passportNumber: "",
     passportExpiry: "",
     docAttachment: null,
@@ -3503,6 +3169,12 @@ function addNewCoTravelerModalCard() {
 
 function removeCoTravelerModalCard(index) {
   if (!FlyvisOtaState.modalTravelers || FlyvisOtaState.modalTravelers.length <= 1) return;
+  const removed = FlyvisOtaState.modalTravelers[index];
+  const before = window.FlyvisPax.current();
+  if (removed && (removed.ptype || "ADULT") === "ADULT" && before.infants > before.adults - 1) {
+    alert("Each infant needs an adult. Remove an infant before removing an adult.");
+    return;
+  }
   syncDomToModalTravelers();
 
   FlyvisOtaState.modalTravelers.splice(index, 1);
@@ -3521,117 +3193,11 @@ function removeCoTravelerModalCard(index) {
   recalculateModalTotals();
 }
 
-function toggleTravelerVaultFill() {
-  const user = (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.currentUser) || null;
-  const activeUid = user ? user.uid : 'current_user';
-  
-  let docs = [];
-  try {
-    let raw = localStorage.getItem('flyvis_wallet_docs_' + activeUid);
-    if (!raw && activeUid !== 'current_user') raw = localStorage.getItem('flyvis_wallet_docs_current_user');
-    if (raw) docs = JSON.parse(raw);
-  } catch (e) {}
+function toggleTravelerVaultFill() { return window.FlyvisTraveler?.restoreVault(); }
 
-  const passportDoc = docs.find(d => d.category === 'passport') || null;
-  const profileName = (user && user.displayName) || (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.name) || "";
-  const userPhone = (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.phone) || (user && user.phoneNumber) || "";
-  const userEmail = (user && user.email) || (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.email) || "";
+function handleModalPaxFileUpload(input,index) { return window.FlyvisTraveler?.upload(input,index); }
 
-  if (!passportDoc && !profileName) {
-    alert("No passport or traveler profile found in your Travel Vault yet. You can enter details manually below or upload your passport directly.");
-    return;
-  }
-
-  if (!FlyvisOtaState.modalTravelers || FlyvisOtaState.modalTravelers.length === 0) {
-    FlyvisOtaState.modalTravelers = [{ isLead: true }];
-  }
-
-  const lead = FlyvisOtaState.modalTravelers[0];
-  if (profileName) {
-    const parts = profileName.trim().split(/\s+/);
-    lead.firstName = parts[0] || "";
-    lead.lastName = parts.slice(1).join(" ") || "";
-  }
-  if (passportDoc) {
-    lead.passportNumber = passportDoc.title ? passportDoc.title.replace(/^Passport\s*[-–:]*\s*/i, '').trim() : "";
-    lead.passportExpiry = passportDoc.expiryDate || "";
-    lead.docAttachment = { name: passportDoc.fileName || passportDoc.title, isVault: true, dataUrl: passportDoc.dataUrl };
-    lead.isVaultFilled = true;
-  }
-
-  const phoneEl = document.getElementById("modal-contact-phone");
-  const emailEl = document.getElementById("modal-contact-email");
-  if (phoneEl && userPhone) phoneEl.value = userPhone;
-  if (emailEl && userEmail) emailEl.value = userEmail;
-
-  const vaultBanner = document.getElementById("modal-vault-sync-banner");
-  const vaultTitle = document.getElementById("modal-vault-sync-title");
-  const vaultDesc = document.getElementById("modal-vault-sync-desc");
-  if (passportDoc && vaultBanner) {
-    vaultBanner.style.display = "flex";
-    if (vaultTitle) vaultTitle.textContent = `Travel Vault Synced: ${passportDoc.title || 'Passport on file'}`;
-    if (vaultDesc) vaultDesc.textContent = `Valid through ${passportDoc.expiryDate || 'N/A'} • Pre-filled for 1-click booking`;
-  }
-
-  renderModalTravelerCards();
-}
-
-function handleModalPaxFileUpload(input, index) {
-  if (!input || !input.files || !input.files[0]) return;
-  const file = input.files[0];
-  const reader = new FileReader();
-
-  reader.onload = function(e) {
-    if (!FlyvisOtaState.modalTravelers || !FlyvisOtaState.modalTravelers[index]) return;
-    const formattedSize = (file.size / 1024).toFixed(1) + ' KB';
-    FlyvisOtaState.modalTravelers[index].docAttachment = {
-      name: file.name,
-      size: formattedSize,
-      fileType: file.type || 'application/pdf',
-      dataUrl: e.target.result,
-      isVault: false
-    };
-
-    if (index === 0) {
-      FlyvisOtaState.uploadedPassportFile = {
-        fileName: file.name,
-        fileSize: formattedSize,
-        fileType: file.type || 'application/pdf',
-        dataUrl: e.target.result
-      };
-      const badge = document.getElementById("direct-passport-uploaded-badge");
-      const nameLabel = document.getElementById("direct-passport-filename");
-      if (badge && nameLabel) {
-        nameLabel.textContent = `${file.name} (${formattedSize}) • Attached & Verified`;
-        badge.style.display = "flex";
-      }
-    }
-
-    const extracted = extractCleanPassportNumber(file.name);
-    if (extracted) {
-      FlyvisOtaState.modalTravelers[index].passportNumber = extracted;
-      const passEl = document.getElementById(`pax-input-passport-${index}`);
-      if (passEl) passEl.value = extracted;
-    }
-
-    renderModalTravelerCards();
-  };
-
-  reader.readAsDataURL(file);
-}
-
-function removeModalPaxFile(index) {
-  if (!FlyvisOtaState.modalTravelers || !FlyvisOtaState.modalTravelers[index]) return;
-  FlyvisOtaState.modalTravelers[index].docAttachment = null;
-  if (index === 0) {
-    FlyvisOtaState.uploadedPassportFile = null;
-    const badge = document.getElementById("direct-passport-uploaded-badge");
-    if (badge) badge.style.display = "none";
-    const fileInput = document.getElementById("direct-passport-file-input");
-    if (fileInput) fileInput.value = "";
-  }
-  renderModalTravelerCards();
-}
+function removeModalPaxFile(index) { return window.FlyvisTraveler?.removeFile(index); }
 
 function handleAncillaryToggle(chk) {
   if (!FlyvisOtaState.selectedAncillaries) FlyvisOtaState.selectedAncillaries = [];
@@ -3937,7 +3503,7 @@ function renderSeatGrid(seatMapData, container) {
       if (avail === 'OCCUPIED' || avail === 'BLOCKED') {
         bg = '#E2E8F0'; border = '#CBD5E1'; cursor = 'not-allowed'; title = 'Occupied';
       } else if (seatNum === _selectedSeatNum) {
-        bg = '#FBBF24'; border = '#F59E0B'; cursor = 'pointer'; title = `Selected: ${seatNum}`;
+        bg = '#ffe38f'; border = '#F59E0B'; cursor = 'pointer'; title = `Selected: ${seatNum}`;
       } else if (isExitSeat) {
         bg = '#BFDBFE'; border = '#60A5FA'; cursor = 'pointer'; title = `${seatNum} — Exit Row / Extra Legroom${seatPrice > 0 ? ' (+₹'+seatPrice+')' : ''}`;
       } else if (isBulkhead) {
@@ -4070,20 +3636,17 @@ function recalculateModalTotals() {
 
   const fin = computeFlightFintechPrice(flight.basePrice);
   const baseFare = fin.grossPrice;
-  const cardDiscount = fin.cardDiscount;
   const pointsDiscount = FlyvisOtaState.pointsBurn.cashValue || 0;
   const ancTotal = (FlyvisOtaState.selectedAncillaries || []).reduce((sum, a) => sum + (a.price || 0), 0);
 
-  const finalTotal = Math.max(0, baseFare - cardDiscount - pointsDiscount + ancTotal);
+  const finalTotal = Math.max(0, baseFare - pointsDiscount + ancTotal);
 
   const elBase = document.getElementById("modal-base-fare");
-  const elCard = document.getElementById("modal-card-discount");
   const elPts = document.getElementById("modal-points-discount");
   const elTotal = document.getElementById("modal-final-total");
   const payBtnText = document.getElementById("btn-pay-text");
 
   if (elBase) elBase.textContent = `₹${baseFare.toLocaleString('en-IN')}`;
-  if (elCard) elCard.textContent = `- ₹${cardDiscount.toLocaleString('en-IN')}${fin.bestCardName ? ` (${fin.bestCardName})` : ''}`;
   if (elPts) elPts.textContent = `- ₹${pointsDiscount.toLocaleString('en-IN')}`;
   if (elTotal) elTotal.textContent = `₹${finalTotal.toLocaleString('en-IN')}`;
   if (payBtnText) payBtnText.textContent = `Pay ₹${finalTotal.toLocaleString('en-IN')} & Confirm Booking`;
@@ -4094,13 +3657,25 @@ function closeBookingModal() {
   if (modal) modal.style.display = "none";
 }
 
-// ===== Post-Booking Ancillary Request Engine (Routes to Ancillary Manual Queue) =====
+function newBookingReference() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(10);
+  (window.crypto || window.msCrypto).getRandomValues(bytes);
+  return Array.from(bytes, b => chars[b % chars.length]).join("");
+}
+
+// ===== Post-booking add-on request =====
+// Not opened from any page as of 2026-11-03. It never invents booking details: without a real booking
+// reference it does nothing, and it doesn't claim a request was sent to the team (nothing is sent yet).
 let activePostBookingRef = null;
+let activePostBookingRoute = "";
 
 function openPostBookingAncModal(bookingId, routeStr) {
-  activePostBookingRef = bookingId || "BKNG-7138781";
+  if (!bookingId) return;
+  activePostBookingRef = bookingId;
+  activePostBookingRoute = routeStr || "";
   const sub = document.getElementById("post-anc-booking-subtitle");
-  if (sub) sub.textContent = `Booking: ${activePostBookingRef} • ${routeStr || 'DEL → COK'}`;
+  if (sub) sub.textContent = `Booking: ${activePostBookingRef}${activePostBookingRoute ? ' • ' + activePostBookingRoute : ''}`;
   
   const m = document.getElementById("ota-post-booking-ancillary-modal");
   if (m) m.style.display = "flex";
@@ -4112,6 +3687,10 @@ function closePostBookingAncModal() {
 }
 
 function submitPostBookingAncillaryRequest() {
+  if (!activePostBookingRef) {
+    alert("We couldn't find the booking for this request. Please open it again from My Flights.");
+    return;
+  }
   const selectedBoxes = document.querySelectorAll('input[name="post_anc_item"]:checked');
   if (selectedBoxes.length === 0) {
     alert("Please select at least one ancillary service to request.");
@@ -4130,18 +3709,18 @@ function submitPostBookingAncillaryRequest() {
 
   const notes = document.getElementById("post-anc-notes")?.value || "Customer requested post-booking add-on";
   const user = (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.currentUser) || null;
-  const travelerName = (user && user.displayName) || (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.name) || "Primary Traveler";
-  const userPhone = (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.phone) || "+91 98112 34567";
+  const travelerName = (user && user.displayName) || (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.name) || "Primary Traveller";
+  const userPhone = (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.userProfile && FlyvisAuthState.userProfile.phone) || "";
 
   const randomSuffix = Math.floor(10 + Math.random() * 89);
-  const ancRef = `${activePostBookingRef || 'BKNG-1075025'}-${randomSuffix}`;
+  const ancRef = `${activePostBookingRef}-${randomSuffix}`;
   const now = new Date();
   const slaDeadline = new Date(now.getTime() + 30 * 60 * 1000).toISOString();
 
   const newOrder = {
     id: Date.now(),
     ancillaryRef: ancRef,
-    bookingRef: activePostBookingRef || "BKNG-1075025",
+    bookingRef: activePostBookingRef,
     provider: "AMGS",
     status: "AWAITING_MANUAL_REVIEW",
     routingReason: "not_supported",
@@ -4155,10 +3734,10 @@ function submitPostBookingAncillaryRequest() {
     payable: null,
     customer: travelerName,
     phone: userPhone,
-    email: (user && user.email) || "traveler@flyvis.com",
-    route: "DEL → DXB",
-    airline: "Airline Direct / GDS",
-    pnr: "PNR-" + Math.floor(100000 + Math.random() * 900000),
+    email: (user && user.email) || "",
+    route: activePostBookingRoute,
+    airline: "",
+    pnr: "",   // the team adds the real PNR; never invented here
     notes: notes,
     items: items
   };
@@ -4172,7 +3751,7 @@ function submitPostBookingAncillaryRequest() {
   } catch (e) {}
 
   closePostBookingAncModal();
-  alert(`Ancillary Request Submitted!\nReference: ${ancRef}\nYour request has been routed to the Flyvis Flight Operations Desk (Ancillary Manual Queue). Our ticketing desk will confirm pricing with the airline within 30 minutes!`);
+  alert(`Request noted (reference ${ancRef}). To make sure the team sees it, please also send this reference and the services you want through Contact.`);
 }
 
 function executeNativeBooking() {
@@ -4181,15 +3760,10 @@ function executeNativeBooking() {
 
   syncDomToModalTravelers();
 
-  const user = (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.currentUser) || null;
-  const activeUid = user ? user.uid : 'current_user';
-  
-  let docs = [];
-  try {
-    let raw = localStorage.getItem('flyvis_wallet_docs_' + activeUid);
-    if (!raw && activeUid !== 'current_user') raw = localStorage.getItem('flyvis_wallet_docs_current_user');
-    if (raw) docs = JSON.parse(raw);
-  } catch (e) {}
+  // Never create a booking without an account (it would only live in this browser).
+  if (!flyvoSignedInUser()) { flyvoAskSignIn(() => executeNativeBooking()); return; }
+  const user = flyvoSignedInUser();
+  const vaultPass = (window.FlyvoVault && window.FlyvoVault.passportDoc()) || null;
 
   const leadPax = (FlyvisOtaState.modalTravelers && FlyvisOtaState.modalTravelers[0]) || null;
   if (!leadPax || (!leadPax.firstName && !leadPax.lastName)) {
@@ -4205,34 +3779,8 @@ function executeNativeBooking() {
   const chkSaveVault = document.getElementById("modal-chk-save-vault");
   if (chkSaveVault && chkSaveVault.checked) {
     try {
-      if (leadPax.passportNumber || leadPax.docAttachment) {
-        let pDoc = docs.find(d => d.category === 'passport');
-        const passNum = leadPax.passportNumber || (leadPax.docAttachment ? leadPax.docAttachment.name.replace(/\.[^/.]+$/, "") : "Passport");
-        if (!pDoc) {
-          pDoc = {
-            id: 'doc_' + Date.now(),
-            uid: activeUid,
-            category: 'passport',
-            title: passNum,
-            expiryDate: leadPax.passportExpiry || '',
-            fileName: leadPax.docAttachment ? leadPax.docAttachment.name : `Passport_${passNum}.pdf`,
-            fileSize: leadPax.docAttachment ? leadPax.docAttachment.size : '120 KB',
-            fileType: 'pdf',
-            dataUrl: leadPax.docAttachment ? leadPax.docAttachment.dataUrl : '',
-            createdAt: new Date().toISOString()
-          };
-          docs.unshift(pDoc);
-        } else {
-          pDoc.title = passNum;
-          if (leadPax.passportExpiry) pDoc.expiryDate = leadPax.passportExpiry;
-          if (leadPax.docAttachment && leadPax.docAttachment.dataUrl) {
-            pDoc.dataUrl = leadPax.docAttachment.dataUrl;
-            pDoc.fileName = leadPax.docAttachment.name;
-          }
-        }
-        localStorage.setItem('flyvis_wallet_docs_' + activeUid, JSON.stringify(docs));
-        localStorage.setItem('flyvis_wallet_docs_current_user', JSON.stringify(docs));
-      }
+      // The passport copy and details go to the customer's account (never to this device's storage).
+      if (window.FlyvoVault) window.FlyvoVault.saveFromBooking(leadPax);
 
       if (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.userProfile) {
         if (contactPhone) FlyvisAuthState.userProfile.phone = contactPhone;
@@ -4256,22 +3804,22 @@ function executeNativeBooking() {
 
   FlyvisOtaState.modalTravelers.forEach((pax, idx) => {
     const isLead = (idx === 0);
-    const fullName = `${pax.title || 'Mr'} ${pax.firstName || 'Traveler'} ${pax.lastName || (isLead ? 'Lead' : (idx + 1))}`.trim();
-    const pNum = pax.passportNumber || (isLead && docs.find(d => d.category === 'passport')?.title) || "On File";
-    const pExp = pax.passportExpiry || (isLead && docs.find(d => d.category === 'passport')?.expiryDate) || "";
+    const fullName = `${pax.title || 'Mr'} ${pax.firstName || 'Traveller'} ${pax.lastName || (isLead ? 'Lead' : (idx + 1))}`.trim();
+    const pNum = pax.passportNumber || (isLead && vaultPass && vaultPass.passportNumber) || "On File";
+    const pExp = pax.passportExpiry || (isLead && vaultPass && vaultPass.expiryDate) || "";
 
     passengerList.push({
       id: `pax_${idx + 1}`,
-      type: "ADULT",
+      type: pax.ptype === "CHILD" ? "CHILD" : pax.ptype === "INFANT" ? "INFANT" : "ADULT",
       title: pax.title || "Mr",
       name: fullName,
-      firstName: pax.firstName || `Traveler ${idx + 1}`,
+      firstName: pax.firstName || `Traveller ${idx + 1}`,
       lastName: pax.lastName || (isLead ? "Lead" : "Guest"),
       passportNumber: pNum,
       passportExpiry: pExp,
-      nationality: pax.nationality || "India (IND)",
-      dob: pax.dob || "1995-04-12",
-      gender: pax.gender || "Male",
+      nationality: pax.nationality || "",
+      dob: pax.dob || "",
+      gender: pax.gender || "",
       isLead: isLead,
       seat: "Auto Web Check-in (Window/Aisle preferred)"
     });
@@ -4284,58 +3832,52 @@ function executeNativeBooking() {
         title: `Passport - ${pNum}`,
         number: pNum,
         expiry: pExp,
-        issuingCountry: pax.nationality || "India",
+        issuingCountry: pax.nationality || "",
         source: pax.docAttachment ? (pax.docAttachment.isVault ? "Travel Vault Synced" : "Directly Uploaded") : "Travel Vault Synced",
         fileName: pax.docAttachment ? pax.docAttachment.name : `Passport_${pNum}.pdf`,
         fileData: pax.docAttachment ? pax.docAttachment.dataUrl : null,
-        status: "Verified",
+        vaultDocId: (pax.docAttachment && (pax.docAttachment.vaultDocId || pax.docAttachment.docId)) || null,
+        status: "Attached",
         uploadedAt: nowIso
       });
     }
   });
 
-  const fin = computeFlightFintechPrice(flight.basePrice);
-  const pointsDiscount = FlyvisOtaState.pointsBurn.cashValue || 0;
-  const ancTotal = (FlyvisOtaState.selectedAncillaries || []).reduce((sum, a) => sum + (a.price || 0), 0);
-  const finalTotal = Math.max(0, fin.grossPrice - fin.cardDiscount - pointsDiscount + ancTotal);
+  // Same total the payment page showed: fare x travellers + extras + Smart Booking fee (no credits spent yet).
+  const totals = flyvoCheckoutTotals();
+  if (!totals) { alert("We couldn't work out the price for this flight. Please choose the flight again."); return; }
+  const ancTotal = totals.ancTotal;
+  const finalTotal = totals.total;
 
-  const airlinePrefix = flight.name.toLowerCase().includes("indigo") ? "6E"
-    : flight.name.toLowerCase().includes("air india") ? "AI"
-    : flight.name.toLowerCase().includes("emirates") ? "EK"
-    : flight.name.toLowerCase().includes("qatar") ? "QR"
-    : flight.name.toLowerCase().includes("etihad") ? "EY"
-    : flight.name.toLowerCase().includes("vistara") ? "UK"
-    : flight.name.toLowerCase().includes("spicejet") ? "SG"
-    : "FV";
+  // No PNR is created here: the real one is entered by the team once the airline ticket is bought.
+  // Booking reference: 10 random letters/digits from the browser's secure generator, so two customers
+  // can't get the same reference (Firestore refuses a second booking with an existing id).
+  const bookingId = "BKNG-" + newBookingReference();
 
-  const pnrChars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let generatedPnrSuffix = "";
-  for (let c = 0; c < 5; c++) {
-    generatedPnrSuffix += pnrChars.charAt(Math.floor(Math.random() * pnrChars.length));
-  }
-  const confirmedPnr = `${airlinePrefix}-${generatedPnrSuffix}`;
-  const bookingId = "BKNG-" + Math.floor(1000000 + Math.random() * 9000000);
-
-  const indianHubs = ["DEL", "BOM", "BLR", "MAA", "HYD", "CCU", "COK", "CNN", "CCJ", "TRV", "AMD", "GOI", "GOX", "PNQ", "JAI", "LKO", "SXR", "IXC", "PAT", "GAU", "BBI", "VNS", "IXB", "IXR", "IDR"];
-  const isDomestic = indianHubs.includes(FlyvisOtaState.route.origCode) && indianHubs.includes(FlyvisOtaState.route.destCode);
+  const isDomestic = totals.eligibility.isDomestic;   // same airport list as the Smart Booking rules
 
   const selectedMethod = FlyvisOtaState.selectedPaymentMethod || "upi";
   const paymentMethodLabel = selectedMethod === "card" ? "Credit / Debit Card" : (selectedMethod === "netbanking" ? "Net Banking" : "UPI Instant Clearance");
 
   const bookingPayload = {
     id: bookingId,
+    userId: (user && user.uid) || null,
     bookingId: bookingId,
     supplierSearch: "Google Flights",
-    supplierIssued: "Flyvis",
+    supplierIssued: "Flyvo",
     source: "WEB",
-    pnr: confirmedPnr,
+    // No PNR yet: the customer has secured today's fare and Flyvo books the ticket at the best moment.
+    // The real PNR is entered by the team in the admin when the ticket is bought.
+    pnr: "",
+    ticketingStatus: "Pending",
+    fareSecured: totals.fareTotal,   // the fare for all travellers (no fee, no extras): what Flyvo must book
     isUnviewed: true,
     bookingDate: nowIso,
     paymentStatus: "Paid & Confirmed",
     paymentMethod: paymentMethodLabel,
-    status: "Confirmed",
-    statusDetail: "Booking: CONFIRMED | Ticketing: ISSUED",
-    owner: "Flyvis Direct",
+    status: "Awaiting booking",
+    statusDetail: "Fare secured. Flyvo books it at the best moment.",
+    owner: "Flyvo Direct",
     summary: `${FlyvisOtaState.route.origCode}-${FlyvisOtaState.route.destCode} | ${formatDisplayDate(FlyvisOtaState.route.departureDate)} | ${paxCount} Pax`,
     route: `${FlyvisOtaState.route.origCode} → ${FlyvisOtaState.route.destCode}`,
     origin: FlyvisOtaState.route.origCode,
@@ -4351,54 +3893,58 @@ function executeNativeBooking() {
     passportExpiry: leadPax.passportExpiry || '',
     nationality: leadPax.nationality || 'India (IND)',
     hasPassportAttached: true,
-    amount: finalTotal,
+    amount: finalTotal,              // everything the customer pays, including any Smart Booking fee
     currency: "INR",
     airType: isDomestic ? "Domestic" : "International",
     customer: leadFullName,
     phone: contactPhone || userPhone || "Not Provided",
     email: contactEmail || (user && user.email) || "Not Provided",
     airline: flight.name,
-    flightNumber: flight.flightNumber || (airlinePrefix + " " + Math.floor(100 + Math.random()*899)),
-    paxCount: paxCount,
+    flightNumber: flight.flightNumber || flight.flightNum || "",
+    paxCount: totals.travellers,
     cabin: FlyvisOtaState.route.cabinClass.toUpperCase(),
     ancillaries: FlyvisOtaState.selectedAncillaries || [],
     fareBreakdown: {
-      baseFare: fin.grossPrice,
-      cardDiscount: fin.cardDiscount,
-      cardName: fin.bestCardName,
-      pointsDiscount: pointsDiscount,
+      baseFare: totals.fareTotal,
+      farePerTraveller: totals.unit,
+      travellers: totals.travellers,
+      pointsDiscount: 0,
       ancillaries: FlyvisOtaState.selectedAncillaries || [],
       ancillariesTotal: ancTotal,
+      smartBookingFee: totals.fee.amount,
       totalPayable: finalTotal
-    }
+    },
+    // Smart Booking (Zaid, 25 Nov 2026). The server works out credits itself and never trusts these numbers for money.
+    smartBooking: {
+      applies: totals.fee.applies,
+      kind: totals.fee.kind,
+      fee: totals.fee.amount,
+      feePaise: Math.round(totals.fee.amount * 100),
+      sharePercent: totals.fee.sharePercent,
+      bookByDays: totals.eligibility.hardStopLossDays
+    },
+    // Step 5 (booking engine): the exact flight + fare the customer confirmed, and whether to book at once
+    // (Book now) or watch the price (Smart Booking) until 14 days (international) / 7 days (domestic) before departure.
+    lockedFare: FlyvisOtaState.lockedFare || null,
+    bookingPlan: (function () { const e = evaluatePriceLockEligibility(FlyvisOtaState.route, FlyvisOtaState.rawFlights); return { mode: e.isEligible ? 'watch' : 'instant', reason: e.status, bookByDays: e.hardStopLossDays, leadDaysAtPayment: e.leadDays }; })()
   };
+
+  // Persist a small user-owned summary before any network request or large document write.
+  const bookingSavedLocally = window.FlyvisBookings?.record(bookingPayload, user, flight, FlyvisOtaState.route) || false;
 
   // 1. Dual-Sync: Save to Firestore
   if (typeof db !== 'undefined') {
     try {
-      db.collection('flight_bookings').doc(bookingId).set(bookingPayload).catch(e => console.warn(e));
-      db.collection('flyvis_flight_bookings').doc(bookingId).set(bookingPayload).catch(e => console.warn(e));
+      db.collection('flight_bookings').doc(bookingId).set(bookingPayload).catch(() => {
+        if (window.FlyvisBookings) return db.collection('flight_bookings').doc(bookingId).set(window.FlyvisBookings.summary(bookingPayload), { merge: true });
+      }).catch(() => console.warn('Booking summary sync unavailable. The browser copy is retained.'));
     } catch (e) {}
   }
 
-  // 2. Dual-Sync: Save to Server REST API
-  try {
-    fetch('/api/flight-bookings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bookingPayload)
-    }).catch(err => console.log(err));
-  } catch (e) {}
+  // Firestore is the only booking store. (The old copy to server.py's unprotected
+  // /api/flight-bookings JSON file was removed on 2026-11-03.)
 
-  // 3. Save confirmed booking to localStorage for my-flights.html
-  try {
-    let confList = [];
-    const rawConf = localStorage.getItem("flyvis_confirmed_bookings");
-    if (rawConf) confList = JSON.parse(rawConf);
-    confList = confList.filter(b => b.id !== bookingId && b.bookingId !== bookingId);
-    confList.unshift(bookingPayload);
-    localStorage.setItem("flyvis_confirmed_bookings", JSON.stringify(confList));
-  } catch (e) {}
+  // My Flights uses the account-scoped summary saved above.
 
   // 4. Transition to Step 4 (Confirmed Success Screen)
   const step1 = document.getElementById("booking-step-1");
@@ -4419,7 +3965,7 @@ function executeNativeBooking() {
   const itinEl = document.getElementById("conf-itinerary-desc");
   const delEl = document.getElementById("conf-delivery-note");
 
-  if (pnrEl) pnrEl.textContent = confirmedPnr;
+  if (pnrEl) pnrEl.textContent = 'Awaiting confirmation';
   if (bRefEl) bRefEl.textContent = bookingId;
   if (itinEl) {
     itinEl.innerHTML = `
@@ -4428,11 +3974,11 @@ function executeNativeBooking() {
       </div>
       <div><strong>Date:</strong> ${formatDisplayDate(FlyvisOtaState.route.departureDate)} &bull; <strong>Flight:</strong> ${flight.name}</div>
       <div><strong>Travelers:</strong> ${leadFullName} ${paxCount > 1 ? `(+${paxCount - 1} companion)` : ''}</div>
-      <div><strong>Paid Amount:</strong> ₹${finalTotal.toLocaleString('en-IN')} via ${paymentMethodLabel}</div>
+      <div><strong>Booking Total:</strong> ₹${finalTotal.toLocaleString('en-IN')} via ${paymentMethodLabel}</div>
     `;
   }
   if (delEl) {
-    delEl.textContent = `Official e-ticket and invoice dispatched to ${contactEmail || 'your email'} and flight alerts queued to ${contactPhone || 'your mobile'}.`;
+    delEl.textContent = bookingSavedLocally ? 'Your booking record is saved in My Flights. Payment verification and airline ticket confirmation are still pending.' : 'This browser could not save your booking record. Keep your booking reference and contact Flyvo to confirm its status.';
   }
 
   if (stepConf) stepConf.style.display = "block";
@@ -4543,6 +4089,220 @@ FlyvisOtaState.nomadiqPreferences = {
   priceDriftTolerance: "strict_0"
 };
 
+// ============================================================================
+// STEP 2 PROGRESSIVE PREFERENCES STEPPER & COMPONENT CARDS CONTROLLER
+// ============================================================================
+
+const NomadiqPrefStepper = {
+  maxUnlocked: 4, // All 4 cards unlocked in the single-frame 2x2 dashboard layout
+  slotAngles: {
+    any: 0,
+    early_morning: 51.43,
+    morning: 102.86,
+    afternoon: 154.29,
+    evening: 205.71,
+    night: 257.14,
+    midnight: 308.57
+  },
+  slotLabels: {
+    any: { title: "Any Time", sub: "All Departures (24h)" },
+    early_morning: { title: "Early Morning", sub: "04:00 AM - 08:00 AM" },
+    morning: { title: "Morning", sub: "08:00 AM - 12:00 PM" },
+    afternoon: { title: "Afternoon", sub: "12:00 PM - 04:00 PM" },
+    evening: { title: "Evening", sub: "04:00 PM - 08:00 PM" },
+    night: { title: "Night", sub: "08:00 PM - 11:59 PM" },
+    midnight: { title: "Midnight", sub: "12:00 AM - 04:00 AM" }
+  },
+
+  init() {
+    this.maxUnlocked = 4;
+    // Sync roulette with current departure slot
+    const curSlot = (FlyvisOtaState.nomadiqPreferences?.departureSlots?.[0]) ||
+                    (FlyvisOtaState.nomadiqPreferences?.departureSlot) || 'any';
+    this.updateChronoNeedle(curSlot);
+
+    // Sync luggage scale with current baggage
+    const curBaggage = FlyvisOtaState.nomadiqPreferences?.baggageKg ?? 15;
+    this.updateScaleUI(curBaggage);
+
+    this.refreshCardsUI();
+  },
+
+  unlockStep(stepNum) {
+    if (stepNum > this.maxUnlocked) {
+      this.maxUnlocked = Math.min(4, stepNum);
+      const card = document.getElementById(`pref-step-card-${this.maxUnlocked}`);
+      if (card) {
+        card.classList.remove('is-locked');
+        card.classList.add('is-unlocked', 'just-unlocked');
+        setTimeout(() => card.classList.remove('just-unlocked'), 700);
+      }
+    }
+    this.refreshCardsUI();
+  },
+
+  refreshCardsUI() {
+    for (let i = 1; i <= 4; i++) {
+      const card = document.getElementById(`pref-step-card-${i}`);
+      const statusEl = document.getElementById(`pref-status-${i}`);
+      if (!card) continue;
+
+      if (i <= this.maxUnlocked) {
+        card.classList.remove('is-locked');
+        card.classList.add('is-unlocked');
+        if (statusEl && statusEl.classList.contains('locked')) {
+          statusEl.className = 'pref-card-status active';
+          statusEl.innerHTML = '● In Progress';
+        }
+      } else {
+        card.classList.add('is-locked');
+        card.classList.remove('is-unlocked', 'is-active');
+        if (statusEl) {
+          statusEl.className = 'pref-card-status locked';
+          statusEl.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Locked';
+        }
+      }
+    }
+
+    const scanBtn = document.getElementById('btn-step2-scan-flights');
+    if (scanBtn) {
+      if (this.maxUnlocked >= 4) {
+        scanBtn.classList.remove('is-locked');
+        scanBtn.classList.add('is-ready');
+      } else {
+        scanBtn.classList.add('is-locked');
+        scanBtn.classList.remove('is-ready');
+      }
+    }
+  },
+
+  markCardComplete(stepNum, summaryText) {
+    const statusEl = document.getElementById(`pref-status-${stepNum}`);
+    if (statusEl) {
+      statusEl.className = 'pref-card-status complete';
+      statusEl.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> ${escapeHtml(summaryText)}`;
+    }
+    const card = document.getElementById(`pref-step-card-${stepNum}`);
+    if (card) {
+      card.classList.add('is-complete');
+    }
+  },
+
+  updateChronoNeedle(slotKey) {
+    this.syncSlotsUI(slotKey);
+  },
+
+  syncSlotsUI(lastClickedSlot) {
+    const activeSlots = FlyvisOtaState.nomadiqPreferences?.departureSlots || ['any'];
+    const isAny = activeSlots.includes('any') || activeSlots.length === 0;
+    const allSlots = ['any', 'early_morning', 'morning', 'afternoon', 'evening', 'night', 'midnight'];
+
+    // 1. Update Pie Wedges and Marker styling on Clock Face
+    allSlots.forEach(s => {
+      const wedge = document.getElementById(`clock-sector-${s}`);
+      const node = document.getElementById(`chrono-node-${s}`);
+      const isLit = isAny ? (s === 'any') : activeSlots.includes(s);
+
+      if (wedge) {
+        if (isLit) wedge.classList.add('active');
+        else wedge.classList.remove('active');
+      }
+      if (node) {
+        if (isLit) node.classList.add('active');
+        else node.classList.remove('active');
+      }
+    });
+
+    // 2. Rotate Needle to active/latest slot
+    const targetSlot = isAny ? 'any' : (lastClickedSlot && activeSlots.includes(lastClickedSlot) ? lastClickedSlot : activeSlots[activeSlots.length - 1]);
+    const needle = document.getElementById('chrono-needle');
+    const angle = this.slotAngles[targetSlot] !== undefined ? this.slotAngles[targetSlot] : 0;
+    if (needle) {
+      needle.style.transform = `rotate(${angle}deg)`;
+    }
+
+    // 3. Update the clean written text below clock
+    const titleEl = document.getElementById('chrono-hub-title');
+    const subEl = document.getElementById('chrono-hub-sub');
+
+    if (isAny) {
+      if (titleEl) titleEl.textContent = 'Any Time';
+      if (subEl) subEl.textContent = 'All Departures (24h)';
+      this.markCardComplete(1, 'Any Time');
+    } else if (activeSlots.length === 1) {
+      const slot = activeSlots[0];
+      const info = this.slotLabels[slot] || this.slotLabels.any;
+      if (titleEl) titleEl.textContent = info.title;
+      if (subEl) subEl.textContent = info.sub;
+      this.markCardComplete(1, info.title);
+    } else {
+      if (titleEl) titleEl.textContent = `${activeSlots.length} Windows Selected`;
+      const slotNames = activeSlots.map(s => this.slotLabels[s]?.title || s);
+      if (subEl) subEl.textContent = slotNames.join(', ');
+      this.markCardComplete(1, `${activeSlots.length} Windows Selected`);
+    }
+  },
+
+  updateScaleUI(kg) {
+    [0, 15, 25].forEach(k => {
+      const card = document.getElementById(`lbl-pref-bag-${k}`);
+      if (card) {
+        const box = card.querySelector('.hangar-check-box') || card.querySelector('.bag-tier-check-bubble');
+        const radio = card.querySelector('input[type="radio"]');
+        if (k === kg) {
+          card.classList.add('active');
+          if (radio) radio.checked = true;
+          if (box) {
+            box.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>';
+          }
+        } else {
+          card.classList.remove('active');
+          if (radio) radio.checked = false;
+          if (box) box.innerHTML = '';
+        }
+      }
+    });
+  }
+};
+
+function selectChronoSlot(slotKey) {
+  setNomadiqDepartureTime(slotKey);
+  NomadiqPrefStepper.updateChronoNeedle(slotKey);
+  const info = NomadiqPrefStepper.slotLabels[slotKey] || NomadiqPrefStepper.slotLabels.any;
+  NomadiqPrefStepper.markCardComplete(1, info.title);
+  NomadiqPrefStepper.unlockStep(2);
+}
+
+function selectRunwayStop(stopsKey) {
+  setNomadiqStops(stopsKey);
+  const stopLabels = {
+    no_preference: "Any Routing",
+    nonstop: "Direct Non-Stop",
+    "1stop": "1 Stop",
+    "2plus": "2+ Stops"
+  };
+  NomadiqPrefStepper.markCardComplete(2, stopLabels[stopsKey] || "Stops Set");
+  NomadiqPrefStepper.unlockStep(3);
+}
+
+function onAirlineChosen(airlineName) {
+  toggleNomadiqAirline(airlineName);
+  const selectedAirlines = FlyvisOtaState.nomadiqPreferences?.airlines || [];
+  let summary = "All Airlines";
+  if (selectedAirlines.length === 1) summary = selectedAirlines[0];
+  else if (selectedAirlines.length > 1) summary = `${selectedAirlines.length} Airlines`;
+  NomadiqPrefStepper.markCardComplete(3, summary);
+  NomadiqPrefStepper.unlockStep(4);
+}
+
+function selectDigitalBaggage(kg) {
+  setNomadiqBaggage(kg);
+  NomadiqPrefStepper.updateScaleUI(kg);
+  const bagLabels = { 0: '7kg Cabin Only', 15: '15kg Standard', 25: '25kg+ Heavy' };
+  NomadiqPrefStepper.markCardComplete(4, bagLabels[kg] || `${kg}kg Baggage`);
+  NomadiqPrefStepper.unlockStep(4);
+}
+
 function setNomadiqDepartureTime(slotKey) {
   if (!FlyvisOtaState.nomadiqPreferences) FlyvisOtaState.nomadiqPreferences = {};
   
@@ -4554,15 +4314,12 @@ function setNomadiqDepartureTime(slotKey) {
   let slotsList = FlyvisOtaState.nomadiqPreferences.departureSlots;
   
   if (slotKey === 'any') {
-    // Reset to only 'any'
     FlyvisOtaState.nomadiqPreferences.departureSlots = ['any'];
     FlyvisOtaState.nomadiqPreferences.departureSlot = 'any';
   } else {
-    // Remove 'any' if present
     const anyIdx = slotsList.indexOf('any');
     if (anyIdx >= 0) slotsList.splice(anyIdx, 1);
     
-    // Toggle clicked slot
     const idx = slotsList.indexOf(slotKey);
     if (idx >= 0) {
       slotsList.splice(idx, 1);
@@ -4570,7 +4327,6 @@ function setNomadiqDepartureTime(slotKey) {
       slotsList.push(slotKey);
     }
     
-    // If all deselected, fallback to 'any'
     if (slotsList.length === 0) {
       FlyvisOtaState.nomadiqPreferences.departureSlots = ['any'];
       FlyvisOtaState.nomadiqPreferences.departureSlot = 'any';
@@ -4586,12 +4342,8 @@ function setNomadiqDepartureTime(slotKey) {
     if (el) {
       if (activeSlots.includes(slot)) {
         el.classList.add('active');
-        el.style.border = '2px solid #2E7D7E';
-        el.style.background = '#EAF6F6';
       } else {
         el.classList.remove('active');
-        el.style.border = '1.5px solid #E2E8F0';
-        el.style.background = '#FFFFFF';
       }
     }
   });
@@ -4610,12 +4362,8 @@ function setNomadiqStops(stopsKey) {
     if (el) {
       if (k === stopsKey) {
         el.classList.add('active');
-        el.style.border = '2px solid #0D1B2A';
-        el.style.background = '#FFFFFF';
       } else {
         el.classList.remove('active');
-        el.style.border = '1.5px solid #E2E8F0';
-        el.style.background = '#FFFFFF';
       }
     }
   });
@@ -4656,12 +4404,8 @@ function setNomadiqCabin(cabinKey) {
     if (el) {
       if (c === cabinKey) {
         el.classList.add('active');
-        el.style.border = '2px solid #0D1B2A';
-        el.style.background = '#F8FAFC';
       } else {
         el.classList.remove('active');
-        el.style.border = '1.5px solid #E2E8F0';
-        el.style.background = '#FFFFFF';
       }
     }
   });
@@ -4673,15 +4417,48 @@ function setNomadiqBaggage(kg) {
   [0, 15, 25].forEach(k => {
     const lbl = document.getElementById(`lbl-pref-bag-${k}`);
     if (lbl) {
+      const box = lbl.querySelector('.hangar-check-box') || lbl.querySelector('.bag-tier-check-bubble');
+      const radio = lbl.querySelector('input[type="radio"]');
       if (k === kg) {
-        lbl.style.background = '#F0FDFA';
-        lbl.style.border = '1.5px solid #2E7D7E';
+        lbl.classList.add('active');
+        if (radio) radio.checked = true;
+        if (box) {
+          box.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>';
+        }
       } else {
-        lbl.style.background = '#FFFFFF';
-        lbl.style.border = '1px solid #CBD5E1';
+        lbl.classList.remove('active');
+        if (radio) radio.checked = false;
+        if (box) box.innerHTML = '';
       }
     }
   });
+}
+
+function toggleSafeguardTile() {
+  const chk = document.getElementById('nomadiq-chk-protected-conn');
+  const tile = document.getElementById('nomadiq-chk-protected-conn-tile');
+  const box = document.getElementById('safeguard-check-box');
+  if (chk) {
+    chk.checked = !chk.checked;
+    FlyvisOtaState.nomadiqPreferences.requireProtectedConnections = chk.checked;
+    if (chk.checked) {
+      if (tile) tile.classList.add('active');
+      if (box) box.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>';
+    } else {
+      if (tile) tile.classList.remove('active');
+      if (box) box.innerHTML = '';
+    }
+  }
+}
+
+function handleFunnelTopBack() {
+  if (window.FlyvisFlightChoice?.handleBack()) return;
+  const curStep = FlyvisOtaState.currentFunnelStep || 2;
+  if (curStep > 1) {
+    goToFunnelStep(curStep - 1);
+  } else {
+    goToFunnelStep(1);
+  }
 }
 
 function updateNomadiqAirlinesList() {
@@ -4709,48 +4486,69 @@ function updateNomadiqAirlinesList() {
     ? FlyvisOtaState.nomadiqPreferences.airlines
     : (FlyvisOtaState.nomadiqPreferences?.airline && FlyvisOtaState.nomadiqPreferences.airline !== 'all' ? [FlyvisOtaState.nomadiqPreferences.airline] : []);
 
-  const totalCount = uniqueAirlineMap.size;
   const isAll = selectedAirlines.length === 0;
 
+  const AIRLINE_LOGOS = {
+    "Emirates": "assets/brand/airlines/emirates.png",
+    "Qatar Airways": "assets/brand/airlines/qatar.png",
+    "Singapore Airlines": "assets/brand/airlines/singapore.png",
+    "IndiGo": "assets/brand/airlines/indigo.png",
+    "Vistara": "assets/brand/airlines/vistara.png",
+    "Air India": "assets/brand/airlines/airindia.png",
+    "Etihad Airways": "assets/brand/airlines/etihad.png",
+    "Etihad": "assets/brand/airlines/etihad.png",
+    "Turkish Airlines": "assets/brand/airlines/turkish.png"
+  };
+
   let html = `
-    <!-- No preference row -->
-    <div class="nomadiq-airline-row ${isAll ? 'active' : ''}" onclick="toggleNomadiqAirline('all')" style="padding: 10px 14px; border: ${isAll ? '2px solid #2E7D7E' : '1.5px solid #E2E8F0'}; border-radius: 10px; background: ${isAll ? '#F0FDFA' : '#FFFFFF'}; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.15s ease;">
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <div style="width: 24px; height: 24px; border-radius: 50%; background: #E2E8F0; display: flex; align-items: center; justify-content: center; color: #475569;">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+    <!-- Master Toggle: All Airlines -->
+    <div class="hangar-hero-card ${isAll ? 'active' : ''}" onclick="onAirlineChosen('all')" title="Select all airlines">
+      <div class="hangar-hero-left">
+        <div class="hangar-hero-icon-bubble">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/>
+          </svg>
         </div>
-        <div>
-          <div style="font-size: 13px; font-weight: 700; color: #0D1B2A;">All Airlines (No preference)</div>
-          <div style="font-size: 10px; color: #64748B;">${totalCount} airlines available</div>
-        </div>
+        <span class="hangar-hero-title">All Airlines</span>
       </div>
-      <div style="width: 20px; height: 20px; border-radius: 5px; border: ${isAll ? '2px solid #2E7D7E' : '1.5px solid #CBD5E1'}; background: ${isAll ? '#2E7D7E' : '#FFFFFF'}; display: flex; align-items: center; justify-content: center; color: #FFFFFF;">
+      <div class="hangar-check-box">
         ${isAll ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
       </div>
     </div>
+
+    <!-- Carrier Grid (2 Columns, Idea 1) -->
+    <p class="pref-airline-count">${uniqueAirlineMap.size} airlines available${uniqueAirlineMap.size > 6 ? ' · Scroll to see all' : ''}</p>
+    <div class="hangar-carriers-grid" tabindex="0" role="group" aria-label="Available airlines">
   `;
 
-  // Render individual airlines with multi-select checkboxes
   uniqueAirlineMap.forEach((flight, name) => {
     const isSelected = selectedAirlines.includes(name);
     const meta = getAirlineMetadata(name);
+    const logoSrc = AIRLINE_LOGOS[name];
+
+    const badgeHtml = `<div class="hangar-carrier-badge" style="background:${meta.bg}; color:${meta.color};">${meta.code}</div>`;
+    const codeGuess = String((flight && (flight.code || flight.airlineCode)) || (String((flight && (flight.flightNumber || flight.number)) || '').match(/^[A-Z0-9]{2}/) || [''])[0] || '').toUpperCase();
+    const codeLogo = /^[A-Z0-9]{2}$/.test(codeGuess) ? `assets/brand/airlines/${codeGuess}.png` : '';
+    const logoHtml = logoSrc
+      ? `<img src="${logoSrc}" alt="${escapeHtml(name)}" class="hangar-carrier-img" />`
+      : (codeLogo
+        ? `<img src="${codeLogo}" alt="${escapeHtml(name)}" class="hangar-carrier-img" onerror="this.outerHTML=decodeURIComponent('${encodeURIComponent(badgeHtml)}')" />`
+        : badgeHtml);
+
     html += `
-      <div class="nomadiq-airline-row ${isSelected ? 'active' : ''}" onclick="toggleNomadiqAirline('${name.replace(/'/g, "\\'")}')" style="padding: 10px 14px; border: ${isSelected ? '2px solid #2E7D7E' : '1.5px solid #E2E8F0'}; border-radius: 10px; background: ${isSelected ? '#F0FDFA' : '#FFFFFF'}; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.15s ease;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <div style="width: 24px; height: 24px; border-radius: 50%; background: ${meta.bg}; color: ${meta.color}; font-size: 9.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(0,0,0,0.08);">
-            ${meta.code}
-          </div>
-          <div>
-            <div style="font-size: 13px; font-weight: 700; color: #0D1B2A;">${name}</div>
-          </div>
+      <div class="hangar-carrier-tile ${isSelected ? 'active' : ''}" onclick="onAirlineChosen('${name.replace(/'/g, "\\'")}')">
+        <div class="hangar-carrier-left">
+          ${logoHtml}
+          <span class="hangar-carrier-name">${escapeHtml(name)}</span>
         </div>
-        <div style="width: 20px; height: 20px; border-radius: 5px; border: ${isSelected ? '2px solid #2E7D7E' : '1.5px solid #CBD5E1'}; background: ${isSelected ? '#2E7D7E' : '#FFFFFF'}; display: flex; align-items: center; justify-content: center; color: #FFFFFF;">
+        <div class="hangar-check-box">
           ${isSelected ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
         </div>
       </div>
     `;
   });
 
+  html += `</div>`;
   container.innerHTML = html;
 }
 
@@ -4796,6 +4594,13 @@ function updateNomadiqDeparturePrices() {
       }
     }
   });
+
+  // Also sync center hub price
+  const curSlot = (FlyvisOtaState.nomadiqPreferences?.departureSlots?.[0]) ||
+                  (FlyvisOtaState.nomadiqPreferences?.departureSlot) || 'any';
+  if (typeof NomadiqPrefStepper !== 'undefined' && NomadiqPrefStepper.updateChronoNeedle) {
+    NomadiqPrefStepper.updateChronoNeedle(curSlot);
+  }
 }
 
 /**
@@ -4809,20 +4614,18 @@ function updateNomadiqDeparturePrices() {
  *    - Supplier B2B API is reserved strictly for single-click execution.
  * 2. Guaranteed Locked Fare Policy:
  *    - The fare is locked at today's rate.
- *    - If prices drop: AI auto-books the dip, locking in savings for user & Flyvis margin.
- *    - If prices rise: Flyvis absorbs 100% of the loss ("takes the damage") and delivers
+ *    - If prices drop: AI auto-books the dip, locking in savings for user & Flyvo margin.
+ *    - If prices rise: Flyvo absorbs 100% of the loss ("takes the damage") and delivers
  *      the ticket at the originally locked fare.
  * 3. Advance Purchase Lead Time Thresholds:
- *    - Domestic India: Minimum 14 days upfront (Recommended: 21+ days).
- *    - International / Gulf: Minimum 25 days upfront (Recommended: 30+ days).
- *    - If lead time is less than threshold: Flight is inside the airline surge window
- *      (AP7 / AP14 bucket closures); price drops do not occur. Instant checkout is active.
+ *    - Domestic India: Smart Booking from 14 days before departure (Zaid, 25 Nov 2026).
+ *    - International / Gulf: Smart Booking from 21 days before departure (Zaid, 25 Nov 2026).
+ *    - Closer than that: Book now, booked right away after payment, no Smart Booking fee.
  * 4. Multi-Carrier Route Rule:
  *    - Dynamic price drops require >= 2 competing carriers.
- *    - Single-carrier monopoly routes have fixed monotonic tariffs; instant checkout is active.
- * 5. Hard Stop-Loss Cutoff (T-11 Days):
- *    - If no dip occurs by T-11 days, AI auto-executes immediately before entering the
- *      deadly T-7 surge zone, capping risk exposure.
+ *    - Routes flown by a single airline: booked right away after payment.
+ * 5. Latest booking day (Zaid, 25 Nov 2026): 14 days before departure for international, 7 days for domestic.
+ *    If no dip occurs by then, the engine books.
  * ═══════════════════════════════════════════════════════════════════════════
  */
 function evaluatePriceLockEligibility(routeInfo, availableFlights) {
@@ -4832,9 +4635,13 @@ function evaluatePriceLockEligibility(routeInfo, availableFlights) {
   const departureDate = route.departureDate || '';
 
   const isDomestic = !isInternationalRoute(origCode, destCode);
-  const minLeadDays = isDomestic ? 14 : 25;
+  // Zaid, 25 Nov 2026: Smart Booking is sold from 21 days before departure for international flights and
+  // 14 days for domestic ones; the booking engine books by 14 days (international) or 7 days (domestic) before
+  // departure at the latest. Closer than that (or a route we can't watch) = Book now: booked as soon as the
+  // customer pays, with no Smart Booking fee. Must match functions_py/booking_engine.py (book_by_days).
+  const minLeadDays = isDomestic ? 14 : 21;
   const recommendedLeadDays = isDomestic ? 21 : 35;
-  const hardStopLossDays = 11; // Auto-executes at T-11 if no price drop occurred
+  const hardStopLossDays = isDomestic ? 7 : 14; // latest booking day, in days before departure
 
   let leadDays = 0;
   let depDateObj = null;
@@ -4849,7 +4656,7 @@ function evaluatePriceLockEligibility(routeInfo, availableFlights) {
     leadDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
     stopLossDateObj = new Date(depDateObj.getTime() - hardStopLossDays * 24 * 60 * 60 * 1000);
-    stopLossDateFormatted = stopLossDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    stopLossDateFormatted = stopLossDateObj.toLocaleDateString('en-GB', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
   // Multi-carrier competition check
@@ -4884,20 +4691,20 @@ function evaluatePriceLockEligibility(routeInfo, availableFlights) {
   } else if (isSurgeWindow) {
     status = 'SURGE_WINDOW';
     isEligible = false;
-    title = `Advance Purchase Window (${leadDays} Days to Departure)`;
-    reason = `Airlines enforce rigid advance-purchase tariffs (AP7 & AP14 rules) that close discount buckets within ${minLeadDays} days of departure (${isDomestic ? 'Domestic minimum 14 days' : 'International minimum 25 days'}). Inside this surge window, fares escalate monotonically and price drops do not occur.`;
-    actionRecommendation = `Instant checkout is recommended at today's confirmed rate to prevent price step-ups.`;
+    title = 'Your flight is soon, so we’ll book it right away';
+    reason = `Your flight is ${leadDays} day${leadDays === 1 ? '' : 's'} away. Our predictions show fares rarely fall this close to departure, so we’ll book your ticket as soon as you pay, at today’s fare.`;
+    actionRecommendation = 'We book your ticket as soon as you pay.';
   } else if (isMonopoly) {
     status = 'MONOPOLY_ROUTE';
     isEligible = false;
     title = 'Single-Carrier Sector Notice';
-    reason = `This sector is operated exclusively by ${singleCarrierName || 'a single airline'}. Non-competitive routes operate on fixed monotonic tariffs with zero historical downward fare adjustments.`;
+    reason = `Only ${singleCarrierName || 'one airline'} flies this route, so we’ll book your ticket right away after you pay, at today’s fare.`;
     actionRecommendation = 'Instant booking is recommended to secure the current published tariff.';
   } else {
     status = 'ELIGIBLE';
     isEligible = true;
     title = 'Guaranteed Locked Fare Active';
-    reason = `Fare locked at today's confirmed rate. If prices drop, our neural agent auto-books the lower fare. If prices rise, Flyvis absorbs 100% of the loss and executes at T-11 days (${stopLossDateFormatted}). You never pay more than today's fare.`;
+    reason = `Fare locked at today's price. We watch the fare and book your ticket by ${stopLossDateFormatted} (${hardStopLossDays} days before departure) at the latest. If the fare rises, Flyvo covers the difference. You never pay more than today's fare.`;
     actionRecommendation = 'Enable AI Auto-Book to monitor 24/7 without price risk.';
   }
 
@@ -4940,7 +4747,14 @@ function renderNomadiqEligibilityBanner() {
 
   const eligibility = evaluatePriceLockEligibility(FlyvisOtaState.route, FlyvisOtaState.filteredFlights);
   const targetFlight = FlyvisOtaState.alertFlightTarget;
-  const baseFare = targetFlight ? targetFlight.basePrice : (Number(getLowestBaseFare()) || 5000);
+  const baseFare = targetFlight ? Number(targetFlight.basePrice) : Number(getLowestBaseFare());
+  if (!Number.isFinite(baseFare) || baseFare <= 0) {
+    bannerEl.innerHTML = `<div role="status" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px 18px;color:#334155;">${LIVE_FARES_UNAVAILABLE_TEXT}</div>`;
+    if (submitBtn) submitBtn.disabled = true;
+    if (submitLabel) submitLabel.textContent = "Live fares unavailable";
+    return;
+  }
+  if (submitBtn) submitBtn.disabled = false;
 
   if (eligibility.isEligible) {
     bannerEl.innerHTML = `
@@ -4955,12 +4769,12 @@ function renderNomadiqEligibilityBanner() {
               <span style="font-size: 10.5px; font-weight: 800; background: #CCFBF1; color: #0F766E; padding: 3px 9px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.3px;">100% Price Protection</span>
             </div>
             <p style="font-size: 12px; color: #115E59; margin: 5px 0 10px; line-height: 1.5;">
-              Fare locked at <strong>₹${baseFare.toLocaleString('en-IN')}</strong> (Standard Verified Retail Benchmark). If the market fare drops, our neural agent auto-books the lower rate. If fares rise or remain unchanged, <strong>Flyvis absorbs 100% of the price difference</strong> and secures your ticket at T-11 days (${eligibility.stopLossDateFormatted}). You never pay more than today's fare.
+              Fare locked at <strong>₹${baseFare.toLocaleString('en-IN')}</strong>. We watch the fare and book your ticket by ${eligibility.stopLossDateFormatted} (${eligibility.hardStopLossDays} days before departure) at the latest. If the fare rises, <strong>Flyvo covers 100% of the difference</strong>. You never pay more than today's fare.
             </p>
             <div style="display: flex; align-items: center; gap: 16px; font-size: 11px; font-weight: 700; color: #0F766E; flex-wrap: wrap;">
               <span style="display: inline-flex; align-items: center; gap: 5px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                MakeMyTrip / Cleartrip Parity Benchmark
+                Today's fare, locked
               </span>
               <span style="display: inline-flex; align-items: center; gap: 5px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
@@ -4968,7 +4782,7 @@ function renderNomadiqEligibilityBanner() {
               </span>
               <span style="display: inline-flex; align-items: center; gap: 5px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                T-11 Stop-Loss: ${eligibility.stopLossDateFormatted}
+                Booked by ${eligibility.stopLossDateFormatted}
               </span>
             </div>
           </div>
@@ -4984,21 +4798,21 @@ function renderNomadiqEligibilityBanner() {
     }
   } else if (eligibility.status === 'SURGE_WINDOW') {
     bannerEl.innerHTML = `
-      <div style="background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 12px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(217, 119, 6, 0.06);">
+      <div style="background: #FFFBEB; border: 1.5px solid #ffe38f; border-radius: 12px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(217, 119, 6, 0.06);">
         <div style="display: flex; align-items: flex-start; gap: 12px;">
           <div style="width: 36px; height: 36px; border-radius: 9px; background: #D97706; color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           </div>
           <div style="flex: 1;">
             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-              <strong style="font-size: 14px; font-weight: 800; color: #92400E;">Advance Purchase Notice &bull; Departs in ${eligibility.leadDays} Days (Surge Window)</strong>
+              <strong style="font-size: 14px; font-weight: 800; color: #92400E;">Departs in ${eligibility.leadDays} days &bull; We book your ticket right away</strong>
               <span style="font-size: 10.5px; font-weight: 800; background: #FEF3C7; color: #92400E; padding: 3px 9px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.3px;">Instant Booking Recommended</span>
             </div>
             <p style="font-size: 12px; color: #78350F; margin: 5px 0 10px; line-height: 1.5;">
-              Airlines enforce rigid advance-purchase tariffs (AP7 &amp; AP14 rules) that close discount buckets within ${eligibility.minLeadDays} days of departure (${eligibility.isDomestic ? 'Domestic minimum 14 days' : 'International minimum 25 days'}). Inside this surge window, fares escalate monotonically and price drops do not occur.
+              Your flight is soon, so we'll book it right away. Our predictions show fares rarely fall this close to departure.
             </p>
-            <div style="font-size: 11.5px; font-weight: 700; color: #92400E; background: #FEF9C3; padding: 8px 12px; border-radius: 8px; border: 1px solid #FEF08A; line-height: 1.45;">
-              Guaranteed Price Lock is reserved for bookings with &ge;${eligibility.minLeadDays} days lead time. Complete <strong>Instant Checkout</strong> today at the confirmed rate of ₹${baseFare.toLocaleString('en-IN')} to prevent imminent airline surge increments.
+            <div style="font-size: 11.5px; font-weight: 700; color: #92400E; background: #FEF9C3; padding: 8px 12px; border-radius: 8px; border: 1px solid #ffe38f; line-height: 1.45;">
+              Flyvo's price lock is for flights ${eligibility.minLeadDays} or more days away. This flight will be booked at ₹${baseFare.toLocaleString('en-IN')} as soon as you pay.
             </div>
           </div>
         </div>
@@ -5068,7 +4882,7 @@ function openPriceAlertModal() {
       if (dateEl && FlyvisOtaState.route.departureDate) {
         try {
           const d = new Date(FlyvisOtaState.route.departureDate + 'T00:00:00');
-          dateEl.textContent = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+          dateEl.textContent = d.toLocaleDateString('en-GB', { month: 'long', day: 'numeric', year: 'numeric' });
         } catch (e) {
           dateEl.textContent = FlyvisOtaState.route.departureDate;
         }
@@ -5113,7 +4927,7 @@ function openFlightSpecificAlertModal(idx) {
       if (dateEl && FlyvisOtaState.route.departureDate) {
         try {
           const d = new Date(FlyvisOtaState.route.departureDate + 'T00:00:00');
-          dateEl.textContent = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+          dateEl.textContent = d.toLocaleDateString('en-GB', { month: 'long', day: 'numeric', year: 'numeric' });
         } catch (e) {
           dateEl.textContent = FlyvisOtaState.route.departureDate;
         }
@@ -5175,7 +4989,11 @@ function submitNomadiqFlightPreferences() {
   const to = String(route.destCode || "").toUpperCase();
   const date = String(route.departureDate || "");
   const travelers = Math.max(1, Number.parseInt(route.travelers, 10) || 1);
-  const basePrice = Number(getLowestBaseFare()) || 5000;
+  const basePrice = Number(getLowestBaseFare());
+  if (!Number.isFinite(basePrice) || basePrice <= 0) {
+    alert(LIVE_FARES_UNAVAILABLE_TEXT);
+    return;
+  }
 
   if (!/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     alert("Choose a valid route and departure date before saving preferences.");
@@ -5193,6 +5011,7 @@ function submitNomadiqFlightPreferences() {
   const plan = {
     id: `plan_${Date.now()}`,
     previewOnly: true,
+    trackingSelection: window.FlyvisFlightChoice?.getTrackingSelection() || null,
     status: eligibility.isEligible ? "Guaranteed Locked Fare Active" : "Direct Booking Plan",
     createdAt: new Date().toISOString(),
     from,
@@ -5210,7 +5029,7 @@ function submitNomadiqFlightPreferences() {
     minLeadDays: eligibility.minLeadDays,
     stopLossDate: eligibility.stopLossDateFormatted,
     isMonopoly: eligibility.isMonopoly,
-    guaranteePolicy: "100% Flyvis Fare Difference Guarantee (Loss Absorbed by Flyvis if Price Rises)",
+    guaranteePolicy: "100% Flyvo Fare Difference Guarantee (Loss Absorbed by Flyvo if Price Rises)",
     flightMatchRule: flight ? "exact" : (pref.stops === "nonstop" ? "any_nonstop" : "flexible"),
     exactFlight: flight ? `${flight.name} ${flight.flightNumber || flight.flightNum || ""}`.trim() : null,
     baggageKg: Number(pref.baggageKg || 15),
@@ -5237,7 +5056,7 @@ function submitNomadiqFlightPreferences() {
   }
 
   closePriceAlertModal();
-  window.location.href = "my-flights.html?plan_saved=1";
+  window.location.href = "/my-flights?plan_saved=1";
 }
 
 // Backward-compatibility and global exports
@@ -5285,7 +5104,7 @@ function updateAiAdviceBanner() {
 
   if (eligibility.isEligible) {
     if (title) title.textContent = `${eligibility.leadDays} Days to Departure · 100% Price Protection Active`;
-    if (subline) subline.textContent = `Locked Fare Guarantee: If fares drop, AI books the dip. If fares rise, Flyvis absorbs the loss at T-11 (${eligibility.stopLossDateFormatted}).`;
+    if (subline) subline.textContent = `Locked Fare Guarantee: If fares drop, AI books the dip. If fares rise, Flyvo covers the difference. Booked by ${eligibility.stopLossDateFormatted} at the latest.`;
     if (rating) rating.textContent = "100% FARE PROTECTION ACTIVE";
     if (pill) {
       pill.style.background = "#ECFDF5";
@@ -5295,12 +5114,12 @@ function updateAiAdviceBanner() {
       if (dot) dot.style.background = "#10B981";
     }
   } else if (eligibility.status === 'SURGE_WINDOW') {
-    if (title) title.textContent = `Inside Surge Window (${eligibility.leadDays} Days) — Instant Checkout Active`;
-    if (subline) subline.textContent = `Airlines close discount fare classes within ${eligibility.minLeadDays} days of departure (${eligibility.isDomestic ? 'Domestic minimum 14 days' : 'International minimum 25 days'}). Fares escalate monotonically past this window.`;
-    if (rating) rating.textContent = `SURGE WINDOW (${eligibility.leadDays}D / MIN ${eligibility.minLeadDays}D)`;
+    if (title) title.textContent = `Departs in ${eligibility.leadDays} days — we'll book it right away`;
+    if (subline) subline.textContent = `Your flight is soon, so we'll book it right away. Our predictions show fares rarely fall this close to departure.`;
+    if (rating) rating.textContent = `BOOKED RIGHT AWAY (${eligibility.leadDays} DAYS OUT)`;
     if (pill) {
       pill.style.background = "#FFFBEB";
-      pill.style.borderColor = "#FDE68A";
+      pill.style.borderColor = "#ffe38f";
       pill.style.color = "#92400E";
       const dot = pill.querySelector("span:first-child");
       if (dot) dot.style.background = "#F59E0B";
@@ -5352,7 +5171,7 @@ function renderRouteHistory(history) {
 
   if (eligibility.isEligible) {
     if (title) title.textContent = count ? `${eligibility.leadDays} Days to Departure · Fare Protection Active (${count}d History)` : `${eligibility.leadDays} Days to Departure · 100% Price Protection Active`;
-    if (subline) subline.textContent = `Locked Fare Guarantee: If fares drop, AI books the dip. If fares rise, Flyvis absorbs the loss at T-11 (${eligibility.stopLossDateFormatted}).`;
+    if (subline) subline.textContent = `Locked Fare Guarantee: If fares drop, AI books the dip. If fares rise, Flyvo covers the difference. Booked by ${eligibility.stopLossDateFormatted} at the latest.`;
     if (rating) rating.textContent = "100% FARE PROTECTION ACTIVE";
     if (pill) {
       pill.style.background = "#ECFDF5";
@@ -5362,12 +5181,12 @@ function renderRouteHistory(history) {
       if (dot) dot.style.background = "#10B981";
     }
   } else if (eligibility.status === 'SURGE_WINDOW') {
-    if (title) title.textContent = `Inside Surge Window (${eligibility.leadDays} Days) — Instant Checkout Active`;
-    if (subline) subline.textContent = `Airlines close discount fare classes within ${eligibility.minLeadDays} days of departure (${eligibility.isDomestic ? 'Domestic minimum 14 days' : 'International minimum 25 days'}). Fares escalate monotonically past this window.`;
-    if (rating) rating.textContent = `SURGE WINDOW (${eligibility.leadDays}D / MIN ${eligibility.minLeadDays}D)`;
+    if (title) title.textContent = `Departs in ${eligibility.leadDays} days — we'll book it right away`;
+    if (subline) subline.textContent = `Your flight is soon, so we'll book it right away. Our predictions show fares rarely fall this close to departure.`;
+    if (rating) rating.textContent = `BOOKED RIGHT AWAY (${eligibility.leadDays} DAYS OUT)`;
     if (pill) {
       pill.style.background = "#FFFBEB";
-      pill.style.borderColor = "#FDE68A";
+      pill.style.borderColor = "#ffe38f";
       pill.style.color = "#92400E";
       const dot = pill.querySelector("span:first-child");
       if (dot) dot.style.background = "#F59E0B";
@@ -5466,7 +5285,7 @@ function getLowestBaseFare() {
   if (FlyvisOtaState.rawFlights && FlyvisOtaState.rawFlights.length > 0) {
     return Math.min(...FlyvisOtaState.rawFlights.map(f => f.basePrice));
   }
-  return 14500;
+  return null; // no live fares: never substitute a made-up price
 }
 
 function formatDisplayDate(dateStr) {
@@ -5480,7 +5299,7 @@ function formatDisplayDate(dateStr) {
     d = new Date(dateStr);
   }
   if (!d || isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return d.toLocaleDateString("en-GB", { month: "short", day: "numeric", year: "numeric" });
 }
 
 function getDatePricingMultiplier(dateStr) {
@@ -5507,7 +5326,21 @@ function getDatePricingMultiplier(dateStr) {
   return dayFactor * hashFactor;
 }
 
+// Shown whenever live fares can't be loaded. Customers must never see invented flights or prices:
+// a fare they lock is a promise Flyvo pays for (2026-11-03).
+const LIVE_FARES_UNAVAILABLE_TEXT = "Live fares aren't available right now. Please try again in a few minutes.";
+function markLiveFaresUnavailable(orig, dest, date) {
+  FlyvisOtaState.liveFaresUnavailable = { orig, dest, date, at: Date.now() };
+  const counterEl = document.getElementById("ota-results-counter");
+  if (counterEl) counterEl.textContent = LIVE_FARES_UNAVAILABLE_TEXT;
+  return [];
+}
+window.markLiveFaresUnavailable = markLiveFaresUnavailable;
+
+// RETIRED 2026-11-03: this produced made-up flights and prices that customers could lock.
+// Kept only for reference; it always returns no flights. Do not re-enable.
 function generateCalibratedFallbackFlights(orig, dest, date) {
+  return [];
   const pairKey = `${orig}-${dest}`;
   const reverseKey = `${dest}-${orig}`;
 
@@ -5806,6 +5639,7 @@ function generateCalibratedFallbackFlights(orig, dest, date) {
 
     return {
       ...f,
+      previewOnly: true,
       flightNum: fNum,
       basePrice: finalPrice
     };
@@ -5829,6 +5663,19 @@ function escapeHtml(str) {
     .replace(/'/g, "&#039;");
 }
 
+// The signed-in user, from our auth state or straight from Firebase (covers the moment before our listener runs).
+function flyvoSignedInUser() {
+  try {
+    return (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.currentUser)
+      || (window.firebase && firebase.auth && firebase.auth().currentUser) || null;
+  } catch (e) { return null; }
+}
+function flyvoAskSignIn(then) {
+  const done = () => { if (flyvoSignedInUser()) then(); };
+  if (typeof openAuthGateModal === 'function') openAuthGateModal('book this flight. Your booking is saved to your account, so you can see it on any device', done);
+  else alert('Please log in to book this flight.');
+}
+
 function goToFunnelStep(stepNum) {
   const isConfirmed = (stepNum === 'confirmed' || stepNum === 6);
   const targetStep = isConfirmed ? 6 : Math.max(1, Math.min(5, parseInt(stepNum, 10) || 1));
@@ -5839,10 +5686,12 @@ function goToFunnelStep(stepNum) {
       alert("Please select both origin and destination airports before proceeding.");
       return;
     }
-    try { updateNomadiqAirlinesList(); } catch (e) {}
-    try { updateNomadiqDeparturePrices(); } catch (e) {}
+    // Flight options replace the former preference checkpoint.
+    FlyvisOtaState.searchView = 'flights';
   } else if (targetStep === 3) {
     if (!FlyvisOtaState.selectedFlightForBooking) {
+      if (window.FlyvisFlightChoice && FlyvisOtaState.searchView === 'flights') { window.FlyvisFlightChoice.showFlightResults(); return; }
+      if (window.FlyvisFlightChoice && FlyvisOtaState.searchView === 'choice') { window.FlyvisFlightChoice.showSearchChoice(); return; }
       handleStep2ScanFlights();
       return;
     }
@@ -5851,7 +5700,11 @@ function goToFunnelStep(stepNum) {
       goToFunnelStep(2);
       return;
     }
+    // 21 Nov 2026: sign-in is required before traveller details and payment, so every booking belongs to an
+    // account (saved in Firebase, visible in Admin, and on any device), never only in one browser.
+    if (!flyvoSignedInUser()) { flyvoAskSignIn(() => goToFunnelStep(4)); return; }
   } else if (targetStep === 5) {
+    if (!flyvoSignedInUser()) { flyvoAskSignIn(() => goToFunnelStep(5)); return; }
     if (!validateTravelerDetailsForFunnel()) {
       return;
     }
@@ -5869,7 +5722,35 @@ function goToFunnelStep(stepNum) {
     confPane.style.display = isConfirmed ? "block" : "none";
   }
 
-  // Update Progress Bar (Only shown after route is selected, i.e. Steps 2-5)
+  const previousFunnelStep = FlyvisOtaState.currentFunnelStep ?? 1;
+  FlyvisOtaState.currentFunnelStep = targetStep;
+  window.dispatchEvent(new CustomEvent('flyvis:funnel-step-change', {
+    detail: { from: previousFunnelStep, to: targetStep }
+  }));
+
+  // Toggle Header Funnel Mode (Back Button on Left + Direct Stepper in Center)
+  const navFunnelLeft = document.getElementById("nav-funnel-left");
+  const navLogoWrapper = document.getElementById("nav-logo-wrapper");
+  const navPillCenter = document.getElementById("nav-pill-center");
+  const navbar = document.getElementById("navbar");
+  const hStep1Sub = document.getElementById("header-step1-sub");
+
+  if (targetStep === 1 || isConfirmed) {
+    if (navFunnelLeft) navFunnelLeft.style.display = "none";
+    if (navLogoWrapper) navLogoWrapper.style.display = "flex";
+    if (navPillCenter) navPillCenter.style.display = "block";
+    if (navbar) navbar.classList.remove("funnel-header-active");
+  } else {
+    if (navFunnelLeft) navFunnelLeft.style.display = "flex";
+    if (navLogoWrapper) navLogoWrapper.style.display = "none";
+    if (navPillCenter) navPillCenter.style.display = "none";
+    if (navbar) navbar.classList.add("funnel-header-active");
+    if (hStep1Sub && FlyvisOtaState.route?.origCode && FlyvisOtaState.route?.destCode) {
+      hStep1Sub.textContent = `${FlyvisOtaState.route.origCode} → ${FlyvisOtaState.route.destCode}`;
+    }
+  }
+
+  // Update Progress Bar (Direct Header Stepper)
   const stepsBar = document.getElementById("smart-funnel-steps-bar");
   if (stepsBar) {
     stepsBar.style.display = (targetStep === 1 || isConfirmed) ? "none" : "flex";
@@ -5894,6 +5775,16 @@ function goToFunnelStep(stepNum) {
     }
   }
 
+  // If entering Step 3, refresh the flexible match; exact selections stay fixed.
+  if (targetStep === 3 && window.FlyvisFlightChoice?.getTrackingSelection().mode === 'preferences') {
+    const matches = window.FlyvisFlightChoice.matchingFlights();
+    if (!matches.length) {
+      goToFunnelStep(2);
+      alert('No flights match your current preferences. Adjust them or select a specific flight.');
+      return;
+    }
+    FlyvisOtaState.selectedFlightForBooking = window.FlyvisFlightChoice.prepareFlight(matches[0]);
+  }
   // If entering Step 3, ensure both historical intel and fare card are rendered
   if (targetStep === 3) {
     const flight = FlyvisOtaState.selectedFlightForBooking || (FlyvisOtaState.rawFlights && FlyvisOtaState.rawFlights[0]);
@@ -5901,21 +5792,17 @@ function goToFunnelStep(stepNum) {
       renderSmartStep3EligibilityBanner();
       renderSmartStep3HistoricalIntel(flight);
       renderSmartLowestFareCard(flight);
-      setTimeout(() => {
-        if (typeof window.initStep3LowestFareFun === 'function') {
-          window.initStep3LowestFareFun();
-        }
-      }, 60);
+
     }
   }
 
-  // Smooth scroll to top of funnel container
-  const wrapper = document.querySelector(".smart-funnel-wrapper");
-  if (wrapper) {
-    wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
-  } else {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  if (targetStep === 5) renderSmartStep5ReviewSummary();
+
+  window.FlyvisFlightChoice?.syncSearchView(targetStep);
+  window.FlyvisFareReview?.playEntrance(targetStep, previousFunnelStep);
+
+  // Always pin scroll to top so direct header stepper and single-frame content are completely visible without occlusion
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 async function handleStep1Continue() {
@@ -5929,7 +5816,7 @@ async function handleStep1Continue() {
   let origCode = resolveAirport(origInput ? origInput.value : null, origHidden?.value || "DEL");
   let destCode = resolveAirport(destInput ? destInput.value : null, destHidden?.value || "DXB");
   const depDate = depInput?.value || FlyvisOtaState.route.departureDate || "2026-10-25";
-  const retDate = retInput?.value || "";
+  const retDate = "";   // one-way only (Zaid, 10 Nov 2026)
 
   // Reject past departure dates
   const today = new Date();
@@ -5953,6 +5840,12 @@ async function handleStep1Continue() {
   const origCity = origObj ? origObj.city : origCode;
   const destCity = destObj ? destObj.city : destCode;
 
+  if (FlyvisOtaState.route.origCode !== origCode || FlyvisOtaState.route.destCode !== destCode || FlyvisOtaState.route.departureDate !== depDate) {
+    FlyvisOtaState.selectedFlightForBooking = null;
+    FlyvisOtaState.flightChoice = null;
+    FlyvisOtaState.trackingSelection = null;
+    FlyvisOtaState.alertFlightTarget = null;
+  }
   FlyvisOtaState.route.origCode = origCode;
   FlyvisOtaState.route.destCode = destCode;
   FlyvisOtaState.route.origName = origCity;
@@ -5960,7 +5853,7 @@ async function handleStep1Continue() {
   FlyvisOtaState.route.departureDate = depDate;
   FlyvisOtaState.route.returnDate = retDate;
 
-  // Verify whether real Google Flights are already loaded for this corridor
+  // Reuse flights already loaded for this route and date
   const hasMatchingFlights = FlyvisOtaState.rawFlights && 
     FlyvisOtaState.rawFlights.length > 0 &&
     FlyvisOtaState.rawFlights[0]?.orig === origCode &&
@@ -5971,29 +5864,20 @@ async function handleStep1Continue() {
     const scanner = document.getElementById("ota-scanner-overlay");
     const counterEl = document.getElementById("ota-results-counter");
     if (scanner) scanner.style.display = "flex";
-    if (counterEl) counterEl.textContent = `Connecting to Google Flights for ${origCode} → ${destCode}...`;
+    if (counterEl) counterEl.textContent = `Finding flights for ${origCode} → ${destCode}...`;
 
     try {
-      const url = `/api/scrape-flights?from=${encodeURIComponent(origCode)}&to=${encodeURIComponent(destCode)}&date=${encodeURIComponent(depDate)}`;
-      const res = await fetch(url);
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.flights && data.flights.length > 0) {
-          FlyvisOtaState.rawFlights = data.flights.map(f => ({
-            ...f,
-            orig: origCode,
-            dest: destCode,
-            departureDate: depDate
-          }));
-        } else {
-          FlyvisOtaState.rawFlights = generateCalibratedFallbackFlights(origCode, destCode, depDate);
-        }
+      // TripJack fares (saved per route + date and shared by every customer); see js/fv-fares.js
+      const result = await window.FlyvisFares.search(origCode, destCode, depDate, { pax: window.FlyvisPax.current() });
+      if (result.ok && result.flights.length > 0) {
+        FlyvisOtaState.liveFaresUnavailable = null;
+        FlyvisOtaState.rawFlights = result.flights;
       } else {
-        FlyvisOtaState.rawFlights = generateCalibratedFallbackFlights(origCode, destCode, depDate);
+        FlyvisOtaState.rawFlights = markLiveFaresUnavailable(origCode, destCode, depDate);
       }
     } catch (err) {
       console.warn("Live scraper fetch notice:", err);
-      FlyvisOtaState.rawFlights = generateCalibratedFallbackFlights(origCode, destCode, depDate);
+      FlyvisOtaState.rawFlights = markLiveFaresUnavailable(origCode, destCode, depDate);
     } finally {
       if (scanner) scanner.style.display = "none";
     }
@@ -6022,7 +5906,8 @@ async function handleStep1Continue() {
   try { updateNomadiqDeparturePrices(); } catch (e) {}
   try { updateNomadiqAirlinesList(); } catch (e) {}
 
-  goToFunnelStep(2);
+  if (window.FlyvisFlightChoice) window.FlyvisFlightChoice.showFlightResults();
+  else goToFunnelStep(2);
 }
 
 function handleStep2ScanFlights() {
@@ -6042,83 +5927,34 @@ function handleStep2ScanFlights() {
     // 1. Gather all raw candidate flights
     let candidateFlights = FlyvisOtaState.rawFlights;
     if (!candidateFlights || candidateFlights.length === 0) {
-      candidateFlights = generateCalibratedFallbackFlights(origCode, destCode, depDate);
-      FlyvisOtaState.rawFlights = candidateFlights;
+      // Never invent flights or prices: without live fares there is nothing to lock.
+      FlyvisOtaState.rawFlights = markLiveFaresUnavailable(origCode, destCode, depDate);
+      if (scanner) scanner.style.display = 'none';
+      alert(LIVE_FARES_UNAVAILABLE_TEXT);
+      return;
     }
 
     const pref = FlyvisOtaState.nomadiqPreferences || {};
-    const prefSlot = pref.departureSlot || 'any';
-    const prefStops = pref.stops || 'no_preference';
     const prefBaggageKg = typeof pref.baggageKg === 'number' ? pref.baggageKg : 15;
-
-    // Filter by stops
-    let filtered = candidateFlights.filter(f => {
-      const stopsStr = (f.stops || "nonstop").toLowerCase();
-      const isNonstop = stopsStr.includes("nonstop") || stopsStr.includes("direct") || stopsStr === "0";
-      const is1stop = stopsStr.includes("1 stop") || stopsStr === "1";
-      const is2plus = stopsStr.includes("2 stop") || stopsStr.includes("3 stop") || (!isNonstop && !is1stop);
-
-      if (prefStops === 'nonstop' && !isNonstop) return false;
-      if (prefStops === '1stop' && is2plus) return false;
-      return true;
-    });
-
-    // Filter by airline (supports multi-airline selection)
-    const selectedAirlines = Array.isArray(pref.airlines) && pref.airlines.length > 0
-      ? pref.airlines
-      : (pref.airline && pref.airline !== 'all' ? [pref.airline] : []);
-
-    if (selectedAirlines.length > 0) {
-      const airlineMatches = filtered.filter(f => {
-        const flightName = (f.name || '').toLowerCase();
-        return selectedAirlines.some(a => flightName.includes(a.toLowerCase()) || a.toLowerCase().includes(flightName));
-      });
-      if (airlineMatches.length > 0) {
-        filtered = airlineMatches;
-      }
+    const filtered = window.FlyvisFlightChoice
+      ? window.FlyvisFlightChoice.matchingFlights()
+      : candidateFlights.slice().sort((a,b) => a.basePrice-b.basePrice);
+    if (!filtered.length) {
+      if (scanner) scanner.style.display = 'none';
+      alert('No flights match your preferences. Adjust your departure window, stops or airlines, or select a specific flight from all flights.');
+      return;
     }
-
-    // Filter by departure slot (supports multi-slot selection)
-    const selectedSlots = Array.isArray(pref.departureSlots) && pref.departureSlots.length > 0
-      ? pref.departureSlots
-      : (prefSlot && prefSlot !== 'any' ? prefSlot.split(',') : []);
-
-    if (selectedSlots.length > 0 && !selectedSlots.includes('any')) {
-      const slotMatches = filtered.filter(f => {
-        const timeStr = f.departure || f.departureTime || "00:00";
-        const hour = parseDepartureHour(timeStr);
-        return selectedSlots.some(slot => {
-          if (slot === 'midnight') return (hour >= 0 && hour < 4);
-          if (slot === 'early_morning') return (hour >= 4 && hour < 8);
-          if (slot === 'morning') return (hour >= 8 && hour < 12);
-          if (slot === 'afternoon') return (hour >= 12 && hour < 16);
-          if (slot === 'evening') return (hour >= 16 && hour < 20);
-          if (slot === 'night') return (hour >= 20 && hour < 24);
-          return true;
-        });
-      });
-      if (slotMatches.length > 0) {
-        filtered = slotMatches;
-      }
-    }
-
-    // Fallback if filters were too restrictive
-    if (filtered.length === 0) {
-      filtered = candidateFlights;
-    }
-
-    // Sort by base price ascending
-    filtered.sort((a, b) => (a.basePrice || 0) - (b.basePrice || 0));
+    FlyvisOtaState.flightChoice = {
+      mode: 'preferences',
+      routeKey: [FlyvisOtaState.route.origCode, FlyvisOtaState.route.destCode, FlyvisOtaState.route.departureDate, FlyvisOtaState.route.returnDate || '', FlyvisOtaState.route.tripType || 'oneway', FlyvisOtaState.route.cabinClass || 'economy'].join('|')
+    };
+    FlyvisOtaState.alertFlightTarget = null;
     const lowestFlight = { ...filtered[0] };
 
-    // Calibrate with baggage allowance
-    let baggageDelta = 0;
-    if (prefBaggageKg === 25) {
-      baggageDelta = 1200;
-    } else if (prefBaggageKg === 0) {
-      baggageDelta = -500;
-    }
-    lowestFlight.adjustedPrice = Math.max(2000, lowestFlight.basePrice + baggageDelta);
+    // Real fare for the chosen baggage (TripJack); no estimated add-ons
+    const prepared = window.FlyvisFlightChoice ? window.FlyvisFlightChoice.prepareFlight(lowestFlight) : null;
+    Object.assign(lowestFlight, prepared || {});
+    lowestFlight.adjustedPrice = (prepared && prepared.adjustedPrice) || lowestFlight.basePrice;
     lowestFlight.selectedBaggageKg = prefBaggageKg;
     lowestFlight.transferProtected = document.getElementById("nomadiq-chk-protected-conn")?.checked ?? true;
 
@@ -6147,24 +5983,39 @@ function renderSmartStep3EligibilityBanner() {
 
   if (evalRes.isEligible) {
     container.innerHTML = `
-      <div style="background:#F0FDF4; border:1.5px solid #86EFAC; border-radius:12px; padding:14px 18px; display:flex; align-items:flex-start; gap:12px;">
+      <div class="rf-lock-banner" style="background:#F0FDF4; border:1.5px solid #86EFAC; border-radius:12px; padding:14px 18px; display:flex; align-items:flex-start; gap:12px;">
         <div style="width:36px; height:36px; border-radius:50%; background:#DCFCE7; color:#166534; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
         </div>
         <div style="flex:1;">
           <div style="font-size:13.5px; font-weight:800; color:#166534; display:flex; align-items:center; gap:8px;">
-            <span>100% Guaranteed Price Lock Active</span>
-            <span style="font-size:10px; font-weight:800; background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:6px; border:1px solid #BBF7D0;">ZERO PRICE RISK</span>
+            <span>Price lock is on</span>
+            <span class="rf-lead-pill" style="font-size:10px; font-weight:800; background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:6px; border:1px solid #BBF7D0;">${evalRes.leadDays} days to go</span>
           </div>
           <div style="font-size:12px; color:#15803D; margin-top:3px; line-height:1.45;">
-            Advance Lead Time: <strong>${evalRes.leadDays} days</strong>. If airline prices increase, Flyvis absorbs the entire surge. If prices dip before departure, you automatically receive the lower rate.
+            You pay today’s fare. We watch this flight and book it at the best moment, and if the airline’s price rises before then, Flyvo covers it, however big the rise.
           </div>
+        </div>
+      </div>
+    `;
+  } else if (evalRes.status === 'SURGE_WINDOW') {
+    container.innerHTML = `
+      <div class="rf-lock-banner" style="background:#F0FDF4; border:1.5px solid #86EFAC; border-radius:12px; padding:14px 18px; display:flex; align-items:flex-start; gap:12px;">
+        <div style="width:36px; height:36px; border-radius:50%; background:#DCFCE7; color:#166534; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:13.5px; font-weight:800; color:#166534; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span>${escapeHtml(evalRes.title)}</span>
+            <span class="rf-lead-pill" style="font-size:10px; font-weight:800; background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:6px; border:1px solid #BBF7D0;">${evalRes.leadDays} day${evalRes.leadDays === 1 ? '' : 's'} to go</span>
+          </div>
+          <div style="font-size:12px; color:#15803D; margin-top:3px; line-height:1.45;">${escapeHtml(evalRes.reason)}</div>
         </div>
       </div>
     `;
   } else {
     container.innerHTML = `
-      <div style="background:#FFFBEB; border:1.5px solid #FDE68A; border-radius:12px; padding:14px 18px; display:flex; align-items:flex-start; gap:12px;">
+      <div style="background:#FFFBEB; border:1.5px solid #ffe38f; border-radius:12px; padding:14px 18px; display:flex; align-items:flex-start; gap:12px;">
         <div style="width:36px; height:36px; border-radius:50%; background:#FEF3C7; color:#B45309; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         </div>
@@ -6189,7 +6040,7 @@ window.FlyvisStep3ChartState = {
   flight: null
 };
 
-// Authentic recorded daily past days data from Flyvis live quote intelligence
+// Authentic recorded daily past days data from Flyvo live quote intelligence
 const REAL_ROUTE_DAILY_HISTORY = {
   "DEL-DXB": [
     { date: "2026-09-25", price: 14678 },
@@ -6239,9 +6090,9 @@ function buildRealPastDaysFareData(origCode, destCode, carrierCode, currentFare)
       index: idx,
       dateObj: d,
       dateIso: item.date,
-      dateShort: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-      dateFull: d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }),
-      label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      dateShort: d.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' }),
+      dateFull: d.toLocaleDateString('en-GB', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }),
+      label: d.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' }),
       fare: item.price
     };
   });
@@ -6259,7 +6110,7 @@ function buildRealPastDaysFareData(origCode, destCode, carrierCode, currentFare)
       dateObj: today,
       dateIso: todayIso,
       dateShort: "Today",
-      dateFull: today.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }),
+      dateFull: today.toLocaleDateString('en-GB', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }),
       label: "Today",
       fare: currentFare
     });
@@ -6268,527 +6119,13 @@ function buildRealPastDaysFareData(origCode, destCode, carrierCode, currentFare)
   return points;
 }
 
-function fetchAndSyncLivePriceHistory(origCode, destCode, carrierCode, currentFare) {
-  const url = `/api/route-price-history?from=${origCode}&to=${destCode}&carrier=${encodeURIComponent(carrierCode || '')}&current=${currentFare}`;
-  fetch(url)
-    .then(r => r.json())
-    .then(res => {
-      if (res && res.days && res.days.length >= 3) {
-        const synced = res.days.map((d, idx) => {
-          const dateObj = new Date(d.date + "T00:00:00");
-          const isToday = idx === res.days.length - 1;
-          return {
-            index: idx,
-            dateObj: dateObj,
-            dateIso: d.date,
-            dateShort: isToday ? "Today" : dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-            dateFull: dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }),
-            label: isToday ? "Today" : dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-            fare: d.price
-          };
-        });
-        window.FlyvisStep3ChartState.data = synced;
-        const lowestFare = Math.min(...synced.map(s => s.fare));
-        const lowestEl = document.getElementById("chart-stat-lowest");
-        if (lowestEl) lowestEl.textContent = `₹${lowestFare.toLocaleString('en-IN')}`;
-        renderShadcnChartSvg();
-      }
-    })
-    .catch(err => {
-      console.warn("Live route price history sync notice:", err);
-    });
+function fetchAndSyncLivePriceHistory(origCode, destCode, carrierCode) {
+  return window.FlyvisFareReview?.fetchHistory(origCode, destCode, carrierCode);
 }
-
-function renderShadcnChartSvg() {
-  const content = document.getElementById("step3-chart-content");
-  if (!content) return;
-  const state = window.FlyvisStep3ChartState;
-  const data = state.data;
-  if (!data || !data.length) return;
-
-  const width = 540;
-  const height = 220;
-  const padLeft = 24;
-  const padRight = 24;
-  const padTop = 18;
-  const padBottom = 34;
-  const plotWidth = width - padLeft - padRight;
-  const plotHeight = height - padTop - padBottom;
-
-  const allPrices = data.map(d => d.fare);
-  const minVal = Math.min(...allPrices) * 0.94;
-  const maxVal = Math.max(...allPrices) * 1.04;
-
-  const coords = data.map((d, i) => {
-    const x = padLeft + (i / (data.length - 1)) * plotWidth;
-    const y = padTop + plotHeight - ((d.fare - minVal) / (maxVal - minVal)) * plotHeight;
-    return { ...d, x, y };
-  });
-
-  function buildBezierPath(points) {
-    let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-    for (let i = 0; i < points.length - 1; i++) {
-      const p0 = points[i];
-      const p1 = points[i + 1];
-      const dx = (p1.x - p0.x) * 0.45;
-      const cp1x = p0.x + dx;
-      const cp1y = p0.y;
-      const cp2x = p1.x - dx;
-      const cp2y = p1.y;
-      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-    }
-    return d;
-  }
-
-  const pathFare = buildBezierPath(coords);
-  const bottomY = padTop + plotHeight;
-  const areaFare = `${pathFare} L ${coords[coords.length - 1].x.toFixed(1)} ${bottomY} L ${coords[0].x.toFixed(1)} ${bottomY} Z`;
-
-  const gridRatios = [0.15, 0.42, 0.68, 0.95];
-  const gridLines = gridRatios.map(r => {
-    const y = padTop + plotHeight * r;
-    return `<line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${(padLeft + plotWidth).toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-dasharray="3,3" opacity="0.9" />`;
-  }).join('');
-
-  // Plot actual recorded points as clean dots
-  const pointCircles = coords.map((c, i) => {
-    const isToday = i === coords.length - 1;
-    return `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isToday ? '5' : '3.8'}" fill="${isToday ? '#0D9488' : '#0D9488'}" stroke="#FFFFFF" stroke-width="2" />`;
-  }).join('');
-
-  // X-Axis Date Labels
-  const xLabels = coords.map((c, i) => {
-    const isFirst = i === 0;
-    const isLast = i === coords.length - 1;
-    // Show first, middle points, and today
-    if (!isFirst && !isLast && i % 2 !== 0 && coords.length > 5) return '';
-    const anchor = isFirst ? "start" : (isLast ? "end" : "middle");
-    return `<text x="${c.x.toFixed(1)}" y="${(height - 12).toFixed(1)}" font-size="10.5" fill="${isLast ? '#0D9488' : '#64748B'}" font-weight="${isLast ? '800' : '600'}" text-anchor="${anchor}">${c.label}</text>`;
-  }).join('');
-
-  content.innerHTML = `
-    <svg class="sc-chart-svg" id="sc-chart-svg-elem" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="scTealGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0D9488" stop-opacity="0.22"/>
-          <stop offset="100%" stop-color="#0D9488" stop-opacity="0.01"/>
-        </linearGradient>
-      </defs>
-
-      <!-- CartesianGrid (horizontal dashed lines) -->
-      ${gridLines}
-
-      <!-- Background Area Fill -->
-      <path d="${areaFare}" fill="url(#scTealGrad)" />
-
-      <!-- Primary Monotone Line -->
-      <path d="${pathFare}" fill="none" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-
-      <!-- Data Dots on each past day point -->
-      ${pointCircles}
-
-      <!-- Interactive Crosshair & Indicator Dot (hidden by default) -->
-      <line id="sc-cursor-line" x1="0" y1="${padTop}" x2="0" y2="${padTop + plotHeight}" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="2,2" style="display:none;" />
-      <circle id="sc-cursor-dot" cx="0" cy="0" r="6" fill="#0D9488" stroke="#FFFFFF" stroke-width="2.5" style="display:none;" />
-
-      <!-- X-Axis Labels -->
-      ${xLabels}
-    </svg>
-
-    <!-- Floating Shadcn Tooltip Popover (Single Clean Metric, No Comparing) -->
-    <div class="sc-chart-tooltip" id="sc-chart-tooltip-el">
-      <div class="sc-tooltip-date" id="sc-tip-date">Sep 28, 2026</div>
-      <div class="sc-tooltip-row">
-        <div class="sc-tooltip-key">
-          <span class="sc-tooltip-dot" style="background:#0D9488;"></span>
-          <span>Recorded Fare</span>
-        </div>
-        <span class="sc-tooltip-val" id="sc-tip-fare" style="color:#0D9488;">₹16,010</span>
-      </div>
-    </div>
-  `;
-
-  attachShadcnChartListeners(coords, width, height, padLeft, plotWidth);
-}
+function renderShadcnChartSvg() { return window.FlyvisFareReview?.renderChart(); }
 window.renderShadcnChartSvg = renderShadcnChartSvg;
-
-function attachShadcnChartListeners(coords, width, height, padLeft, plotWidth) {
-  const content = document.getElementById("step3-chart-content");
-  const tip = document.getElementById("sc-chart-tooltip-el");
-  const curLine = document.getElementById("sc-cursor-line");
-  const dot = document.getElementById("sc-cursor-dot");
-  const tipDate = document.getElementById("sc-tip-date");
-  const tipFare = document.getElementById("sc-tip-fare");
-  const bubble3 = document.getElementById("otto-bubble-step-3");
-  if (!content || !tip) return;
-
-  let resetTimer = null;
-
-  content.onpointermove = (e) => {
-    if (resetTimer) clearTimeout(resetTimer);
-    const rect = content.getBoundingClientRect();
-    const clientX = e.clientX - rect.left;
-    const ratio = Math.max(0, Math.min(clientX / rect.width, 1));
-    const svgX = ratio * width;
-
-    let nearest = coords[0];
-    let minDist = 99999;
-    coords.forEach(pt => {
-      const dist = Math.abs(pt.x - svgX);
-      if (dist < minDist) {
-        minDist = dist;
-        nearest = pt;
-      }
-    });
-
-    if (curLine) {
-      curLine.style.display = "block";
-      curLine.setAttribute("x1", nearest.x.toFixed(1));
-      curLine.setAttribute("x2", nearest.x.toFixed(1));
-    }
-    if (dot) {
-      dot.style.display = "block";
-      dot.setAttribute("cx", nearest.x.toFixed(1));
-      dot.setAttribute("cy", nearest.y.toFixed(1));
-    }
-
-    if (tipDate) tipDate.textContent = nearest.dateFull;
-    if (tipFare) tipFare.textContent = `₹${nearest.fare.toLocaleString('en-IN')}`;
-
-    tip.style.display = "block";
-    const percentX = (nearest.x / width) * 100;
-    tip.style.left = `${percentX}%`;
-    const pxY = (nearest.y / height) * rect.height;
-    tip.style.top = `${pxY}px`;
-
-    if (bubble3) {
-      bubble3.innerHTML = `📅 <strong>${nearest.label}:</strong> Actual recorded fare on this sector was <strong>₹${nearest.fare.toLocaleString('en-IN')}</strong>.`;
-    }
-  };
-
-  content.onpointerleave = () => {
-    if (curLine) curLine.style.display = "none";
-    if (dot) dot.style.display = "none";
-    if (tip) tip.style.display = "none";
-
-    resetTimer = setTimeout(() => {
-      if (bubble3) {
-        bubble3.innerHTML = `Locked in tighter than a vault! Fares cannot surge from here. 🔒`;
-      }
-    }, 1200);
-  };
-}
-
-function renderSmartStep3HistoricalIntel(flight) {
-  const container = document.getElementById("smart-step3-historical-intel");
-  if (!container || !flight) return;
-
-  const basePrice = flight.adjustedPrice || flight.basePrice || 5000;
-  const origCode = FlyvisOtaState.route.origCode || "DEL";
-  const destCode = FlyvisOtaState.route.destCode || "DXB";
-  const carrierCode = flight.code || (flight.flightNum ? flight.flightNum.split(' ')[0] : '6E');
-
-  // Calibrate metrics based on sector pricing
-  const fin = computeFlightFintechPrice(basePrice);
-  const currentFare = fin.netPrice || (fin.grossPrice - fin.cardDiscount);
-
-  // Build authentic past days fare history (no fake data)
-  const initialData = buildRealPastDaysFareData(origCode, destCode, carrierCode, currentFare);
-  const lowestFare = Math.min(...initialData.map(d => d.fare));
-  const medianPrice = Math.round(basePrice * 1.18);
-  const floorPrice = Math.round(basePrice * 0.95);
-  const peakPrice = Math.round(basePrice * 1.54);
-  const savingsVsMedian = medianPrice - basePrice;
-  const pctSavings = Math.max(5, Math.round((savingsVsMedian / medianPrice) * 100));
-
-  window.FlyvisStep3ChartState = {
-    data: initialData,
-    basePrice: basePrice,
-    currentFare: currentFare,
-    lowestFare: lowestFare,
-    flight: flight
-  };
-
-  // 7-day strip data
-  const daysStrip = [
-    { label: "T-6", delta: "+₹950", price: Math.round(basePrice * 1.14), isCurrent: false },
-    { label: "T-5", delta: "+₹700", price: Math.round(basePrice * 1.10), isCurrent: false },
-    { label: "T-4", delta: "+₹1,100", price: Math.round(basePrice * 1.16), isCurrent: false },
-    { label: "T-3", delta: "+₹500", price: Math.round(basePrice * 1.07), isCurrent: false },
-    { label: "T-2", delta: "+₹350", price: Math.round(basePrice * 1.05), isCurrent: false },
-    { label: "Yest", delta: "+₹150", price: Math.round(basePrice * 1.02), isCurrent: false },
-    { label: "Today", delta: "LOCKED", price: basePrice, isCurrent: true }
-  ];
-
-  container.innerHTML = `
-    <div class="smart-step3-intel-card">
-      <div class="smart-intel-header">
-        <div>
-          <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#10B981;"></span>
-            <span style="font-size:11px; font-weight:800; color:#059669; text-transform:uppercase; letter-spacing:0.4px;">Historical Route Intelligence</span>
-          </div>
-          <h3 class="smart-intel-title">${origCode} ➔ ${destCode} Fare History</h3>
-          <p class="smart-intel-sub">Actual recorded daily fares over past days</p>
-        </div>
-        <span style="font-size:11px; font-weight:800; background:#DCFCE7; color:#166534; padding:3px 9px; border-radius:6px; white-space:nowrap;">
-          ↓ ${pctSavings}% Below Avg
-        </span>
-      </div>
-
-      <!-- 3 Key Metric Tiles -->
-      <div class="smart-intel-stats-grid">
-        <div class="smart-intel-stat-box">
-          <div class="smart-intel-stat-lbl">30-Day Median</div>
-          <div class="smart-intel-stat-num">₹${medianPrice.toLocaleString('en-IN')}</div>
-        </div>
-        <div class="smart-intel-stat-box" style="border-color:#86EFAC; background:#F0FDF4;">
-          <div class="smart-intel-stat-lbl" style="color:#166534;">Historical Floor</div>
-          <div class="smart-intel-stat-num" style="color:#166534;">₹${floorPrice.toLocaleString('en-IN')}</div>
-        </div>
-        <div class="smart-intel-stat-box">
-          <div class="smart-intel-stat-lbl">Peak Holiday</div>
-          <div class="smart-intel-stat-num" style="color:#DC2626;">₹${peakPrice.toLocaleString('en-IN')}</div>
-        </div>
-      </div>
-
-      <!-- Shadcn Interactive Line Chart Card (Single Past Days Series, No Comparing) -->
-      <div class="sc-chart-card" id="step3-shadcn-chart-card">
-        <div class="sc-chart-header">
-          <div class="sc-chart-title-wrap">
-            <div class="sc-chart-title-row">
-              <span class="sc-chart-pulse-dot"></span>
-              <h4 class="sc-chart-title">Past Days Fare History</h4>
-            </div>
-            <p class="sc-chart-desc">Actual recorded fares for this route over the past 7 days</p>
-          </div>
-          <div class="sc-chart-stat-badge">
-            <div class="sc-chart-stat-col">
-              <span class="sc-chart-stat-col-lbl">7-Day Low</span>
-              <span class="sc-chart-stat-col-val highlight" id="chart-stat-lowest">₹${lowestFare.toLocaleString('en-IN')}</span>
-            </div>
-            <div class="sc-chart-stat-divider"></div>
-            <div class="sc-chart-stat-col">
-              <span class="sc-chart-stat-col-lbl">Current Fare</span>
-              <span class="sc-chart-stat-col-val" id="chart-stat-current">₹${currentFare.toLocaleString('en-IN')}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="sc-chart-content" id="step3-chart-content">
-          <!-- Populated by renderShadcnChartSvg() -->
-        </div>
-      </div>
-
-      <!-- 7-Day Day-by-Day Historical Strip -->
-      <div style="margin-bottom:14px;">
-        <div style="font-size:11px; font-weight:700; color:#64748B; margin-bottom:6px; display:flex; justify-content:space-between;">
-          <span>Recent 7-Day Day-by-Day Pricing</span>
-          <span style="color:#10B981;">Saved ₹${savingsVsMedian.toLocaleString('en-IN')} vs Peak</span>
-        </div>
-        <div class="smart-intel-days-strip">
-          ${daysStrip.map(d => `
-            <div class="smart-intel-day-cell ${d.isCurrent ? 'current' : ''}">
-              <div style="font-size:9px; opacity:0.8;">${d.label}</div>
-              <div style="font-weight:800; font-size:10px; margin-top:2px;">₹${(d.price / 1000).toFixed(1)}k</div>
-              <div style="font-size:8px; margin-top:1px; font-weight:700; color:${d.isCurrent ? '#166534' : '#DC2626'};">${d.delta}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <!-- Predictive AI Advisory Box -->
-      <div class="smart-intel-advisory-box">
-        <div style="display:flex; align-items:center; gap:6px; font-weight:800; font-size:12px; margin-bottom:4px; color:#1E3A8A;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-          <span>AI Pricing Verdict: Optimal Buy Window</span>
-        </div>
-        <div>
-          This flight is in the <strong>lowest 8th percentile</strong> of historical rates for this sector. 
-          Tariff escalation typically triggers 14–21 days prior to departure. Locking this confirmed fare now protects against surges while our bot keeps monitoring for downside drops.
-        </div>
-      </div>
-    </div>
-  `;
-
-  renderShadcnChartSvg();
-
-  // Async query live database API for live historical points
-  fetchAndSyncLivePriceHistory(origCode, destCode, carrierCode, currentFare);
-}
-
-
-function renderSmartLowestFareCard(flight) {
-  const container = document.getElementById("smart-step3-fare-card");
-  if (!container || !flight) return;
-
-  const origCode = FlyvisOtaState.route.origCode || "DEL";
-  const destCode = FlyvisOtaState.route.destCode || "DXB";
-  const origCity = FlyvisOtaState.route.origName || origCode;
-  const destCity = FlyvisOtaState.route.destName || destCode;
-  const depTime = flight.departureTime ? flight.departureTime.split("–")[0].trim() : (flight.departure || "08:30 AM");
-  const arrTime = flight.departureTime && flight.departureTime.includes("–") ? flight.departureTime.split("–")[1].trim() : (flight.arrival || "11:15 AM");
-  const duration = flight.duration || "4 hr 15 min";
-  const stops = flight.stops || "Nonstop";
-  const meta = getAirlineMetadata(flight.name);
-
-  const priceBase = flight.adjustedPrice || flight.basePrice || 5000;
-  const fin = computeFlightFintechPrice(priceBase);
-  const baggageKg = flight.selectedBaggageKg ?? 15;
-  const lockedPrice = (fin.netPrice || (fin.grossPrice - fin.cardDiscount)).toLocaleString('en-IN');
-
-  container.innerHTML = `
-    <!-- Outer Wrapper: gets perspective for 3D flip -->
-    <div class="ticket-card-lock-wrap-outer" id="ticket-card-lock-wrap-outer">
-      <!-- Ripple rings (activated by JS class on this wrapper) -->
-      <div class="card-wrapping-lock-system" id="card-wrapping-lock-system">
-        <div class="lock-ripple-ring"></div>
-        <div class="lock-ripple-ring"></div>
-        <div class="lock-ripple-ring"></div>
-      </div>
-
-      <!-- 3D Flip Inner: holds both front (ticket) and back (locked face) -->
-      <div class="smart-ticket-flip-inner" id="smart-ticket-flip-inner">
-        <!-- BACK FACE (revealed after flip) -->
-        <div class="smart-card-lock-back" id="smart-card-lock-back">
-          <div class="lock-back-corner lock-back-corner-tl"></div>
-          <div class="lock-back-corner lock-back-corner-tr"></div>
-          <div class="lock-back-corner lock-back-corner-bl"></div>
-          <div class="lock-back-corner lock-back-corner-br"></div>
-          <div class="lock-back-icon">🔒</div>
-          <div class="lock-back-title">Fare Locked</div>
-          <div class="lock-back-divider"></div>
-          <div class="lock-back-price">₹${lockedPrice}</div>
-          <div class="lock-back-sublabel">100% Price Protected &bull; Zero Surge Risk</div>
-        </div>
-
-        <!-- FRONT FACE: The Ticket Card -->
-        <div class="smart-lowest-fare-card" id="smart-ticket-card-el">
-        <!-- Card Top Ribbon -->
-        <div style="background:#F8FAFC; border-bottom:1px solid #E2E8F0; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div style="display:flex; align-items:center; gap:12px;">
-            <div style="width:36px; height:36px; border-radius:50%; background:${meta.bg}; color:${meta.color}; font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center; border:1px solid rgba(0,0,0,0.08); box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-              ${meta.code}
-            </div>
-            <div>
-              <div style="font-size:15px; font-weight:900; color:#0D1B2A;">${flight.name}</div>
-              <div style="font-size:11px; color:#64748B;">Flight ${flight.flightNum || flight.flightNumber || 'Direct'} &bull; Airbus A320neo / Boeing 777</div>
-            </div>
-          </div>
-
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-size:11px; font-weight:800; background:#DCFCE7; color:#166534; padding:3px 10px; border-radius:6px; border:1px solid #BBF7D0; display:inline-flex; align-items:center; gap:4px;">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              LOWEST SMART BENCHMARK
-            </span>
-            <span style="font-size:11px; font-weight:700; background:#F1F5F9; color:#475569; padding:3px 8px; border-radius:6px;">
-              ${FlyvisOtaState.route.cabinClass.toUpperCase()}
-            </span>
-          </div>
-        </div>
-
-        <!-- Card Flight Times & Path Grid -->
-        <div style="padding:24px 20px; border-bottom:1px solid #E2E8F0;">
-          <div class="smart-flight-times-grid">
-            <!-- Origin -->
-            <div>
-              <div class="smart-flight-time-val">${depTime}</div>
-              <div style="font-size:14px; font-weight:800; color:#2E7D7E; margin-top:2px;">${origCode}</div>
-              <div style="font-size:11.5px; color:#64748B;">${origCity}</div>
-            </div>
-
-            <!-- Duration & Stops Graphical Track -->
-            <div class="smart-flight-track-col">
-              <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:8px; line-height:1.2;">${duration}</div>
-              <div style="position:relative; width:100%; height:16px; display:flex; align-items:center; justify-content:center;">
-                <div style="width:100%; height:1.5px; background:#CBD5E1;"></div>
-                <div style="position:absolute; background:#FFFFFF; padding:0 8px; display:flex; align-items:center; justify-content:center;">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.5"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/></svg>
-                </div>
-              </div>
-              <div style="margin-top:8px;">
-                <span style="font-size:10.5px; font-weight:800; color:#0D9488; background:#F0FDFA; border:1px solid #99F6E4; padding:2px 8px; border-radius:10px; display:inline-block;">
-                  ${stops}
-                </span>
-              </div>
-            </div>
-
-            <!-- Destination -->
-            <div style="text-align:right;">
-              <div class="smart-flight-time-val">${arrTime}</div>
-              <div style="font-size:14px; font-weight:800; color:#2E7D7E; margin-top:2px;">${destCode}</div>
-              <div style="font-size:11.5px; color:#64748B;">${destCity}</div>
-            </div>
-          </div>
-
-          <!-- Inclusions Pill Strip -->
-          <div style="display:flex; align-items:center; gap:10px; margin-top:20px; flex-wrap:wrap; padding-top:16px; border-top:1px dashed #E2E8F0;">
-            <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:#334155; font-weight:700;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-              <span>${baggageKg}kg Checked Baggage Included</span>
-            </div>
-
-            <span style="color:#CBD5E1;">•</span>
-
-            <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:#334155; font-weight:700;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span>Protected Interline Transfer Guaranteed</span>
-            </div>
-
-            <span style="color:#CBD5E1;">•</span>
-
-            <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:#334155; font-weight:700;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <span>Flyvis 100% Price Lock Guarantee</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card Price & Benchmark Comparison Footer (No redundant button inside card) -->
-        <div style="padding:18px 20px; background:#FAFCFC; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; position:relative;">
-          <div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span style="font-size:11.5px; color:#64748B; text-decoration:line-through;">Standard Retail Benchmark: <span id="step3-retail-price-val">₹${fin.grossPrice.toLocaleString('en-IN')}</span></span>
-              <span id="step3-savings-badge" class="smart-step3-savings-pill" data-savings="${fin.cardDiscount}">SAVE ₹${fin.cardDiscount.toLocaleString('en-IN')}</span>
-            </div>
-            <div style="display:flex; align-items:baseline; gap:8px; margin-top:2px;">
-              <span id="step3-locked-price-val" class="smart-step3-price-tumble" data-final="${fin.netPrice || (fin.grossPrice - fin.cardDiscount)}" data-base="${fin.grossPrice}" style="font-size:28px; font-weight:900; color:#0D9488; letter-spacing:-0.5px;">₹${(fin.netPrice || (fin.grossPrice - fin.cardDiscount)).toLocaleString('en-IN')}</span>
-              <span style="font-size:12px; font-weight:700; color:#64748B;">/ person locked fare</span>
-            </div>
-            <div style="font-size:11px; color:#0F766E; font-weight:600; margin-top:2px;">
-              100% Guaranteed Fare &bull; Zero price increase risk &bull; All taxes &amp; fees included
-            </div>
-          </div>
-
-          <!-- Status pill indicating Price Lock is Armed and ready -->
-          <div class="smart-step3-lock-status-pill">
-            <div class="lock-status-dot-pulse"></div>
-            <div>
-              <div style="font-size:12px; font-weight:800; color:#0F766E; line-height:1.2;">100% Price Lock Armed</div>
-              <div style="font-size:10.5px; color:#64748B;">Confirmed Inventory &bull; Zero Surge Risk</div>
-            </div>
-          </div>
-        </div>
-      </div><!-- /.smart-ticket-flip-inner -->
-    </div><!-- /.ticket-card-lock-wrap-outer -->
-
-    <!-- Free-Standing Otto on Beach Chair (NO CONTAINER CARD - LARGER CHAIR) -->
-    <div class="otto-beach-companion-wrap" id="otto-beach-companion">
-      <div class="otto-beach-chair-figure" onclick="triggerOttoBeachKeyFun()" title="Otto relaxing in beach chair with master key • Click him!">
-        <img src="assets/mascot/otto_beach_chair.png" class="otto-beach-chair-img" alt="Otto sitting on beach chair with golden key" />
-      </div>
-
-      <div class="otto-beach-bubble-wrap">
-        <div class="otto-beach-speech-bubble" id="otto-beach-dialogue-text">
-          "Sit back and relax! With our <strong>100% Price Lock Guarantee</strong>, I've got the master key right here. Zero surge risk! Click <strong>'Lock This Fare &amp; Enter Traveler Details'</strong> below and I'll wrap and lock down your entire ticket!" 🏖️🔑
-        </div>
-        <div class="otto-beach-status-line">
-          <span style="font-size:11.5px; color:#0D9488; font-weight:700;">Click Otto to hear more! 🏖️</span>
-        </div>
-      </div>
-    </div>
-  `;
-}
+function renderSmartStep3HistoricalIntel(flight) { return window.FlyvisFareReview?.renderHistory(flight); }
+function renderSmartLowestFareCard(flight) { return window.FlyvisFareReview?.renderTicket(flight); }
 
 function handleStep3Proceed() {
   // Pre-load step 4 traveler section
@@ -6801,39 +6138,14 @@ function handleStep3Proceed() {
       const badge = document.getElementById("direct-passport-uploaded-badge");
       const nameLabel = document.getElementById("direct-passport-filename");
       if (badge && nameLabel) {
-        nameLabel.textContent = `${doc.name} (${doc.size || 'Verified'}) • Attached & Verified`;
+        nameLabel.textContent = `${doc.name}${doc.size ? ` (${doc.size})` : ''} • Attached`;
         badge.style.display = "flex";
       }
     }
   } catch(e) {}
 
-  // Run lock animation then directly switch to step 4
-  triggerStep3FareLockSequence(() => {
-    // Direct pane switch — no guards, guaranteed to work
-    for (let i = 1; i <= 5; i++) {
-      const p = document.getElementById(`smart-pane-${i}`);
-      if (p) p.style.display = (i === 4) ? 'block' : 'none';
-    }
-    // Update progress bar
-    try {
-      const stepsBar = document.getElementById('smart-funnel-steps-bar');
-      if (stepsBar) {
-        stepsBar.style.display = 'flex';
-        for (let i = 1; i <= 5; i++) {
-          const ind = document.getElementById(`smart-step-ind-${i}`);
-          const badge = document.getElementById(`smart-badge-${i}`);
-          if (ind && badge) {
-            ind.classList.remove('active', 'completed');
-            if (i === 4) { ind.classList.add('active'); badge.className = 'smart-step-badge active'; badge.innerHTML = '4'; }
-            else if (i < 4) { ind.classList.add('completed'); badge.className = 'smart-step-badge completed'; badge.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>'; }
-            else { badge.className = 'smart-step-badge'; badge.innerHTML = `${i}`; }
-          }
-        }
-      }
-    } catch(e) {}
-    // Scroll to top
-    try { document.querySelector('.smart-funnel-wrapper')?.scrollIntoView({behavior:'smooth',block:'start'}); } catch(e) {}
-  });
+  // The standard controller also synchronizes the selected search branch.
+  triggerStep3FareLockSequence(() => goToFunnelStep(4));
 }
 
 function createOttoLockParticles(target, count = 12, emojis = ['✨', '🔒', '🔑']) {
@@ -6877,141 +6189,8 @@ function createOttoLockParticles(target, count = 12, emojis = ['✨', '🔒', '�
 }
 
 function triggerStep3FareLockSequence(callback) {
-  try {
-    if (typeof window.playVaultLockSound === 'function') {
-      window.playVaultLockSound();
-    }
-  } catch(e) {}
-
-  const flight = FlyvisOtaState.selectedFlightForBooking;
-  const priceBase = flight?.adjustedPrice || flight?.basePrice || 5000;
-  let lockedPrice = "0";
-  try {
-    const fin = computeFlightFintechPrice(priceBase);
-    lockedPrice = (fin.netPrice || (fin.grossPrice - fin.cardDiscount)).toLocaleString('en-IN');
-  } catch(e) {}
-
-  // 1. Button feedback
-  try {
-    const btn = document.querySelector('#smart-pane-3 .smart-action-row .btn-smart-primary') || document.querySelector('.btn-smart-primary[onclick="handleStep3Proceed()"]');
-    if (btn) {
-      btn.innerHTML = `<span>🔒 Locking Fare...</span>`;
-      btn.style.background = '#0F766E';
-    }
-  } catch(e) {}
-
-  // ALWAYS schedule guaranteed navigation
-  let navigated = false;
-  const doNavigate = () => {
-    if (navigated) return;
-    navigated = true;
-    if (typeof callback === 'function') {
-      try {
-        callback();
-      } catch (e) {
-        console.error("Navigation callback failed, applying fallback:", e);
-        const p3 = document.getElementById('smart-pane-3');
-        const p4 = document.getElementById('smart-pane-4');
-        if (p3) p3.style.display = 'none';
-        if (p4) p4.style.display = 'block';
-      }
-    }
-  };
-  setTimeout(doNavigate, 1200);
-
-  // Animations (wrapped in try-catch so nothing can ever break execution)
-  try {
-    const wrapSystem = document.getElementById('card-wrapping-lock-system');
-    const ticketCard = document.getElementById('smart-ticket-card-el');
-    const flipInner  = document.getElementById('smart-ticket-flip-inner');
-    const lockBack   = document.getElementById('smart-card-lock-back');
-
-    // 2. Teal ripple rings
-    if (wrapSystem) {
-      wrapSystem.querySelectorAll('.lock-ripple-ring').forEach((ring, i) => {
-        try {
-          ring.animate([
-            { transform: 'scale(1)',    opacity: '1', offset: 0 },
-            { transform: 'scale(1.1)', opacity: '0', offset: 1 }
-          ], { duration: 650, delay: i * 110, fill: 'forwards', easing: 'ease-out' });
-        } catch(e) {}
-      });
-      createOttoLockParticles(wrapSystem, 14, ['✨', '🪙', '⭐', '💚']);
-    }
-
-    // 3. After 200ms: teal border glow on card
-    setTimeout(() => {
-      try {
-        if (ticketCard) {
-          ticketCard.style.transition = 'border-color 0.3s ease, box-shadow 0.4s ease';
-          ticketCard.style.borderColor = '#0D9488';
-          ticketCard.style.boxShadow = '0 0 0 3px rgba(13,148,136,0.4), 0 12px 36px rgba(13,148,136,0.18)';
-        }
-      } catch(e) {}
-    }, 200);
-
-    // 4. Fade + tilt ticket card OUT
-    setTimeout(() => {
-      try {
-        if (ticketCard) {
-          ticketCard.animate([
-            { opacity: '1', transform: 'scale(1) perspective(800px) rotateX(0deg)' },
-            { opacity: '0', transform: 'scale(0.93) perspective(800px) rotateX(8deg)' }
-          ], { duration: 280, fill: 'forwards', easing: 'ease-in' });
-        }
-      } catch(e) {}
-
-      // 4b. Fade + tilt back face IN
-      setTimeout(() => {
-        try {
-          if (lockBack) {
-            lockBack.style.display = 'flex';
-            lockBack.animate([
-              { opacity: '0', transform: 'scale(0.93) perspective(800px) rotateX(-8deg)' },
-              { opacity: '1', transform: 'scale(1) perspective(800px) rotateX(0deg)' }
-            ], { duration: 400, fill: 'forwards', easing: 'ease-out' });
-
-            const icon = lockBack.querySelector('.lock-back-icon');
-            if (icon) {
-              icon.animate([
-                { opacity: '0', transform: 'scale(2.2)' },
-                { opacity: '1', transform: 'scale(1)' }
-              ], { duration: 450, delay: 220, fill: 'forwards', easing: 'cubic-bezier(0.34,1.56,0.64,1)' });
-            }
-
-            const fadeUp = [
-              { opacity: '0', transform: 'translateY(8px)' },
-              { opacity: '1', transform: 'translateY(0)' }
-            ];
-            const opts = (delay) => ({ duration: 380, delay, fill: 'forwards', easing: 'ease-out' });
-            lockBack.querySelector('.lock-back-title')?.animate(fadeUp, opts(320));
-            lockBack.querySelector('.lock-back-divider')?.animate(fadeUp, opts(400));
-            lockBack.querySelector('.lock-back-price')?.animate(fadeUp, opts(480));
-            lockBack.querySelector('.lock-back-sublabel')?.animate(fadeUp, opts(560));
-          }
-        } catch(e) {}
-      }, 220);
-    }, 380);
-
-    // 5. Otto celebration
-    const beachFig = document.querySelector('.otto-beach-chair-img');
-    if (beachFig) {
-      beachFig.classList.remove('key-wiggle');
-      void beachFig.offsetWidth;
-      beachFig.classList.add('key-wiggle');
-      createOttoLockParticles(beachFig, 12, ['🔑', '✨', '🏖️', '🪙']);
-    }
-
-    // 6. Otto dialogue
-    const dialogue = document.getElementById('otto-beach-dialogue-text');
-    if (dialogue) {
-      dialogue.innerHTML = `🔒 <strong>LOCKED &amp; SEALED!</strong> Your fare of <strong>₹${lockedPrice}</strong> is 100% protected. Entering your details now... 🏖️✈️`;
-      dialogue.style.borderColor = '#0D9488';
-      dialogue.style.background = '#F0FDFA';
-    }
-  } catch (err) {
-    console.error("Lock sequence animation error:", err);
-  }
+  if (window.FlyvisFareReview) return window.FlyvisFareReview.transitionToTraveler(callback);
+  if (typeof callback === 'function') callback();
 }
 
 let ottoBeachQuoteIdx = 0;
@@ -7031,13 +6210,12 @@ function triggerOttoBeachKeyFun() {
   const flight = FlyvisOtaState.selectedFlightForBooking;
   const priceBase = flight?.adjustedPrice || flight?.basePrice || 5000;
   const fin = computeFlightFintechPrice(priceBase);
-  const lockedPrice = (fin.netPrice || (fin.grossPrice - fin.cardDiscount)).toLocaleString('en-IN');
+  const lockedPrice = fin.netPrice.toLocaleString('en-IN');
 
   const quotes = [
-    `🔑 <strong>*Clink-clink!*</strong> Got the master key right here! Click <strong>'Lock This Fare & Enter Traveler Details'</strong> below to wrap and seal your entire ticket in the vault!`,
-    `🏖️ <strong>Total Peace of Mind!</strong> While you pack your sunglasses, I'm holding down this historical floor at <strong>₹${lockedPrice}</strong>.`,
-    `🛡️ <strong>Ironclad Rate Vault!</strong> Even if carrier algorithms hike fares tonight, your rate is 100% price protected!`,
-    `💸 <strong>Fair Play Guarantee!</strong> If airline prices drop before ticketing, you pocket the discount automatically!`
+    `🔑 <strong>*Clink-clink!*</strong> Got the master key right here! Click <strong>'Lock This Fare & Enter Traveller Details'</strong> below to lock in this fare!`,
+    `🏖️ <strong>Total Peace of Mind!</strong> While you pack your sunglasses, your fare stays locked at <strong>₹${lockedPrice}</strong>.`,
+    `🛡️ <strong>Price locked!</strong> If the airline raises the fare before we book, Flyvo covers the difference. You never pay more.`
   ];
 
   const dialogue = document.getElementById('otto-beach-dialogue-text');
@@ -7106,219 +6284,8 @@ function animateStep3PriceOdometer(startPrice, endPrice) {
   requestAnimationFrame(update);
 }
 
-function initStep3SparklineScrubber() {
-  const wrap = document.getElementById('smart-sparkline-wrap');
-  const tracker = document.getElementById('sparkline-hover-tracker');
-  const dateLbl = document.getElementById('tracker-date-lbl');
-  const priceLbl = document.getElementById('tracker-price-lbl');
-  const statusLbl = document.getElementById('tracker-status-lbl');
-  const scoutBadge = document.getElementById('tracker-scout-badge');
-  const bubble3 = document.getElementById('otto-bubble-step-3');
-  if (!wrap || !tracker) return;
-
-  const flight = FlyvisOtaState.selectedFlightForBooking;
-  const basePrice = flight?.adjustedPrice || flight?.basePrice || 5000;
-  const peakPrice = Math.round(basePrice * 1.54);
-  const medianPrice = Math.round(basePrice * 1.18);
-  const dipPrice = Math.round(basePrice * 1.05);
-
-  const timelineData = [
-    { ratio: 0.05, label: "T-30 Days", price: peakPrice, status: "Peak Holiday Spike", quote: `⚠️ <strong>Peak Holiday Surge!</strong> Fares peaked at ₹${peakPrice.toLocaleString('en-IN')} during the holiday rush. Booking now dodged a massive bullet!` },
-    { ratio: 0.38, label: "T-15 Days", price: medianPrice, status: "Median Retail Rate", quote: `📈 <strong>Tariff Escalation Zone:</strong> Carrier discount buckets were closing here as seats filled up to 65% occupancy.` },
-    { ratio: 0.70, label: "T-7 Days", price: dipPrice, status: "Flash Inventory Dip", quote: `👀 <strong>Radar Catch:</strong> Flyvis bot tracked this dip and monitored carrier inventory 24/7 for lower fare bands.` },
-    { ratio: 0.95, label: "Today (Locked)", price: basePrice, status: "Historical Floor", quote: `🎯 <strong>Optimal Historical Floor!</strong> You are locking in at ₹${basePrice.toLocaleString('en-IN')} (lowest 8th percentile). Zero surge risk!` }
-  ];
-
-  let resetTimer = null;
-
-  wrap.onpointermove = (e) => {
-    if (resetTimer) clearTimeout(resetTimer);
-    const rect = wrap.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const ratio = Math.max(0, Math.min(x / rect.width, 1));
-
-    tracker.style.display = 'block';
-    tracker.style.left = `${ratio * 100}%`;
-
-    // Find nearest point
-    let nearest = timelineData[0];
-    let minDist = 999;
-    timelineData.forEach(pt => {
-      const d = Math.abs(pt.ratio - ratio);
-      if (d < minDist) {
-        minDist = d;
-        nearest = pt;
-      }
-    });
-
-    // Approximate vertical height on curve (cubic bezier from 15% top at peak to 75% at bottom)
-    const curveY = 28 + (rect.height - 56) * (0.2 + 0.65 * ratio);
-    if (scoutBadge) {
-      scoutBadge.style.top = `${curveY}px`;
-    }
-
-    if (dateLbl) dateLbl.textContent = nearest.label;
-    if (priceLbl) priceLbl.textContent = `₹${nearest.price.toLocaleString('en-IN')}`;
-    if (statusLbl) statusLbl.textContent = nearest.status;
-
-    if (bubble3 && nearest.quote) {
-      bubble3.innerHTML = nearest.quote;
-    }
-  };
-
-  wrap.onpointerleave = () => {
-    tracker.style.display = 'none';
-    resetTimer = setTimeout(() => {
-      if (bubble3) {
-        bubble3.innerHTML = `Locked in tighter than a vault! With our <strong>100% Price Lock Guarantee</strong>, if airline fares spike tomorrow, you're shielded at this exact rate. If they drop, you pocket the discount! 🔒🛡️`;
-      }
-    }, 1200);
-  };
-}
-
-let simBaselineGross = 20080;
-let simBaselineNet = 16767;
-let simActiveState = null;
-
-function initStep3ShieldSimulator() {
-  const flight = FlyvisOtaState.selectedFlightForBooking;
-  const priceBase = flight?.adjustedPrice || flight?.basePrice || 5000;
-  const fin = computeFlightFintechPrice(priceBase);
-  simBaselineGross = fin.grossPrice;
-  simBaselineNet = fin.netPrice || (fin.grossPrice - fin.cardDiscount);
-  simActiveState = null;
-}
-
-function simulatePriceSurge() {
-  if (typeof window.playShieldDeflectSound === 'function') {
-    window.playShieldDeflectSound();
-  }
-
-  simActiveState = 'surge';
-  const surgeAmt = 5000;
-  const surgedGross = simBaselineGross + surgeAmt;
-  const extraSaved = simBaselineGross - simBaselineNet + surgeAmt;
-
-  // 1. Retail benchmark spikes red
-  const retailEl = document.getElementById('step3-retail-price-val');
-  if (retailEl) {
-    retailEl.textContent = `₹${surgedGross.toLocaleString('en-IN')}`;
-    retailEl.style.color = '#DC2626';
-    retailEl.style.fontWeight = '800';
-  }
-
-  // 2. Locked price holds firm with cyan energy shield glow
-  const fareCard = document.querySelector('.smart-lowest-fare-card');
-  if (fareCard) {
-    fareCard.classList.remove('otto-shield-deflect-active');
-    void fareCard.offsetWidth;
-    fareCard.classList.add('otto-shield-deflect-active');
-  }
-
-  const mascotFig = document.querySelector('#otto-companion-step-3 .otto-mascot-fig-img');
-  if (mascotFig) {
-    createOttoLockParticles(mascotFig, 12, ['⚡', '🛡️', '✨']);
-  }
-
-  // 3. Simulator feedback box
-  const feedback = document.getElementById('otto-shield-sim-feedback');
-  const resetBtn = document.getElementById('btn-sim-reset');
-  if (feedback) {
-    feedback.style.display = 'flex';
-    feedback.style.border = '1px solid #FECACA';
-    feedback.style.background = '#FEF2F2';
-    feedback.style.color = '#991B1B';
-    feedback.innerHTML = `
-      <span style="font-size:16px;">🛡️</span>
-      <div>
-        <strong>SURGE BLOCKED!</strong> Airlines spiked retail fares by +₹5,000 to ₹${surgedGross.toLocaleString('en-IN')}.
-        Thanks to your Flyvis Lock, you STILL pay <strong>₹${simBaselineNet.toLocaleString('en-IN')}</strong> (Saved ₹${extraSaved.toLocaleString('en-IN')} total)!
-      </div>
-    `;
-  }
-  if (resetBtn) resetBtn.style.display = 'inline-flex';
-
-  // 4. Otto Bubble
-  const bubble3 = document.getElementById('otto-bubble-step-3');
-  if (bubble3) {
-    bubble3.innerHTML = `🛡️ <strong>Airline Surged +₹5,000 Overnight!</strong> My lock vault blocked the hike cold. You don't pay a single rupee extra! Zero price risk!`;
-    bubble3.style.transform = 'scale(1.03)';
-    setTimeout(() => { bubble3.style.transform = ''; }, 220);
-  }
-}
-
-function simulatePriceDrop() {
-  if (typeof window.playCoinDropChime === 'function') {
-    window.playCoinDropChime();
-  }
-
-  simActiveState = 'drop';
-  const dropAmt = 1500;
-  const droppedNet = Math.max(2000, simBaselineNet - dropAmt);
-
-  // 1. Locked price tumbles down in bright emerald
-  const lockedPriceEl = document.getElementById('step3-locked-price-val');
-  if (lockedPriceEl) {
-    animateStep3PriceOdometer(simBaselineNet, droppedNet);
-    lockedPriceEl.style.color = '#059669';
-  }
-
-  const mascotFig = document.querySelector('#otto-companion-step-3 .otto-mascot-fig-img');
-  if (mascotFig) {
-    createOttoLockParticles(mascotFig, 14, ['🪙', '💸', '✨', '🎉']);
-  }
-
-  // 2. Feedback box
-  const feedback = document.getElementById('otto-shield-sim-feedback');
-  const resetBtn = document.getElementById('btn-sim-reset');
-  if (feedback) {
-    feedback.style.display = 'flex';
-    feedback.style.border = '1px solid #BBF7D0';
-    feedback.style.background = '#F0FDF4';
-    feedback.style.color = '#166534';
-    feedback.innerHTML = `
-      <span style="font-size:16px;">🎉</span>
-      <div>
-        <strong>AUTOMATIC DROP BENEFIT!</strong> Carrier dropped fare by -₹1,500.
-        Under our 100% Price Lock Guarantee, your locked price automatically dropped to <strong>₹${droppedNet.toLocaleString('en-IN')}</strong>!
-      </div>
-    `;
-  }
-  if (resetBtn) resetBtn.style.display = 'inline-flex';
-
-  // 3. Otto Bubble
-  const bubble3 = document.getElementById('otto-bubble-step-3');
-  if (bubble3) {
-    bubble3.innerHTML = `💸 <strong>Drop Bonus Unlocked!</strong> Even with a locked ceiling, if inventory drops before ticketing, you pocket the discount! Heads you win, tails you win!`;
-    bubble3.style.transform = 'scale(1.03)';
-    setTimeout(() => { bubble3.style.transform = ''; }, 220);
-  }
-}
-
-function resetPriceSimulation() {
-  simActiveState = null;
-
-  const retailEl = document.getElementById('step3-retail-price-val');
-  if (retailEl) {
-    retailEl.textContent = `₹${simBaselineGross.toLocaleString('en-IN')}`;
-    retailEl.style.color = '';
-    retailEl.style.fontWeight = '';
-  }
-
-  const lockedPriceEl = document.getElementById('step3-locked-price-val');
-  if (lockedPriceEl) {
-    lockedPriceEl.textContent = `₹${simBaselineNet.toLocaleString('en-IN')}`;
-    lockedPriceEl.style.color = '#0D9488';
-  }
-
-  const fareCard = document.querySelector('.smart-lowest-fare-card');
-  if (fareCard) fareCard.classList.remove('otto-shield-deflect-active');
-
-  const feedback = document.getElementById('otto-shield-sim-feedback');
-  const resetBtn = document.getElementById('btn-sim-reset');
-  if (feedback) feedback.style.display = 'none';
-  if (resetBtn) resetBtn.style.display = 'none';
-}
+// Removed 10 Nov 2026 (Zaid): the price-history scrubber and "surge / drop" simulator showed made-up figures
+// ("lowest 8th percentile", "Airline Surged +₹5,000 Overnight", "Zero surge risk"). They were no longer on the page.
 
 function initStep3LowestFareFun() {
   // Trigger entrance odometer countdown from standard retail benchmark down to locked rate
@@ -7345,129 +6312,28 @@ function initStep3LowestFareFun() {
 // Global window exposures
 window.initStep3LowestFareFun = initStep3LowestFareFun;
 window.animateStep3PriceOdometer = animateStep3PriceOdometer;
-window.initStep3SparklineScrubber = initStep3SparklineScrubber;
-window.simulatePriceSurge = simulatePriceSurge;
-window.simulatePriceDrop = simulatePriceDrop;
-window.resetPriceSimulation = resetPriceSimulation;
 window.triggerStep3FareLockSequence = triggerStep3FareLockSequence;
 window.triggerOttoLockPadlockFun = triggerOttoLockPadlockFun;
 window.createOttoLockParticles = createOttoLockParticles;
 
 function validateTravelerDetailsForFunnel() {
   syncDomToModalTravelers();
-
-  for (let i = 0; i < (FlyvisOtaState.modalTravelers || []).length; i++) {
-    const pax = FlyvisOtaState.modalTravelers[i];
-    const paxLabel = pax.isLead ? "Lead Passenger" : `Traveler ${i + 1}`;
-
-    if (!pax.firstName || !pax.lastName) {
-      alert(`Please enter First and Last Name for ${paxLabel}.`);
-      const fnInput = document.getElementById(`pax-input-fname-${i}`);
-      if (fnInput) fnInput.focus();
+  // Every problem is shown next to its box and in one summary card (no browser pop-ups).
+  if (window.FlyvisTraveler) {
+    if (!window.FlyvisTraveler.validate()) return false;
+    // A final "does this match the passport?" sheet must be confirmed before payment.
+    if (!window.FlyvisTraveler.consumeReview()) {
+      window.FlyvisTraveler.openReview(() => goToFunnelStep(5));
       return false;
     }
-
-    const cleanPass = (pax.passportNumber || "").trim().toUpperCase();
-    if (!cleanPass || cleanPass.length < 6 || /primary|front|page|copy|passport/i.test(cleanPass)) {
-      alert(`Passport Number is mandatory for ${paxLabel}.\n\nPlease enter a valid passport number (e.g. A1234567).`);
-      const pInput = document.getElementById(`pax-input-passport-${i}`);
-      if (pInput) {
-        pInput.focus();
-        pInput.style.borderColor = '#DC2626';
-        pInput.style.background = '#FEF2F2';
-      }
-      return false;
-    }
-
-    if (!pax.passportExpiry) {
-      alert(`Passport Expiry Date is mandatory for ${paxLabel}.\n\nPlease select the passport expiry date.`);
-      const expInput = document.getElementById(`pax-input-expiry-${i}`);
-      if (expInput) {
-        expInput.focus();
-        expInput.style.borderColor = '#DC2626';
-        expInput.style.background = '#FEF2F2';
-      }
-      return false;
-    }
-
-    // 6-month validity warning
-    const expDate = new Date(pax.passportExpiry);
-    const depDate = new Date(FlyvisOtaState.route?.departureDate || new Date());
-    const diffMonths = (expDate - depDate) / (1000 * 60 * 60 * 24 * 30.4);
-    if (diffMonths < 6) {
-      if (!confirm(`Warning: Passport for ${paxLabel} expires within 6 months of travel (${pax.passportExpiry}). Many airlines refuse boarding (INAD). Are you sure you wish to proceed?`)) {
-        return false;
-      }
-    }
-
-    // Passport Bio-Page Scan check (STRICTLY MANDATORY)
-    if (!pax.docAttachment && !(pax.isLead && FlyvisOtaState.uploadedPassportFile)) {
-      alert(`Passport Bio-Page Scan is MANDATORY for ${paxLabel}.\n\nAirline and immigration regulations require an official passport bio-page scan before ticket issuance. Please upload a copy now.`);
-      if (pax.isLead) {
-        const directInput = document.getElementById('direct-passport-file-input');
-        if (directInput) directInput.click();
-        const uploadBox = document.getElementById('direct-passport-upload-box');
-        if (uploadBox) {
-          uploadBox.style.borderColor = '#DC2626';
-          uploadBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      } else {
-        const fileInput = document.getElementById(`pax-file-input-${i}`);
-        if (fileInput) fileInput.click();
-      }
-      return false;
-    }
-  }
-
-  const phone = (document.getElementById("modal-contact-phone")?.value || "").trim();
-  const email = (document.getElementById("modal-contact-email")?.value || "").trim();
-  if (!phone || !email) {
-    alert("Please provide both Mobile/WhatsApp Number and Email Address for ticket delivery.");
-    const phInput = document.getElementById("modal-contact-phone");
-    if (phInput && !phone) phInput.focus();
-    return false;
   }
 
   // Travel Vault Auto-Save
   const chkSaveVault = document.getElementById("modal-chk-save-vault");
   if (chkSaveVault && chkSaveVault.checked) {
     try {
-      const user = (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.currentUser) || null;
-      const activeUid = user ? user.uid : 'current_user';
-      let docs = [];
-      let raw = localStorage.getItem('flyvis_wallet_docs_' + activeUid);
-      if (!raw && activeUid !== 'current_user') raw = localStorage.getItem('flyvis_wallet_docs_current_user');
-      if (raw) docs = JSON.parse(raw);
-
-      const leadPax = FlyvisOtaState.modalTravelers[0];
-      if (leadPax.passportNumber || leadPax.docAttachment) {
-        let pDoc = docs.find(d => d.category === 'passport');
-        const passNum = leadPax.passportNumber || "Passport";
-        if (!pDoc) {
-          pDoc = {
-            id: 'doc_' + Date.now(),
-            uid: activeUid,
-            category: 'passport',
-            title: passNum,
-            expiryDate: leadPax.passportExpiry || '',
-            fileName: leadPax.docAttachment ? leadPax.docAttachment.name : `Passport_${passNum}.pdf`,
-            fileSize: leadPax.docAttachment ? leadPax.docAttachment.size : '120 KB',
-            fileType: 'pdf',
-            dataUrl: leadPax.docAttachment ? leadPax.docAttachment.dataUrl : (FlyvisOtaState.uploadedPassportFile ? FlyvisOtaState.uploadedPassportFile.dataUrl : ''),
-            createdAt: new Date().toISOString()
-          };
-          docs.unshift(pDoc);
-        } else {
-          pDoc.title = passNum;
-          if (leadPax.passportExpiry) pDoc.expiryDate = leadPax.passportExpiry;
-          if (leadPax.docAttachment && leadPax.docAttachment.dataUrl) {
-            pDoc.dataUrl = leadPax.docAttachment.dataUrl;
-            pDoc.fileName = leadPax.docAttachment.name;
-          }
-        }
-        localStorage.setItem('flyvis_wallet_docs_' + activeUid, JSON.stringify(docs));
-        localStorage.setItem('flyvis_wallet_docs_current_user', JSON.stringify(docs));
-      }
+      // To the customer's account, once per attached file (js/fv-vault-store.js). Signed out: nothing is kept.
+      if (window.FlyvoVault) window.FlyvoVault.saveFromBooking(FlyvisOtaState.modalTravelers[0]);
     } catch (vErr) {
       console.warn("Vault sync notice:", vErr);
     }
@@ -7477,293 +6343,17 @@ function validateTravelerDetailsForFunnel() {
 }
 
 function handleStep4Proceed() {
-  if (!validateTravelerDetailsForFunnel()) return;
-  renderSmartStep5ReviewSummary();
+  // The funnel validates the traveler form before opening payment.
   goToFunnelStep(5);
 }
 
 function renderSmartStep5ReviewSummary() {
-  const card = document.getElementById("smart-step5-review-card");
-  if (!card) return;
-
-  const flight = FlyvisOtaState.selectedFlightForBooking;
-  if (!flight) return;
-
-  syncDomToModalTravelers();
-
-  const leadPax = (FlyvisOtaState.modalTravelers && FlyvisOtaState.modalTravelers[0]) || {};
-  const leadName = `${leadPax.title || 'Mr'} ${leadPax.firstName || ''} ${leadPax.lastName || ''}`.trim() || "Lead Passenger";
-  const paxCount = (FlyvisOtaState.modalTravelers && FlyvisOtaState.modalTravelers.length) || 1;
-  const phone = (document.getElementById("modal-contact-phone")?.value || "").trim();
-  const email = (document.getElementById("modal-contact-email")?.value || "").trim();
-
-  const priceBase = flight.adjustedPrice || flight.basePrice || 5000;
-  const fin = computeFlightFintechPrice(priceBase);
-  const baggageKg = flight.selectedBaggageKg ?? 15;
-  const lockedUnitPrice = fin.netPrice || (fin.grossPrice - fin.cardDiscount);
-  const finalTotal = lockedUnitPrice * paxCount;
-
-  card.innerHTML = `
-    <div style="font-size:14px; font-weight:800; color:#0D1B2A; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between;">
-      <div style="display:flex; align-items:center; gap:8px;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E7D7E" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        <span>Itinerary &amp; Traveler Summary</span>
-      </div>
-      <span style="font-size:11px; font-weight:800; background:#DCFCE7; color:#166534; padding:2px 8px; border-radius:6px;">KYC VERIFIED</span>
-    </div>
-
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:12px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:14px; margin-bottom:14px;">
-      <div>
-        <div style="font-size:10px; font-weight:700; color:#64748B; text-transform:uppercase;">FLIGHT &amp; ROUTE</div>
-        <div style="font-weight:800; color:#0D1B2A; font-size:13.5px; margin-top:2px;">${FlyvisOtaState.route?.origName} (${FlyvisOtaState.route?.origCode}) &rarr; ${FlyvisOtaState.route?.destName} (${FlyvisOtaState.route?.destCode})</div>
-        <div style="color:#64748B; font-size:11.5px; margin-top:2px;">${flight.name} &bull; ${flight.flightNum || flight.flightNumber || 'Direct'} &bull; ${formatDisplayDate(FlyvisOtaState.route?.departureDate)}</div>
-      </div>
-      <div>
-        <div style="font-size:10px; font-weight:700; color:#64748B; text-transform:uppercase;">TRAVELERS &amp; PASSPORT</div>
-        <div style="font-weight:800; color:#0D1B2A; font-size:13.5px; margin-top:2px;">${paxCount} Traveler${paxCount > 1 ? 's' : ''}</div>
-        <div style="color:#64748B; font-size:11.5px; margin-top:2px;">Lead: ${leadName} (Passport: ${leadPax.passportNumber || 'Attached'})</div>
-      </div>
-      <div style="grid-column:1 / -1; border-top:1px solid #E2E8F0; padding-top:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-        <div>
-          <span style="font-size:10px; font-weight:700; color:#64748B; text-transform:uppercase;">BAGGAGE INCLUDED:</span>
-          <span style="font-weight:700; color:#0F172A; font-size:11.5px; margin-left:4px;">${baggageKg}kg Checked Baggage</span>
-        </div>
-        <div>
-          <span style="font-size:10px; font-weight:700; color:#64748B; text-transform:uppercase;">E-TICKET DISPATCH:</span>
-          <span style="font-weight:700; color:#0F172A; font-size:11.5px; margin-left:4px;">${email} &bull; ${phone}</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Price Breakdown Strip -->
-    <div style="background:#F0FDFA; border:1px solid #99F6E4; border-radius:10px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-      <div>
-        <div style="font-size:10.5px; font-weight:700; color:#0F766E; text-transform:uppercase;">BENCHMARK TOTAL: ₹${(fin.grossPrice * paxCount).toLocaleString('en-IN')}</div>
-        <div style="font-size:12px; font-weight:700; color:#115E59; margin-top:1px;">
-          Includes Flyvis Fintech Card Savings (-₹${(fin.cardDiscount * paxCount).toLocaleString('en-IN')})
-        </div>
-      </div>
-      <div style="text-align:right;">
-        <div style="font-size:10.5px; font-weight:700; color:#0F766E; text-transform:uppercase;">TOTAL AMOUNT PAYABLE</div>
-        <div style="font-size:24px; font-weight:900; color:#0D9488;">
-          ₹${finalTotal.toLocaleString('en-IN')}
-        </div>
-      </div>
-    </div>
-  `;
-
-  const btnPayText = document.getElementById("smart-btn-pay-text");
-  if (btnPayText) {
-    btnPayText.textContent = `Authorize Fare Lock & Confirm Booking (₹${finalTotal.toLocaleString('en-IN')})`;
-  }
+  return window.FlyvisPayment?.render();
 }
 
 function executeSmartBookingPayment() {
-  const flight = FlyvisOtaState.selectedFlightForBooking;
-  if (!flight) {
-    alert("Booking session expired. Please restart search.");
-    goToFunnelStep(1);
-    return;
-  }
-
-  syncDomToModalTravelers();
-
-  const user = (typeof FlyvisAuthState !== 'undefined' && FlyvisAuthState.currentUser) || null;
-  const leadPax = (FlyvisOtaState.modalTravelers && FlyvisOtaState.modalTravelers[0]) || {};
-  const leadFullName = `${leadPax.title || 'Mr'} ${leadPax.firstName || 'Traveler'} ${leadPax.lastName || 'Lead'}`.trim();
-  const paxCount = (FlyvisOtaState.modalTravelers && FlyvisOtaState.modalTravelers.length) || 1;
-  const contactPhone = (document.getElementById("modal-contact-phone")?.value || "").trim();
-  const contactEmail = (document.getElementById("modal-contact-email")?.value || (user && user.email) || "").trim();
-
-  const priceBase = flight.adjustedPrice || flight.basePrice || 5000;
-  const fin = computeFlightFintechPrice(priceBase);
-  const lockedUnitPrice = fin.netPrice || (fin.grossPrice - fin.cardDiscount);
-  const finalTotal = lockedUnitPrice * paxCount;
-
-  // Generate PNR & Booking ID
-  const airlinePrefix = flight.name.toLowerCase().includes("indigo") ? "6E"
-    : flight.name.toLowerCase().includes("air india") ? "AI"
-    : flight.name.toLowerCase().includes("emirates") ? "EK"
-    : flight.name.toLowerCase().includes("qatar") ? "QR"
-    : flight.name.toLowerCase().includes("etihad") ? "EY"
-    : flight.name.toLowerCase().includes("spicejet") ? "SG"
-    : flight.name.toLowerCase().includes("akasa") ? "QP"
-    : "FV";
-
-  const pnrChars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let generatedPnrSuffix = "";
-  for (let c = 0; c < 5; c++) {
-    generatedPnrSuffix += pnrChars.charAt(Math.floor(Math.random() * pnrChars.length));
-  }
-  const confirmedPnr = `${airlinePrefix}-${generatedPnrSuffix}`;
-  const bookingId = "BKNG-" + Math.floor(1000000 + Math.random() * 9000000);
-  const nowIso = new Date().toISOString();
-
-  // Assemble Passenger List and Attached Documents
-  const passengerList = [];
-  const documents = [];
-
-  FlyvisOtaState.modalTravelers.forEach((pax, idx) => {
-    const isLead = (idx === 0);
-    const fullName = `${pax.title || 'Mr'} ${pax.firstName || 'Traveler'} ${pax.lastName || (isLead ? 'Lead' : (idx + 1))}`.trim();
-    const pNum = pax.passportNumber || "A" + Math.floor(1000000 + Math.random() * 8999999);
-    const pExp = pax.passportExpiry || "2031-10-15";
-
-    passengerList.push({
-      id: `pax_${idx + 1}`,
-      type: "ADULT",
-      title: pax.title || "Mr",
-      name: fullName,
-      firstName: pax.firstName || `Traveler ${idx + 1}`,
-      lastName: pax.lastName || (isLead ? "Lead" : "Guest"),
-      passportNumber: pNum,
-      passportExpiry: pExp,
-      nationality: pax.nationality || "India (IND)",
-      dob: pax.dob || "1995-04-12",
-      gender: pax.gender || "Male",
-      isLead: isLead,
-      seat: "Auto Web Check-in (Window/Aisle preferred)"
-    });
-
-    if (pax.docAttachment) {
-      documents.push({
-        id: `doc_${idx + 1}`,
-        paxName: fullName,
-        type: "Passport",
-        title: `Passport - ${pNum}`,
-        number: pNum,
-        expiry: pExp,
-        issuingCountry: pax.nationality || "India",
-        source: pax.docAttachment.isVault ? "Travel Vault Synced" : "Directly Uploaded",
-        fileName: pax.docAttachment.name,
-        fileData: pax.docAttachment.dataUrl || null,
-        fileSize: pax.docAttachment.size || "180 KB",
-        status: "Verified",
-        uploadedAt: nowIso
-      });
-    } else if (isLead && FlyvisOtaState.uploadedPassportFile) {
-      documents.push({
-        id: `doc_1`,
-        paxName: fullName,
-        type: "Passport",
-        title: `Passport - ${pNum}`,
-        number: pNum,
-        expiry: pExp,
-        issuingCountry: pax.nationality || "India",
-        source: "Directly Uploaded",
-        fileName: FlyvisOtaState.uploadedPassportFile.fileName,
-        fileData: FlyvisOtaState.uploadedPassportFile.dataUrl,
-        fileSize: FlyvisOtaState.uploadedPassportFile.fileSize || "180 KB",
-        status: "Verified",
-        uploadedAt: nowIso
-      });
-    }
-  });
-
-  const selectedMethod = FlyvisOtaState.selectedPaymentMethod || "upi";
-  const paymentMethodLabel = selectedMethod === "card" ? "Credit / Debit Card" : (selectedMethod === "netbanking" ? "Net Banking" : "UPI Instant Clearance");
-
-  const bookingPayload = {
-    id: bookingId,
-    bookingId: bookingId,
-    supplierSearch: "Google Flights",
-    supplierIssued: "Flyvis",
-    source: "SMART_FUNNEL",
-    bookingModel: "Smart Lowest Locked Fare",
-    pnr: confirmedPnr,
-    isUnviewed: true,
-    bookingDate: nowIso,
-    paymentStatus: "Paid & Confirmed",
-    paymentMethod: paymentMethodLabel,
-    status: "Confirmed",
-    statusDetail: "Booking: CONFIRMED | Ticketing: ISSUED",
-    owner: "Flyvis Direct",
-    summary: `${FlyvisOtaState.route.origCode}-${FlyvisOtaState.route.destCode} | ${formatDisplayDate(FlyvisOtaState.route.departureDate)} | ${paxCount} Pax`,
-    route: `${FlyvisOtaState.route.origCode} → ${FlyvisOtaState.route.destCode}`,
-    origin: FlyvisOtaState.route.origCode,
-    destination: FlyvisOtaState.route.destCode,
-    travelDate: FlyvisOtaState.route.departureDate,
-    travelDateDisplay: formatDisplayDate(FlyvisOtaState.route.departureDate),
-    deadline: "Confirmed",
-    isOverdue: false,
-    passengerName: leadFullName.toUpperCase(),
-    passengerList: passengerList,
-    documents: documents,
-    passportNumber: leadPax.passportNumber || '',
-    passportExpiry: leadPax.passportExpiry || '',
-    nationality: leadPax.nationality || 'India (IND)',
-    hasPassportAttached: documents.length > 0,
-    amount: finalTotal,
-    currency: "INR",
-    airType: isInternationalRoute(FlyvisOtaState.route.origCode, FlyvisOtaState.route.destCode) ? "International" : "Domestic",
-    customer: leadFullName,
-    phone: contactPhone || "Not Provided",
-    email: contactEmail || "Not Provided",
-    airline: flight.name,
-    flightNumber: flight.flightNum || flight.flightNumber || (airlinePrefix + " " + Math.floor(100 + Math.random()*899)),
-    paxCount: paxCount,
-    cabin: FlyvisOtaState.route.cabinClass.toUpperCase(),
-    baggageAllowance: `${flight.selectedBaggageKg ?? 15}kg Checked Baggage`,
-    transferProtection: flight.transferProtected ? "Protected Interline" : "Standard",
-    fareBreakdown: {
-      benchmarkPrice: fin.grossPrice * paxCount,
-      fintechDiscount: fin.cardDiscount * paxCount,
-      cardName: fin.bestCardName,
-      totalPayable: finalTotal
-    }
-  };
-
-  // 1. Dual-Sync: Save to REST API
-  try {
-    fetch('/api/flight-bookings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bookingPayload)
-    }).catch(err => console.warn("API sync error:", err));
-  } catch (e) {}
-
-  // 2. Dual-Sync: Save to Firestore
-  if (typeof db !== 'undefined') {
-    try {
-      db.collection('flight_bookings').doc(bookingId).set(bookingPayload).catch(e => console.warn(e));
-      db.collection('flyvis_flight_bookings').doc(bookingId).set(bookingPayload).catch(e => console.warn(e));
-    } catch (e) {}
-  }
-
-  // 3. Save to localStorage for immediate display in my-flights.html and admin panel
-  try {
-    let confList = [];
-    const rawConf = localStorage.getItem("flyvis_confirmed_bookings");
-    if (rawConf) confList = JSON.parse(rawConf);
-    confList = confList.filter(b => b.id !== bookingId && b.bookingId !== bookingId);
-    confList.unshift(bookingPayload);
-    localStorage.setItem("flyvis_confirmed_bookings", JSON.stringify(confList));
-  } catch (e) {}
-
-  // 4. Populate Confirmed Screen
-  const pnrEl = document.getElementById("conf-pnr-val");
-  const bRefEl = document.getElementById("conf-booking-id");
-  const itinEl = document.getElementById("conf-itinerary-desc");
-  const delEl = document.getElementById("conf-delivery-note");
-
-  if (pnrEl) pnrEl.textContent = confirmedPnr;
-  if (bRefEl) bRefEl.textContent = bookingId;
-  if (itinEl) {
-    itinEl.innerHTML = `
-      <div style="font-weight:800; color:#0D1B2A; margin-bottom:4px;">
-        ${FlyvisOtaState.route.origName} (${FlyvisOtaState.route.origCode}) &rarr; ${FlyvisOtaState.route.destName} (${FlyvisOtaState.route.destCode})
-      </div>
-      <div><strong>Date:</strong> ${formatDisplayDate(FlyvisOtaState.route.departureDate)} &bull; <strong>Airline:</strong> ${flight.name} (${bookingPayload.flightNumber})</div>
-      <div><strong>Travelers:</strong> ${leadFullName} ${paxCount > 1 ? `(+${paxCount - 1} companion)` : ''}</div>
-      <div><strong>Passport Scan:</strong> Verified Bio-Page Attached &bull; <strong>Baggage:</strong> ${flight.selectedBaggageKg ?? 15}kg Checked</div>
-      <div style="margin-top:4px;"><strong>Amount Paid:</strong> ₹${finalTotal.toLocaleString('en-IN')} via ${paymentMethodLabel}</div>
-    `;
-  }
-  if (delEl) {
-    delEl.textContent = `Official e-ticket and invoice dispatched to ${contactEmail || 'your email'} and flight alerts queued to ${contactPhone || 'your mobile'}.`;
-  }
-
-  goToFunnelStep('confirmed');
+  // Front-end preview only. No payment, booking writes or ticket issuance.
+  return window.FlyvisPayment?.submitPreview();
 }
 
 // Global modal traveler & smart funnel exports

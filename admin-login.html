@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Sign In — Flyvis Enterprise Travel Portal</title>
+  <title>Admin Sign In — Flyvo Enterprise Travel Portal</title>
   <meta name="robots" content="noindex, nofollow" />
-  <link rel="icon" href="assets/brand/flyvis-icon.png" type="image/png" />
+  <link rel="icon" href="assets/brand/flyvo-plane-icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-  <script src="js/data.js?v=231"></script>
+  <script src="js/data.js?v=20261124ad1"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -501,6 +501,10 @@
       }
     }
   </style>
+<link rel="stylesheet" href="css/brand-logo.css?v=20261113logo1"/>  <style>
+    .btn-google-admin{width:100%;margin-top:12px;padding:13px 16px;border:1.5px solid #E2E8F0;border-radius:10px;background:#fff;color:#0D1B2A;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+    .btn-google-admin:hover{border-color:#0D1B2A}
+  </style>
 </head>
 <body>
 
@@ -510,12 +514,9 @@
     <div class="hero-panel">
       <div class="hero-content">
 
-        <!-- Flyvis Brand Logo -->
+        <!-- Flyvo Brand Logo -->
         <div class="brand-logo-wrap">
-          <div class="brand-logo">
-            <img src="assets/brand/flyvis-icon.png" alt="Flyvis Logo" style="width:36px; height:36px; object-fit:contain; margin-right:8px; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.08));" />
-            <span class="brand-text-fare">Flyv<span style="color:#2563EB;">i</span>s</span>
-            <span class="brand-tm">TM</span>
+          <div class="brand-logo"><img class="flyvis-wordmark" src="assets/brand/flyvo-wordmark-light.svg" width="180" height="45" alt="Flyvo"/>
           </div>
           <div class="brand-subline">OPERATING SYSTEM FOR TRAVEL</div>
         </div>
@@ -525,7 +526,7 @@
           <span>&mdash;</span> WELCOME BACK
         </div>
         <h1 class="hero-heading" id="hero-heading">Sign in to your<br/>admin dashboard</h1>
-        <p class="hero-desc" id="hero-desc">Enter your credentials to access the Flyvis admin console.</p>
+        <p class="hero-desc" id="hero-desc">Enter your credentials to access the Flyvo admin console.</p>
 
         <!-- SSL Frosted Security Badge -->
         <div class="security-pill">
@@ -598,40 +599,16 @@
             <span id="btn-signin-text">Continue</span>
           </button>
 
+          <button type="button" class="btn-google-admin" id="btn-google-admin" onclick="handleAdminGoogle()">Continue with Google work account</button>
+
           <!-- Trouble signing in -->
           <div class="help-text">
-            Trouble signing in? <a href="mailto:support@flyvis.com?subject=Flyvis%20Admin%20Access%20Assistance">Contact support</a>
+            Trouble signing in? <a href="mailto:support@flyvis.com?subject=Flyvo%20Admin%20Access%20Assistance">Contact support</a>
           </div>
 
           <!-- Switch to Sign Up -->
           <div class="auth-toggle-box">
-            Don't have an admin account? <a href="javascript:void(0)" onclick="switchAuthMode('signup')">Create one</a>
-          </div>
-
-          <!-- Quick 1-Click Demo Accounts -->
-          <div class="quick-demo-container">
-            <div class="quick-demo-title">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              <span>1-Click Test Admin Logins</span>
-            </div>
-            <div class="demo-pill-grid">
-              <div class="demo-btn" onclick="fillDemoCredentials('susen@flyvis.com', 'admin123')">
-                <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:3px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Susen</span>
-                <span class="demo-role-tag">Super Admin</span>
-              </div>
-              <div class="demo-btn" onclick="fillDemoCredentials('admin@flyvis.com', 'zaid123')">
-                <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:3px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Zaid Khaleel</span>
-                <span class="demo-role-tag">Lead Admin</span>
-              </div>
-              <div class="demo-btn" onclick="fillDemoCredentials('flights@flyvis.com', 'desk123')">
-                <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:3px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Flight Desk</span>
-                <span class="demo-role-tag">Ticketing Desk</span>
-              </div>
-              <div class="demo-btn" onclick="fillDemoCredentials('support@flyvis.com', 'support123')">
-                <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:3px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Support Desk</span>
-                <span class="demo-role-tag" style="background:#FEF2F2; color:#DC2626; border-color:#FECACA;">Passive</span>
-              </div>
-            </div>
+            Invited to the team? <a href="javascript:void(0)" onclick="switchAuthMode('signup')">Set up your account</a>
           </div>
 
         </form>
@@ -651,7 +628,7 @@
                   <circle cx="12" cy="7" r="4"></circle>
                 </svg>
               </span>
-              <input type="text" id="signup-name" class="form-input" placeholder="e.g. Susen or Zaid" required />
+              <input type="text" id="signup-name" class="form-input" placeholder="Your full name" required />
             </div>
           </div>
 
@@ -670,20 +647,7 @@
           </div>
 
           <!-- Role Selector -->
-          <div class="form-group">
-            <label class="form-label" for="signup-role">Assigned Admin Role</label>
-            <div class="input-wrapper">
-              <span class="input-icon-left">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              </span>
-              <select id="signup-role" class="form-input" style="cursor:pointer;" required>
-                <option value="Super Admin">Super Admin (Full Platform Control)</option>
-                <option value="Lead Admin">Lead Admin (Operations & Team)</option>
-                <option value="Ticketing Desk" selected>Ticketing Desk (Manual Updates & GDS)</option>
-                <option value="Operations Desk">Operations Desk (Support & Alerts)</option>
-              </select>
-            </div>
-          </div>
+          
 
           <!-- Password Input -->
           <div class="form-group">
@@ -695,7 +659,7 @@
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                 </svg>
               </span>
-              <input type="password" id="signup-password" class="form-input has-right-btn" placeholder="Minimum 6 characters" minlength="6" required autocomplete="new-password" />
+              <input type="password" id="signup-password" class="form-input has-right-btn" placeholder="At least 8 characters" minlength="8" required autocomplete="new-password" />
               <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('signup-password', this)" title="Toggle visibility">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -706,19 +670,11 @@
           </div>
 
           <!-- Enterprise Passkey -->
-          <div class="form-group" style="margin-bottom: 24px;">
-            <label class="form-label" for="signup-passcode">Enterprise Admin Key</label>
-            <div class="input-wrapper">
-              <span class="input-icon-left">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-2-2l2 2m-4 4l-9 9a2 2 0 0 0-.5 1.5l.5 3.5 3.5.5a2 2 0 0 0 1.5-.5l9-9a2 2 0 0 0 0-2.83l-4.67-4.67a2 2 0 0 0-2.83 0z"/></svg>
-              </span>
-              <input type="text" id="signup-passcode" class="form-input" value="FLYVIS-2026" placeholder="Admin authorization code" />
-            </div>
-          </div>
+          
 
           <!-- Submit Button -->
           <button type="submit" class="btn-submit" id="btn-signup">
-            <span id="btn-signup-text">Create Admin Account</span>
+            <span id="btn-signup-text">Set up account</span>
           </button>
 
           <!-- Switch to Sign In -->
@@ -732,7 +688,7 @@
 
       <!-- Footer -->
       <footer class="portal-footer">
-        Flyvis Admin Portal &copy; 2026
+        Flyvo Admin Portal &copy; 2026
       </footer>
     </div>
 
@@ -746,6 +702,6 @@
     <span id="toast-message">Notification</span>
   </div>
 
-  <script src="js/admin_login.js?v=234"></script>
+  <script src="js/admin_login.js?v=20261124cu1"></script>
 </body>
 </html>

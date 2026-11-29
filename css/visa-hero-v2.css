@@ -1,0 +1,104 @@
+/* Visa country page header, v2 (17 Nov 2026): text on a plain background on the left, the country
+   photo uncovered on the right (on top on phones), the visa facts as small cards.
+   Markup comes from js/visa-detail-fun.js (hero + strip). Loads after visa-detail-fun.css. */
+body.vd-fun.visa-detail-page{--vh-bg:#f6f2e8;--vh-ease:cubic-bezier(.22,1,.36,1);--vh-spring:cubic-bezier(.34,1.56,.64,1)}
+
+/* layout: desktop */
+body.vd-fun.visa-detail-page .atl-hero-container,
+body.vd-fun.visa-detail-page .atl-hero-card{background:var(--vh-bg)!important}
+body.vd-fun.visa-detail-page .atl-hero-card{min-height:500px!important;padding-bottom:40px!important;overflow:hidden}
+body.vd-fun.visa-detail-page .atl-hero-overlay{display:none!important}
+body.vd-fun.visa-detail-page .atl-hero-bg{left:auto!important;right:0!important;top:0!important;bottom:0!important;width:50vw!important;height:auto!important;opacity:1!important;
+  border-radius:0 0 0 64px;background-size:cover!important;background-position:center!important;
+  animation:vh-photo-in 1.3s var(--vh-ease) both,vh-drift 26s ease-in-out 1.3s infinite alternate!important}
+body.vd-fun.visa-detail-page .atl-hero-content{max-width:min(42vw,560px)!important;animation:none!important}
+
+/* text */
+.vh-eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;width:fit-content;margin:22px 0 14px;font:600 12.5px/1.2 "DM Sans",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#0B554B}
+.vh-eyebrow .vd-type{background:var(--vd-ink,#0e2d37);color:#fff;border-radius:999px;padding:6px 10px;letter-spacing:.08em;font-weight:600}
+.vd-visa-free .vh-eyebrow .vd-type{background:var(--vd-teal,#0f6b66)}
+body.vd-fun.visa-detail-page .atl-hero-title{max-width:none!important;font-size:clamp(40px,3.7vw,56px)!important;letter-spacing:-.025em!important;line-height:1.06!important;font-weight:600!important;margin:0!important}
+.vh-sub{margin:14px 0 0;max-width:440px;font:400 17px/1.5 "DM Sans",system-ui,sans-serif;color:#4a5f63}
+
+/* fact cards */
+.vh-tiles{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:12px;max-width:540px;margin-top:28px}
+.vh-tiles[data-n="1"]{--n:2}.vh-tiles[data-n="2"]{--n:2}
+.vh-tile{display:flex;flex-direction:column;gap:3px;padding:14px 14px 13px;background:#fff;border:1px solid #e3ddd0;border-radius:18px;
+  transition:translate .35s var(--vh-ease),box-shadow .35s var(--vh-ease),border-color .35s}
+.vh-tile:hover{translate:0 -3px;border-color:#a6d9cf;box-shadow:0 12px 26px #0e2d3712}
+.vh-tile svg{width:18px;height:18px;margin-bottom:6px;fill:none;stroke:#14B8A6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vh-tile:nth-child(2) svg{stroke:#e8704f}.vh-tile:nth-child(3) svg{stroke:#c98a12}
+.vh-tile b{font:700 22px/1.1 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.01em;color:var(--vd-ink,#0e2d37);font-variant-numeric:tabular-nums}
+.vh-tile .vh-num{font:inherit;color:inherit}
+.vh-tile>span{font:500 12.5px/1.3 "DM Sans",system-ui,sans-serif;color:#5d6f72}
+body.vd-fun.visa-detail-page .vd-facts .vd-ac-note{margin-top:16px}
+
+/* entrance */
+@keyframes vh-photo-in{from{opacity:0;clip-path:inset(0 0 0 100% round 0 0 0 64px);scale:1.12}to{opacity:1;clip-path:inset(0 0 0 0 round 0 0 0 64px);scale:1}}
+@keyframes vh-drift{from{scale:1}to{scale:1.04}}
+@keyframes vh-up{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+@keyframes vh-rise{from{opacity:0;translate:0 34px;clip-path:inset(0 0 100% 0)}to{opacity:1;translate:0 0;clip-path:inset(0 0 -20% 0)}}
+@keyframes vh-pill{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+@keyframes vh-card{from{opacity:0;translate:0 26px;scale:.94}to{opacity:1;translate:0 0;scale:1}}
+@keyframes vh-icon{from{opacity:0;scale:.3;rotate:-25deg}to{opacity:1;scale:1;rotate:0deg}}
+body.vd-fun.visa-detail-page .visa-breadcrumb{animation:vh-up .6s var(--vh-ease) .05s both}
+.vh-eyebrow{animation:vh-up .6s var(--vh-ease) .2s both}
+.vh-eyebrow .vd-type{display:inline-block;animation:vh-pill .55s var(--vh-spring) .3s both}
+body.vd-fun.visa-detail-page .atl-hero-title{animation:vh-rise .9s var(--vh-ease) .3s both}
+.vh-sub{animation:vh-up .7s var(--vh-ease) .55s both}
+.vh-tile{animation:vh-card .75s var(--vh-spring) both;animation-delay:calc(.7s + var(--i,0) * .12s)}
+.vh-tile svg{animation:vh-icon .6s var(--vh-spring) both;animation-delay:calc(.95s + var(--i,0) * .12s)}
+body.vd-fun.visa-detail-page .vd-facts .vd-ac-note{animation:vh-up .6s var(--vh-ease) 1.15s both}
+/* the hero has its own entrance, so the page-wide scroll motion leaves these alone */
+html.fm-on .vd-facts .vd-ac-note.fm{opacity:1!important;translate:none!important}
+
+/* tablets and phones: photo on top, text below */
+@media(max-width:900px){
+  body.vd-fun.visa-detail-page .atl-hero-card{display:flex!important;flex-direction:column!important;min-height:0!important;padding:0 20px 26px!important}
+  body.vd-fun.visa-detail-page .atl-hero-bg{position:relative!important;inset:auto!important;order:-1;flex:none;width:calc(100% + 40px)!important;height:clamp(220px,42vw,340px)!important;margin:0 -20px 18px;border-radius:0 0 36px 36px;
+    animation:vh-photo-in-s 1.1s var(--vh-ease) both,vh-drift 26s ease-in-out 1.1s infinite alternate!important}
+  body.vd-fun.visa-detail-page .atl-hero-content{max-width:none!important}
+  .vh-eyebrow{margin:4px 0 10px;font-size:11.5px}
+  body.vd-fun.visa-detail-page .atl-hero-title{font-size:clamp(30px,8.4vw,40px)!important}
+  .vh-sub{margin-top:10px;font-size:15px}
+  .vh-tiles{gap:8px;margin-top:18px}
+  .vh-tile{padding:11px 10px;border-radius:14px}
+  .vh-tile b{font-size:18px}.vh-tile>span{font-size:11.5px}
+  @keyframes vh-photo-in-s{from{opacity:0;clip-path:inset(0 0 100% 0 round 0 0 36px 36px);scale:1.1}to{opacity:1;clip-path:inset(0 0 0 0 round 0 0 36px 36px);scale:1}}
+}
+@media(max-width:380px){.vh-tile b{font-size:16px}.vh-tile{padding:10px 8px}}
+
+@media(prefers-reduced-motion:reduce){
+  body.vd-fun.visa-detail-page .atl-hero-bg,body.vd-fun.visa-detail-page .visa-breadcrumb,.vh-eyebrow,.vh-eyebrow .vd-type,
+  body.vd-fun.visa-detail-page .atl-hero-title,.vh-sub,.vh-tile,.vh-tile svg,body.vd-fun.visa-detail-page .vd-facts .vd-ac-note{animation:none!important}
+}
+
+/* 17 Nov, later: photo only. The header is just the country photo, with no text on it.
+   The headline stays in the page for screen readers and search engines, but isn't shown. */
+body.vd-fun.visa-detail-page .atl-hero-card{display:block!important;min-height:0!important;height:clamp(340px,40vw,600px)!important;padding:0!important}
+body.vd-fun.visa-detail-page .atl-hero-bg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;border-radius:0 0 48px 48px;
+  animation:vh-photo-full 1.3s var(--vh-ease) both,vh-drift 26s ease-in-out 1.3s infinite alternate!important}
+body.vd-fun.visa-detail-page .atl-hero-content{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+@keyframes vh-photo-full{from{opacity:0;clip-path:inset(0 0 100% 0 round 0 0 48px 48px);scale:1.1}to{opacity:1;clip-path:inset(0 0 0 0 round 0 0 48px 48px);scale:1}}
+@media(max-width:900px){
+  body.vd-fun.visa-detail-page .atl-hero-card{height:clamp(270px,66vw,420px)!important;padding:0!important}
+  body.vd-fun.visa-detail-page .atl-hero-bg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;border-radius:0 0 32px 32px;
+    animation:vh-photo-full-s 1.1s var(--vh-ease) both,vh-drift 26s ease-in-out 1.1s infinite alternate!important}
+  @keyframes vh-photo-full-s{from{opacity:0;clip-path:inset(0 0 100% 0 round 0 0 32px 32px);scale:1.1}to{opacity:1;clip-path:inset(0 0 0 0 round 0 0 32px 32px);scale:1}}
+}
+@media(prefers-reduced-motion:reduce){body.vd-fun.visa-detail-page .atl-hero-bg{animation:none!important}}
+
+/* 19 Nov: no top navigation bar on the visa country page; just a back arrow over the photo, top left */
+body.visa-detail-page #flyvis-site-header{display:none!important}
+.vd-back{position:absolute;left:clamp(16px,3vw,40px);top:22px;z-index:60;display:grid;place-items:center;width:44px;height:44px;color:#fff;text-decoration:none;
+  filter:drop-shadow(0 1px 2px #0008) drop-shadow(0 2px 10px #0006);transition:transform .2s ease}
+.vd-back svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.vd-back:hover{transform:translateX(-3px)}
+.vd-back:focus-visible{outline:3px solid #ffe38f;outline-offset:2px;border-radius:50%}
+@media(max-width:680px){.vd-back{left:10px;top:14px}}
+/* 20 Nov: with the top bar gone, the section tabs and the price card stick to the very top (there was an empty gap above them) */
+body.visa-detail-page .atl-nav-strip{top:0!important}
+body.visa-detail-page .detail-sidebar{top:84px!important}
+body.visa-detail-page :is(section[id],#section-details){scroll-margin-top:84px!important}
+body.visa-detail-page .vd-land{scroll-margin-top:84px!important}
+@media(max-width:760px){body.visa-detail-page .atl-nav-strip{top:0!important}}

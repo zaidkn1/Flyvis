@@ -1,0 +1,129 @@
+/* Flight start screen: same fonts, colours and voice as the homepage and visa pages.
+   The globe stays; it is blended onto a warm dawn wash instead of flat white. */
+@font-face{font-family:'Instrument Sans';src:url('../assets/fonts/instrument-sans.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url('../assets/fonts/instrument-serif-italic.woff2') format('woff2');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:'Flyvis Hand';src:url('../assets/fonts/kalam.woff2') format('woff2');font-weight:400 800;font-display:swap}
+
+/* Background: globe multiplied over a soft dawn sky (its white areas take the sky colour) */
+body.fl-landing.flight-engine-wrapper{
+  background-color:#fbfaf6!important;
+  background-image:url('../assets/brand/flight-hero-globe-hires.webp'),
+    radial-gradient(620px 420px at 78% 18%,#fff0c9 0%,#fff0c900 70%),
+    radial-gradient(700px 520px at 6% 4%,#fde4d6 0%,#fde4d600 70%),
+    radial-gradient(800px 600px at 20% 92%,#dff2ec 0%,#dff2ec00 70%),
+    linear-gradient(180deg,#e8f2f6 0%,#f6f5ee 46%,#fbfaf6 100%)!important;
+  background-blend-mode:multiply,normal,normal,normal,normal!important;
+  background-repeat:no-repeat!important;
+  background-position:right top 70px,0 0,0 0,0 0,0 0!important;
+  background-size:clamp(880px,82vw,1440px) auto,100% 1100px,100% 1100px,100% 1100px,100% 1100px!important;
+}
+body.fl-landing #smart-pane-1{background:transparent!important}
+body.fl-landing .fv-header:not(.scrolled){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+
+#smart-pane-1,#smart-pane-1 :is(h1,p,button,input,span,div,label){font-family:'Instrument Sans',system-ui,sans-serif}
+#smart-pane-1 .fl-hand{font-family:'Flyvis Hand',cursive!important;font-weight:400;letter-spacing:0!important;text-transform:none!important;color:#b84a2c}
+
+/* Heading */
+#smart-pane-1 .opt4-heading-wrap{position:relative}
+#smart-pane-1 .opt4-eyebrow.fl-hand{display:inline-block;font-family:'DM Sans','Instrument Sans',sans-serif!important;font-style:normal!important;font-size:16px!important;font-weight:600!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:#0e2d37!important;transform:none!important;margin-bottom:10px}
+#smart-pane-1 .opt4-hero-title{font-weight:600;letter-spacing:-3px;color:#0e2d37}
+#smart-pane-1 .opt4-hero-highlight{color:#0f6b66}
+#smart-pane-1 .opt4-hero-highlight em{font-family:'Instrument Serif',Georgia,serif!important;font-style:italic;font-weight:400;font-size:1.12em;letter-spacing:-1px;position:relative;white-space:nowrap}
+#smart-pane-1 .opt4-hero-highlight em::after{content:'';position:absolute;left:3%;right:8%;bottom:-.02em;height:.17em;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9c40-6 92-8 194-3' fill='none' stroke='%23f6c445' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+#smart-pane-1 .opt4-hero-sub{color:#3d5960}
+
+/* Search card: frosted, softer, the site's green button */
+#smart-pane-1 .opt4-search-card{background:#ffffffd9!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #fff!important;border-radius:24px!important;box-shadow:0 18px 44px #0e2d3714,0 0 0 1px #0e2d370a!important;position:relative}
+#smart-pane-1 .opt4-trip-tabs{background:#eef4f2;border:0;border-radius:40px;padding:4px}
+#smart-pane-1 .opt4-tab-btn{border-radius:40px!important;font-weight:550}
+#smart-pane-1 .opt4-tab-btn.active{background:#0e2d37!important;color:#fff!important;box-shadow:none}
+#smart-pane-1 .opt4-route-field,#smart-pane-1 .opt4-date-field{background:#fff;border-radius:16px!important;border-color:#e2ebe8!important;transition:border-color .2s,box-shadow .2s}
+#smart-pane-1 .opt4-route-field:hover,#smart-pane-1 .opt4-date-field:hover{border-color:#a9cfc7!important}
+#smart-pane-1 .opt4-route-field:focus-within{border-color:#5eb7af!important;box-shadow:0 0 0 3px #5eb7af2e}
+#smart-pane-1 .opt4-field-tag{letter-spacing:.3px!important;text-transform:none;font-size:12px!important;font-weight:500;color:#5b737a}
+#smart-pane-1 .opt4-iata-badge{background:#fff1d6;color:#9a6a0c;border-radius:6px}
+#smart-pane-1 .opt4-swap-btn{background:#fff;border-color:#d8e5e2;color:#0f6b66;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+#smart-pane-1 .opt4-swap-btn:hover{transform:rotate(180deg)}
+#smart-pane-1 .opt4-cta-btn{border-radius:16px!important;min-height:54px;background:linear-gradient(135deg,#14857c,#0e4d56)!important;box-shadow:0 12px 26px #0f6b6640!important;transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+#smart-pane-1 .opt4-cta-btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px #0f6b6650!important}
+
+/* What you get: three coloured stops instead of grey icons */
+#smart-pane-1 .opt4-trust-icon-wrap{border-radius:12px;background:#e3f3ef;color:#0f6b66}
+#smart-pane-1 .opt4-trust-cell:nth-child(2) .opt4-trust-icon-wrap{background:#fff1d6;color:#b07a09}
+#smart-pane-1 .opt4-trust-cell:nth-child(3) .opt4-trust-icon-wrap{background:#fde7dc;color:#c4532f}
+#smart-pane-1 .opt4-trust-icon-wrap svg{stroke:currentColor}
+#smart-pane-1 .opt4-trust-metric{font-size:14px!important;font-weight:600;color:#0e2d37}
+#smart-pane-1 .opt4-trust-sub{font-size:12px!important;color:#5b737a}
+
+/* Promise card on the globe: the site's ink-and-yellow card */
+#smart-pane-1 .opt4-callout-card{position:relative;display:block;max-width:300px;padding:20px 22px!important;background:linear-gradient(140deg,#fff7e0,#fffdf7 55%,#e3f3ef)!important;border:1.5px solid #0e2d37!important;border-radius:20px!important;box-shadow:6px 7px 0 #a6d9cf!important;transform:rotate(-1.5deg)}
+#smart-pane-1 .opt4-callout-icon{display:none}
+#smart-pane-1 .fl-callout-tag{display:block;font-size:18px;transform:rotate(-3deg);transform-origin:left;margin-bottom:2px}
+#smart-pane-1 .opt4-callout-title{font-size:20px!important;line-height:1.2;letter-spacing:-.5px;font-weight:600;color:#0e2d37}
+#smart-pane-1 .opt4-callout-title em{font-family:'Instrument Serif',Georgia,serif!important;font-style:italic;font-weight:400;color:#0f6b66;font-size:1.1em}
+#smart-pane-1 .opt4-callout-sub{font-size:13px!important;color:#4d6670;margin-top:8px!important}
+
+/* Airlines row */
+#smart-pane-1 .opt4-airlines-bar{border-top:1px dashed #0e2d3726!important}
+#smart-pane-1 .fl-airlines-tag{font-size:17px;color:#5b737a!important;white-space:nowrap}
+#smart-pane-1 .opt4-airlines-heading{display:flex;align-items:center}
+#smart-pane-1 .opt4-logo-item{transition:transform .25s}
+#smart-pane-1 .opt4-logo-item:hover{transform:translateY(-2px)}
+#smart-pane-1 .opt4-airlines-more{font-family:'Flyvis Hand',cursive!important;font-size:16px;color:#5b737a!important}
+
+/* Drawings (objects only) */
+.fl-doodle{position:absolute;fill:none;stroke:#0e2d37;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.fl-doodle .fl-dash{stroke-dasharray:5 7;stroke-width:2}
+.fl-doodle .fl-fill-sun{fill:#ffe38f99}
+.fl-d-plane{width:150px;left:470px;top:-18px;transform:rotate(-6deg)}
+.fl-d-sun{width:58px;right:-26px;top:-30px;stroke:#d99a1e}
+
+@media(max-width:1100px){.fl-d-plane{left:auto;right:0;width:130px}}
+@media(max-width:760px){
+  body.fl-landing.flight-engine-wrapper{background-size:auto 520px,100% 1100px,100% 1100px,100% 1100px,100% 1100px!important;background-position:right -180px top 60px,0 0,0 0,0 0,0 0!important}
+  #smart-pane-1 .opt4-hero-sub{background:#fbfaf6cc!important}
+  #smart-pane-1 .opt4-eyebrow.fl-hand{font-size:19px!important}
+  #smart-pane-1 .opt4-callout-card{max-width:none;transform:none}
+  .fl-d-plane{display:none}.fl-d-sun{right:-8px;width:46px}
+}
+@media(prefers-reduced-motion:reduce){#smart-pane-1 .opt4-swap-btn,#smart-pane-1 .opt4-cta-btn,#smart-pane-1 .opt4-logo-item{transition:none}}
+
+/* Header: at the top of the page it matches the homepage (plain text in a frosted pill);
+   once you scroll it becomes the navy header with the 3D icons. */
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav{gap:2px;padding:5px;background:#ffffffb3;border:1px solid #fff;border-radius:40px;box-shadow:0 8px 24px #0e2d3712;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a{flex-direction:row;min-width:0;padding:10px 18px;border-radius:40px;transition:background .2s}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a::after{display:none}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) :is(.fv-main-nav>a,.fv-login) .fv-nav-icon-box{display:none}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a .fv-nav-label{font-size:14px;font-weight:550;color:#0e2d37}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a:hover{background:#0e2d370d}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a[aria-current=page]{background:#0e2d37}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-main-nav>a[aria-current=page] .fv-nav-label{color:#fff}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-menu-button .fv-nav-label{display:none}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-menu-button .fv-icon-3d-svg{width:30px;height:30px}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions{gap:10px}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-login{flex-direction:row}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-login .fv-nav-label{padding:11px 16px;font-size:14px;font-weight:550;color:#0e2d37}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-login:hover .fv-nav-label{color:#0f6b66}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact{flex-direction:row;gap:8px;padding:6px 18px 6px 6px;background:#0f6b66;border-radius:40px;transition:background .25s,transform .3s}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact:hover{background:#0b5853;transform:translateY(-1px)}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-icon-box.fv-icon-3d{width:32px;height:32px;border-radius:50%;background:#ffffff26}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-icon-3d-svg{width:26px;height:26px;margin:3px}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-icon-3d-svg ellipse{display:none}
+body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-label{font-size:14px;font-weight:550;color:#fff}
+/* the icons pop in when the header turns navy */
+@keyframes vh-icon-in{from{opacity:0;transform:translateY(6px) scale(.85)}}
+body.fl-landing.fv-shared-nav .fv-header.scrolled :is(.fv-main-nav>a,.fv-login) .fv-nav-icon-box{animation:vh-icon-in .35s cubic-bezier(.34,1.56,.64,1) both}
+body.fl-landing.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(2) .fv-nav-icon-box{animation-delay:.04s}
+body.fl-landing.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(3) .fv-nav-icon-box{animation-delay:.08s}
+body.fl-landing.fv-shared-nav .fv-header.scrolled .fv-main-nav>a:nth-child(4) .fv-nav-icon-box{animation-delay:.12s}
+@media(max-width:680px){
+  body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-login .fv-nav-label{padding:8px 4px;font-size:13px}
+  body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact{padding:4px}
+  body.fl-landing.fv-shared-nav .fv-header:not(.scrolled) .fv-header-actions .fv-contact .fv-nav-label{display:none}
+}
+@media(prefers-reduced-motion:reduce){body.fl-landing.fv-shared-nav .fv-header.scrolled .fv-nav-icon-box{animation:none}}
+body.vd-fun #section-overview{margin-top:44px}
+
+@media(max-width:760px){#smart-pane-1 .opt4-hero-title{letter-spacing:-1.6px}}
+
+/* 21 Nov 2026: text colours darkened to pass 4.5:1 contrast (#7d8c8e→#616d6e, #6b7c7e→#5e6d6e, #e8704f→#b84a2c, #c46a1e→#a05618, #b3740f→#925f0c, #b0601e→#a1581b); icons, lines and backgrounds keep the bright colours. */

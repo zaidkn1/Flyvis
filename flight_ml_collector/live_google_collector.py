@@ -518,11 +518,43 @@ def get_baggage_spec(origin, dest, carrier_code, bag_meta=None, policy_urls=None
         "checked_included": checked_included,
         "checked_weight_kg": checked_kg,
         "checked_pieces": checked_pieces,
+        # "listing" when the flight listing said whether a checked bag is included; "assumed" when
+        # the weight/inclusion above comes only from corridor rules.
+        "checked_source": "listing" if checked_flag is not None else "assumed",
         "policy_url": policy_url,
     }
 
 
-def fetch_and_parse_route(origin, dest, dep_date_str, lead_days, currency="INR", client=None):
+def extract_price_insights(payload):
+    """Google's price insights for this exact route and date, if the page has them:
+    the price level code, current/typical prices, typical range and ~60-day daily history.
+    Layout found 2026-11-03 (payload[5]); returns None if absent or changed."""
+    try:
+        block = payload[5] if len(payload) > 5 else None
+        if not isinstance(block, list) or len(block) < 11:
+            return None
+        val = lambda i: block[i][1] if isinstance(block[i], list) and len(block[i]) > 1 else None
+        hist = []
+        if isinstance(block[10], list) and block[10] and isinstance(block[10][0], list):
+            for pt in block[10][0]:
+                if isinstance(pt, list) and len(pt) >= 2 and isinstance(pt[0], (int, float)) and isinstance(pt[1], (int, float)):
+                    day = dt.datetime.fromtimestamp(pt[0] / 1000, dt.timezone.utc).date().isoformat()
+                    hist.append([day, float(pt[1])])
+        out = {
+            "level_code": block[0] if isinstance(block[0], int) else None,
+            "current_price": val(1),
+            "typical_price": val(2),
+            "difference_from_typical": val(3),
+            "typical_low": val(4),
+            "typical_high": val(5),
+            "history": hist,
+        }
+        return out if (hist or out["typical_low"] is not None) else None
+    except Exception:
+        return None
+
+
+def fetch_and_parse_route(origin, dest, dep_date_str, lead_days, currency="INR", client=None, airlines=None):
     """
     Directly fetches Google Flights HTML, captures verified HTTP status & latency,
     and safely extracts all priced offers while skipping unpriced partner listings.
@@ -533,7 +565,7 @@ def fetch_and_parse_route(origin, dest, dep_date_str, lead_days, currency="INR",
     t0 = time.time()
     try:
         query = create_query(
-            flights=[FlightQuery(date=dep_date_str, from_airport=origin, to_airport=dest)],
+            flights=[FlightQuery(date=dep_date_str, from_airport=origin, to_airport=dest, **({"airlines": list(airlines)} if airlines else {}))],
             seat="economy",
             trip="one-way",
             currency=currency,
@@ -617,6 +649,7 @@ def fetch_and_parse_route(origin, dest, dep_date_str, lead_days, currency="INR",
             }
 
         payload = json.loads(data)
+        insights = extract_price_insights(payload)
         raw_items = payload[3][0] if len(payload) > 3 and payload[3] and payload[3][0] else []
         bag_policy_urls = {item[0]: item[2] for item in payload[11]} if (len(payload) > 11 and payload[11]) else {}
 
@@ -657,6 +690,7 @@ def fetch_and_parse_route(origin, dest, dep_date_str, lead_days, currency="INR",
                     d_time = parse_time_tuple(seg[8] if len(seg) > 8 else None)
                     d_date = seg[20] if len(seg) > 20 else None
                     a_time = parse_time_tuple(seg[10] if len(seg) > 10 else None)
+                    a_date = seg[21] if len(seg) > 21 else None
                     duration = seg[11] if len(seg) > 11 else 0
                     plane = seg[17] if len(seg) > 17 else ""
 
@@ -683,6 +717,8 @@ def fetch_and_parse_route(origin, dest, dep_date_str, lead_days, currency="INR",
                         "departure": f"{d_time[0]:02d}:{d_time[1]:02d}",
                         "arrival": f"{a_time[0]:02d}:{a_time[1]:02d}",
                         "duration_min": duration,
+                        "departure_date": f"{d_date[0]:04d}-{d_date[1]:02d}-{d_date[2]:02d}" if d_date and len(d_date) >= 3 else None,
+                        "arrival_date": f"{a_date[0]:04d}-{a_date[1]:02d}-{a_date[2]:02d}" if a_date and len(a_date) >= 3 else None,
                         "plane": plane,
                     })
 
@@ -731,6 +767,7 @@ def fetch_and_parse_route(origin, dest, dep_date_str, lead_days, currency="INR",
                 "skipped_unpriced": skipped_unpriced,
                 "error_class": None,
                 "error_message": None,
+                "price_insights": insights,
             }
         else:
             return {
@@ -744,6 +781,7 @@ def fetch_and_parse_route(origin, dest, dep_date_str, lead_days, currency="INR",
                 "skipped_unpriced": skipped_unpriced,
                 "error_class": None,
                 "error_message": "No priced flight offers returned by Google Flights",
+                "price_insights": insights,
             }
 
     except Exception as parse_err:

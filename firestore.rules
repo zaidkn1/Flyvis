@@ -1,0 +1,201 @@
+rules_version = '2';
+
+// Flyvis Firestore security rules.
+// Publish with:  firebase deploy --only firestore:rules
+//
+// Who is an admin: a document at admin_users/{work email in lowercase} with status "Active".
+// The very first Super Admin must be added by hand in the Firebase console (see SECURITY-SETUP.md).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function myEmail() { return signedIn() && request.auth.token.get('email', null) is string ? request.auth.token.email.lower() : ''; }
+    function verified() { return signedIn() && request.auth.token.get('email_verified', false) == true; }
+    function adminDoc() { return /databases/$(database)/documents/admin_users/$(myEmail()); }
+    function isAdmin() {
+      return verified() && myEmail() != '' && exists(adminDoc()) && get(adminDoc()).data.status == 'Active';
+    }
+    function isSuper() {
+      return isAdmin() && (get(adminDoc()).data.role in ['Super Admin', 'Lead Admin'] || get(adminDoc()).data.get('isOwner', false) == true);
+    }
+    // Direct field access (not .get) so list queries like where('userId','==',uid) can be proven safe.
+    function adminEngineKeys() {   // what the admin page may change on team/engine (pause, resume, approve, check again)
+      return ['paused', 'pausedBy', 'pausedAt', 'approvedAt', 'approvedBy', 'state', 'nextCheckAt', 'attention'];
+    }
+    function owns(field) { return signedIn() && resource.data[field] == request.auth.uid; }
+    function willOwn(field) { return signedIn() && request.resource.data.get(field, null) == request.auth.uid; }
+    function onlyChanges(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    // ---------- admin team ----------
+    match /admin_users/{email} {
+      // You can read your own invite (needed to sign in); admins can read the team.
+      allow get: if myEmail() == email || isAdmin();
+      allow list: if isAdmin();
+      // Only Super Admins add, change or remove team members. Only an owner can grant "owner".
+      allow create: if isSuper() && email == email.lower()
+                    && request.resource.data.status in ['Active', 'Passive']
+                    && (request.resource.data.get('isOwner', false) == false || get(adminDoc()).data.get('isOwner', false) == true);
+      allow update: if (isSuper() && (request.resource.data.get('isOwner', false) == resource.data.get('isOwner', false) || get(adminDoc()).data.get('isOwner', false) == true))
+                    // An admin may stamp their own last-login time, nothing else.
+                    || (myEmail() == email && verified() && onlyChanges(['lastLogin', 'uid']) && request.resource.data.uid == request.auth.uid);
+      allow delete: if isSuper() && resource.data.get('isOwner', false) == false;
+    }
+
+    // ---------- customers ----------
+    match /users/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow delete: if signedIn() && request.auth.uid == uid;
+
+      // Travel Vault documents: the list entry for each file kept in Firebase Storage
+      // (users/{uid}/documents/{docId}/… in storage.rules). Owner writes, owner + admins read.
+      match /documents/{docId} {
+        allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+        allow create, update: if signedIn() && request.auth.uid == uid && docId.matches('doc_[A-Za-z0-9_-]{4,60}')
+          && request.resource.data.keys().hasOnly(['id', 'uid', 'category', 'title', 'expiryDate', 'fileName', 'fileSize',
+               'fileType', 'storagePath', 'stored', 'createdAt', 'updatedAt', 'travelerDetails', 'passportNumber'])
+          && request.resource.data.get('uid', uid) == uid
+          && request.resource.data.get('title', '') is string && request.resource.data.get('title', '').size() <= 120
+          && (!('storagePath' in request.resource.data)
+              || request.resource.data.storagePath.matches('users/' + uid + '/documents/' + docId + '/.+'));
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // Flight bookings: customers create and read their own; only admins change them.
+    // Customers can read their whole booking, so it must never carry the Markup or TripJack's price (GLOSSARY.md):
+    // those live in team/money and team/engine below, which only admins can read and only the server can write.
+    // Fields only the team or the server may set. A customer can't create a booking that is already
+    // "booked", "paid" or carries a booked fare (credits are worked out from these).
+    // (pnr is left out here: checkout creates a booking with pnr "", which the create rules require to stay empty.)
+    function protectedBookingKeys() {
+      return serverOnlyBookingKeys().removeAll(['pnr']).concat(['adminNotes', 'history', 'messages']);
+    }
+    // Fields only the server writes (27 Nov 2026): the payment confirmation (walletVerifyPayment) and the ticket and
+    // money fields of "Booked" (markBooked or the booking engine). Admins go through those functions, not the browser.
+    function serverOnlyBookingKeys() {
+      return ['paymentVerified', 'pnr', 'ticketNumber', 'bookedFare', 'bookedFarePaise', 'flyvisCovered', 'customerSavingPaise',
+              'bookedAt', 'bookedBy', 'ticketEmail', 'engine', 'costAtPaymentPaise', 'priceAtPayment'];
+    }
+    function becomesBooked() {
+      return request.resource.data.get('status', '') == 'Booked' && (resource == null || resource.data.get('status', '') != 'Booked');
+    }
+    match /flight_bookings/{id} {
+      allow read: if owns('userId') || isAdmin();
+      allow create: if (willOwn('userId')
+                        && request.resource.data.get('status', '') == 'Awaiting booking'
+                        && request.resource.data.get('pnr', '') == ''
+                        && request.resource.data.get('ticketingStatus', 'Pending') == 'Pending'
+                        && !request.resource.data.keys().hasAny(protectedBookingKeys()))
+                    || (isAdmin() && !request.resource.data.keys().hasAny(serverOnlyBookingKeys().removeAll(['pnr']))
+                        && request.resource.data.get('pnr', '') == ''
+                        && request.resource.data.get('status', '') != 'Booked');
+      // Admins edit bookings (notes, messages, cancelling), but never the payment confirmation or the "Booked" fields.
+      allow update: if isAdmin() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOnlyBookingKeys())
+                    && !becomesBooked();
+      allow delete: if false;
+      // Team-only records (27 Nov 2026): money = the Price at payment and the booked figures (server only);
+      // engine = the booking engine's working record. Admins may only pause, resume, approve or retry the engine.
+      match /team/{doc} {
+        allow read: if isAdmin();
+        allow create: if doc == 'engine' && isAdmin() && request.resource.data.keys().hasOnly(adminEngineKeys())
+                      && request.resource.data.get('state', 'watching') == 'watching';
+        allow update: if doc == 'engine' && isAdmin()
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(adminEngineKeys())
+                      && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['state'])
+                          || request.resource.data.state == 'watching');
+        allow delete: if false;
+      }
+      // "Check current fare" results (TripJack's price, written by the server): admins only, never the customer.
+      match /fare_checks/{checkId} { allow read: if isAdmin(); allow write: if false; }
+    }
+    // Fare alerts were retired on 2026-11-03. Old records can still be read or deleted by their owner
+    // and admins; nobody can create or change them.
+    match /price_alerts/{id} {
+      allow read, delete: if owns('uid') || owns('userId') || isAdmin();
+      allow create, update: if false;
+    }
+
+    // Visa applications (13 Nov 2026): a signed-in customer sends their own, always as "Submitted" and only with the
+    // fields below (status, history and messages are the team's). Only admins change or delete them.
+    // Private team notes live in the "internal" sub-collection, which only admins can read or add to.
+    function visaAppKeys() {
+      return ['userId', 'status', 'ref', 'source', 'country', 'countryCode', 'visaId', 'visaType', 'purpose', 'validity', 'entryType',
+              'travellerCount', 'feeShown', 'totalShown', 'travelers', 'contact', 'travelDate', 'notes', 'applicantName', 'consent', 'createdAt'];
+    }
+    match /visa_applications/{id} {
+      allow read: if owns('userId') || isAdmin();
+      allow create: if willOwn('userId')
+                    && request.resource.data.get('status', '') == 'Submitted'
+                    && request.resource.data.keys().hasOnly(visaAppKeys())
+                    && request.resource.data.get('travelers', null) is list
+                    && request.resource.data.travelers.size() >= 1 && request.resource.data.travelers.size() <= 10
+                    && request.resource.data.get('notes', '') is string && request.resource.data.get('notes', '').size() <= 1000;
+      allow update, delete: if isAdmin();
+      match /internal/{noteId} {
+        allow read, create: if isAdmin();
+        allow update, delete: if false;
+      }
+    }
+
+    // Arrival cards need a signed-in account; only admins and the owner can read them.
+    match /arrival_cards/{id} {
+      allow create: if request.resource.data.status == 'Pending' && willOwn('userId');
+      allow read: if isAdmin() || owns('userId');
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- public catalogue (anyone can read, only admins edit) ----------
+    match /visas/{id}              { allow read: if true; allow write: if isAdmin(); }
+    match /flights/{id}            { allow read: if true; allow write: if isAdmin(); }
+    match /credit_card_offers/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /settings/{id}           { allow read: if true; allow write: if isAdmin(); }
+    // Group fares from agencies: anyone can read the live ones (the flight results ask with where('active','==',true)),
+    // only admins add or change them. Agency, cost and notes live in group_fares_internal (admins only).
+    match /group_fares/{id}          { allow read: if resource.data.active == true || isAdmin(); allow write: if isAdmin(); }
+    match /group_fares_internal/{id} { allow read, write: if isAdmin(); }
+
+    // ---------- Flyvis Credits: read-only from browsers; only Cloud Functions write ----------
+    match /wallets/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow write: if false;
+      match /ledger/{entry} {
+        allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+        allow write: if false;
+      }
+    }
+    match /wallet_credits/{bookingId} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow write: if false;
+    }
+    match /wallet_settings/{doc}         { allow read: if isAdmin(); allow write: if false; }
+    match /wallet_settings_history/{doc} { allow read: if isSuper(); allow write: if false; }
+    match /wallet_ops/{doc}              { allow read, write: if false; }
+
+    // Fare history refresh notes (26 Nov 2026): written by the routePriceHistory Cloud Function and the Mac's uploader key,
+    // read by the Mac (refresh_requested_history.py). Browsers never write them; admins may look.
+    match /history_requests/{id}         { allow read: if isAdmin(); allow write: if false; }
+
+    // ---------- admin only ----------
+    // Audit log: admins add entries about themselves; Super Admins read; nobody edits or deletes.
+    match /audit_log/{id} {
+      allow create: if isAdmin() && request.resource.data.byEmail == myEmail()
+                    && request.resource.data.at == request.time;
+      allow read: if isSuper();
+      allow update, delete: if false;
+    }
+    match /payment_transactions/{id} { allow read, write: if isAdmin(); }
+    match /system_settings/{id}      { allow read, write: if isAdmin(); }
+    // Log of team alert emails (written by the server only); the admin Settings page shows the latest.
+    match /alert_log/{id}            { allow read: if isAdmin(); allow write: if false; }
+
+    // Admin listeners across every booking's team records (the "needs you" alert and the "Engine paused" label in
+    // js/admin-app.js query collectionGroup('team')). Reading only: writes follow flight_bookings/{id}/team/{doc} above.
+    match /{path=**}/team/{doc} { allow read: if isAdmin(); }
+
+    // Everything else is closed.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

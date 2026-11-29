@@ -1,0 +1,244 @@
+/* Preserve the photographic homepage while retaining the clearer fare explanation. */
+.sky-home .home-signal-notes{display:grid;gap:15px;margin:27px 0 30px}
+.sky-home .home-signal-notes>div{display:flex;align-items:flex-start;gap:13px}
+.sky-home .home-signal-notes>div>span{display:grid;place-items:center;flex-shrink:0;width:27px;height:27px;border:1px solid #ffffff1c;border-radius:50%;font-size:9px;font-weight:600;color:#b4cdd2;background:#ffffff06}
+.sky-home .home-signal-notes p{font-size:12px;line-height:1.8;color:#a9c0c8;margin:0;max-width:330px}
+.sky-home .home-signal-notes strong{color:#eef4f5;font-weight:600}
+.sky-home .intelligence-copy>.text-link{color:#e2eff1}
+.sky-home .intelligence-copy>h2{font-size:clamp(38px,3.8vw,54px);line-height:1.1;letter-spacing:-2px}
+.sky-home .outlook-panel{border:1px solid #d7e4e6;box-shadow:0 18px 50px #061d2920}
+.sky-home .visa-place-card{transition:border-color .25s,box-shadow .3s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.sky-home .visa-place-card:hover{box-shadow:0 10px 26px #17324310;transform:translateY(-3px)}
+@media(max-width:680px){.sky-home .intelligence-copy>h2{font-size:36px;letter-spacing:-1.5px}.sky-home .home-signal-notes{margin-block:23px;gap:13px}}
+@media(prefers-reduced-motion:reduce){.sky-home .visa-place-card{transition:none!important;transform:none!important}}
+
+/* A few familiar pre-trip questions, styled like notes passed between travellers. */
+.sky-home .home-why{padding:72px 0 50px;margin:0 0 80px;background:#f5f7f0;border-block:1px solid #e1e5d9;overflow:hidden}
+.sky-home .why-human-grid{display:grid;grid-template-columns:.9fr 1.55fr;column-gap:75px;row-gap:42px;align-items:center}
+.sky-home .why-human-intro{position:relative;padding-bottom:25px}
+.sky-home .why-human-intro h2{position:relative;width:max-content;max-width:100%;font-size:clamp(39px,3.7vw,53px);letter-spacing:-2px;line-height:1.12;font-weight:550;color:#1d3e35;margin:23px 0 32px}
+.sky-home .why-human-intro h2 em{font-family:Georgia,'Times New Roman',serif;font-weight:400;color:#36694f;letter-spacing:-2px;font-size:1.17em}
+.sky-home .why-human-intro h2>svg{position:absolute;left:0;bottom:-17px;width:100%;height:19px;fill:none;stroke:#b69a4f;stroke-width:2;stroke-linecap:round}
+.sky-home .why-human-intro>p:not(.eyebrow){font-size:15px;line-height:1.8;color:#5d7067;max-width:320px}
+.sky-home .why-handwritten{display:block;font-family:Georgia,serif;font-size:19px;font-style:italic;color:#6e795f;transform:rotate(-5deg);margin-top:30px;width:max-content}
+.sky-home .why-doodle-arrow{position:absolute;width:85px;height:50px;bottom:7px;left:160px;fill:none;stroke:#79917c;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sky-home .why-question-tabs{display:flex;align-items:center;gap:8px;margin-bottom:20px;justify-content:flex-start}
+.sky-home .why-question-tabs>button{display:flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;font-weight:500;font-size:12px;line-height:1.3;padding:12px 11px;min-height:42px;background:transparent;color:#596e63;border:1px solid #ccd5c7;border-radius:30px;box-shadow:none;cursor:pointer;transition:background .25s,color .25s,transform .25s;white-space:nowrap}
+.sky-home .why-question-tabs>button[aria-selected=true]{background:#214f3c;border-color:#214f3c;color:#fff;transform:rotate(-1.5deg)}
+.sky-home .why-question-tabs>button:not([aria-selected=true]):hover{background:#e7eddf;transform:translateY(-2px)}
+.sky-home .why-question-tabs .icon{width:16px;height:16px}
+.sky-home .why-notebook{position:relative;padding:31px 34px 24px;background:#fffdf5;border:1px solid #e1dcc8;border-radius:4px 14px 9px 5px;box-shadow:4px 5px 0 #e7e7d9,0 13px 32px #34462a09;transform:rotate(.65deg)}
+.sky-home .why-notebook:before{content:'';position:absolute;left:0;top:0;bottom:0;width:14px;border-right:1px solid #e9cfc4;background:repeating-linear-gradient(180deg,transparent 0 20px,#cdd5c5 20px 25px,transparent 25px 39px);border-radius:4px 0 0 4px;opacity:.7}
+.sky-home .why-paperclip{position:absolute;top:-12px;right:30px;width:17px;height:42px;border:2px solid #9ba896;border-radius:10px;transform:rotate(20deg)}
+.sky-home .why-paperclip:after{content:'';position:absolute;inset:4px 4px -7px -5px;border:2px solid #9ba896;border-radius:10px;border-top-color:transparent}
+.sky-home .why-question-panel{position:relative;min-height:304px;outline-offset:8px}
+.sky-home .why-travel-thought{font-size:clamp(21px,2.1vw,29px);line-height:1.3;letter-spacing:-.7px;color:#244b39;font-weight:500;margin:0;padding:0 90px 27px 0;min-height:104px}
+.sky-home .why-margin-note{position:absolute;right:0;top:49px;font-family:Georgia,serif;font-style:italic;transform:rotate(8deg);font-size:12px;line-height:1.4;color:#968457;text-align:center}
+.sky-home .why-answer{border-top:1px dashed #d5d7c7;padding-top:23px}
+.sky-home .why-answer h3{font-size:20px;letter-spacing:-.45px;color:#263e32;line-height:1.3;margin:0 0 12px;font-weight:550}
+.sky-home .why-answer>p{font-size:13px;line-height:1.8;color:#627063;margin:0 0 22px;max-width:510px}
+.sky-home .why-answer-link{display:inline-flex;gap:22px;align-items:center;font-size:12px;font-weight:600;color:#2c5a42;text-decoration:none}
+.sky-home .why-answer-link>.icon{width:17px;height:17px;transition:transform .25s}.sky-home .why-answer-link:hover>.icon{transform:translateX(4px)}
+.sky-home .why-paper-footer{display:block;margin-top:26px;font-size:8px;letter-spacing:1.8px;color:#8b947f}
+.sky-home .why-human-support{grid-column:1/-1;display:flex;align-items:center;gap:13px;padding-top:23px;border-top:1px solid #d8dfd0}
+.sky-home .why-support-doodle{display:grid;place-items:center;width:36px;height:36px;border:1px solid #8b9f87;border-radius:50% 45% 48% 42%;color:#657d5e;transform:rotate(-8deg);flex:none}
+.sky-home .why-support-doodle>.icon{width:20px;height:20px;stroke-width:1.5}
+.sky-home .why-human-support>p{font-size:12px;line-height:1.6;color:#74806e}.sky-home .why-human-support strong{font-weight:500;color:#344d3c;margin-right:4px}
+.sky-home .why-human-support>button{display:flex;align-items:center;gap:17px;margin-left:auto;border:0;border-radius:0;background:none;padding:8px 0;color:#2c5a42;font-family:inherit;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:none;text-transform:none;cursor:pointer}
+.sky-home .why-human-support>button>.icon{width:17px;height:17px}
+.sky-home .home-why :is(a,button):focus-visible,.sky-home .why-question-panel:focus-visible{outline:2px solid #3e7056;outline-offset:5px}
+@media(max-width:1050px){.sky-home .why-human-grid{column-gap:35px;grid-template-columns:.8fr 1.5fr}.sky-home .why-question-tabs{gap:5px}.sky-home .why-question-tabs>button{font-size:10px;padding-inline:9px}.sky-home .why-notebook{padding-inline:28px}.sky-home .why-travel-thought{padding-right:55px}.sky-home .why-margin-note{font-size:10px}}
+@media(max-width:680px){.sky-home .home-why{padding:48px 0 35px;margin-bottom:55px}.sky-home .why-human-grid{grid-template-columns:1fr;gap:30px}.sky-home .why-human-intro h2{font-size:44px}.sky-home .why-human-intro>p:not(.eyebrow){font-size:14px;max-width:100%}.sky-home .why-handwritten,.sky-home .why-doodle-arrow{display:none}.sky-home .why-human-intro{padding:0}.sky-home .why-question-tabs{overflow-x:auto;justify-content:start;padding-bottom:5px}.sky-home .why-question-tabs>button{flex:none;padding:11px 12px;font-size:10px}.sky-home .why-notebook{padding:26px 24px 21px}.sky-home .why-travel-thought{font-size:23px;padding-right:45px;min-height:105px}.sky-home .why-answer h3{font-size:19px}.sky-home .why-margin-note{top:66px;right:-7px;font-size:9px}.sky-home .why-human-support{flex-wrap:wrap;gap:10px}.sky-home .why-human-support>p{flex:1}.sky-home .why-human-support>button{margin-left:46px}.sky-home .why-question-panel{min-height:320px}}
+@media(prefers-reduced-motion:reduce){.sky-home .why-question-tabs>button,.sky-home .why-answer-link>.icon{transition:none!important}.sky-home .why-question-tabs>button:hover{transform:none}}
+/* 18 Nov: six questions now, so on desktop the tabs wrap onto two rows instead of running off the side */
+@media(min-width:681px){.sky-home .why-question-tabs{flex-wrap:wrap;row-gap:8px}}
+.sky-home button.why-answer-link{border:0;background:none;padding:0;font:inherit;cursor:pointer}
+/* 19 Nov: "The little things? We've thought of those." design */
+.sky-home .home-why{position:relative;background:#f4f8f6;isolation:isolate}
+.sky-home .home-why::before,.sky-home .home-why::after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+.sky-home .home-why::before{left:-180px;top:-200px;width:620px;height:520px;background:radial-gradient(closest-side,#d6efe8,#d6efe800)}
+.sky-home .home-why::after{right:-160px;bottom:-220px;width:560px;height:480px;background:radial-gradient(closest-side,#fbe7b0,#fbe7b000)}
+.sky-home .why-trail{position:absolute;left:-60px;top:-58px;width:300px;height:auto;overflow:visible;pointer-events:none}
+.sky-home .why-trail-line{fill:none;stroke:#2f8f86;stroke-width:2;stroke-dasharray:5 6;stroke-linecap:round;opacity:.75}
+.sky-home .why-trail-plane{fill:#14a394}
+.sky-home .why-human-intro{padding-top:70px}
+.sky-home .why-human-intro h2{color:#0e3a3f;font-weight:650;letter-spacing:-.03em;margin-top:0}
+.sky-home .why-human-intro h2 em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;color:#0e3a3f;letter-spacing:-.01em;font-size:1.08em}
+.sky-home .why-human-intro h2>svg.why-uline{left:2px;bottom:-14px;width:96%;height:20px;stroke:#ffe38f;stroke-width:6}
+.sky-home .why-human-intro h2>svg.why-sparks{position:absolute;left:auto;right:-62px;top:-34px;bottom:auto;width:54px;height:46px;fill:none;stroke:#ffe38f;stroke-width:5;stroke-linecap:round}
+.sky-home .why-human-intro>p:not(.eyebrow){color:#3f5a5e}
+.sky-home .why-handwritten{color:#0e3a3f}
+.sky-home .why-question-tabs>button[aria-selected=true]{background:#0e3a3f;border-color:#0e3a3f;box-shadow:0 0 0 3px #f4f8f6,0 0 0 5px #0e3a3f}
+.sky-home .why-notebook{box-shadow:0 8px 0 -2px #ffe38f,0 18px 34px -20px #0e3a3f55}
+@media(prefers-reduced-motion:no-preference){
+  .sky-home .why-human-intro.reveal .why-uline path{stroke-dasharray:420;stroke-dashoffset:420}
+  .sky-home .why-human-intro.reveal.in-view .why-uline path{transition:stroke-dashoffset 1s cubic-bezier(.45,0,.2,1) .5s;stroke-dashoffset:0}
+}
+@media(max-width:680px){
+  .sky-home .why-trail{left:-70px;top:-46px;width:210px}
+  .sky-home .why-human-intro{padding-top:48px}
+  .sky-home .why-human-intro h2{font-size:38px}
+  .sky-home .why-human-intro h2>svg.why-sparks{right:-10px;top:-40px;width:40px}
+  .sky-home .why-human-intro h2>svg.why-uline{stroke-width:5;bottom:-10px}
+}
+@media(max-width:680px){.sky-home .why-question-tabs>button[aria-selected=true]{box-shadow:none}}
+/* 20 Nov: livelier "little things" section, after Zaid's reference picture */
+.sky-home .home-why{padding-bottom:110px}
+.sky-home .home-why::after{right:auto;left:0;bottom:0;width:100%;height:150px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 150' preserveAspectRatio='none'%3E%3Cpath d='M0 70C240 20 480 30 720 70s480 50 720 0v80H0z' fill='%23d3efe8'/%3E%3Cpath d='M0 110c260-40 520-40 760 0s460 30 680-10v50H0z' fill='%23bfe7dd' opacity='.7'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+.sky-home .why-pill{display:inline-flex;align-items:center;gap:8px;margin:0 0 22px;padding:8px 14px;border-radius:999px;background:#e3f3ef;border:1px solid #cfe8e1;font:600 14px/1 'Instrument Sans',sans-serif;color:#0e3a3f}
+.sky-home .why-pill svg{width:16px;height:16px;fill:none;stroke:#0f8f86;stroke-width:2;stroke-linejoin:round}
+.sky-home .why-handwritten{font-family:'Instrument Sans',sans-serif!important;font-style:normal!important;font-weight:650;transform:none!important}
+.sky-home .why-doodle-arrow{stroke:#14a394!important}
+/* the card */
+.sky-home .why-notebook{position:relative;isolation:auto!important;z-index:auto!important;background:#fff!important;border:0!important;border-radius:26px!important;padding:22px!important;
+  display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:22px;box-shadow:0 30px 50px -30px #0e3a3f66!important;background-image:none!important}
+.sky-home .why-notebook::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:26px;background:linear-gradient(110deg,#9fe0d2,#ffe38f);transform:translate(-8px,12px);pointer-events:none}
+.sky-home .why-notebook::before,.sky-home .why-paperclip,.sky-home .why-margin-note,.sky-home .why-paper-footer{display:none!important}
+.sky-home .why-question-panel:not([hidden]){grid-column:1;grid-row:1;display:grid!important;grid-template-columns:170px minmax(0,1fr);gap:4px 24px;align-items:start;padding:0!important;min-height:0!important}
+.sky-home .why-art{grid-row:1/3;height:100%;min-height:200px;border-radius:18px;background:var(--art);display:grid;place-items:center}
+.sky-home .why-art svg{width:118px;animation:why-bob 4.5s ease-in-out infinite}
+@keyframes why-bob{50%{transform:translateY(-7px) rotate(-1.5deg)}}
+.sky-home .why-travel-thought{margin:0 0 12px!important;padding:0 0 14px!important;border-bottom:1px dashed #e1ebe7;font-size:22px!important;line-height:1.25!important;color:#0e3a3f!important}
+.sky-home .why-answer{padding:0!important}
+.sky-home .why-answer h3{font-size:19px!important;margin:0 0 6px!important;color:#0e3a3f}
+.sky-home .why-answer p{font-size:13.5px!important;line-height:1.55!important;margin:0 0 14px!important}
+.sky-home .why-answer .why-answer-link{display:inline-flex;align-items:center;gap:8px;padding:10px 18px!important;border-radius:999px;background:#0e3a3f!important;color:#fff!important;font-size:14px;font-weight:600;text-decoration:none}
+.sky-home .why-answer .why-answer-link svg{stroke:#fff}
+.sky-home .why-checks{grid-column:2;grid-row:1;align-self:start;list-style:none;margin:0;padding:8px 14px;border:1px solid #e3ece9;border-radius:18px;background:#fbfdfc}
+.sky-home .why-checks li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #eef3f1;font:500 13px/1.3 'Instrument Sans',sans-serif;color:#0e3a3f}
+.sky-home .why-checks li:last-child{border:0}
+.sky-home .why-checks svg{width:20px;height:20px;flex:none;fill:none;stroke:#0e3a3f;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sky-home .why-checks i{margin-left:auto;flex:none;width:20px;height:20px;border-radius:50%;background:#d7f0e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f6b66' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat}
+.sky-home .why-spark{position:absolute;width:30px;height:30px;fill:none;stroke-width:4;stroke-linecap:round;pointer-events:none}
+.sky-home .why-spark.s1{left:-46px;top:-40px;stroke:#ffe38f;transform:rotate(-20deg)}
+.sky-home .why-spark.s2{right:-16px;top:-34px;stroke:#14a394;transform:scaleX(-1) rotate(-20deg)}
+/* feature strip */
+.sky-home .why-strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);margin-top:56px;padding:22px 26px;background:#ffffffd9;border:1px solid #e1ece8;border-radius:22px;box-shadow:0 18px 40px -30px #0e3a3f55}
+.sky-home .why-strip a{display:grid;grid-template-columns:56px 1fr;column-gap:14px;align-items:center;padding:0 18px;border-left:1px solid #e1ece8;text-decoration:none;color:inherit}
+.sky-home .why-strip a:first-child{border:0;padding-left:0}
+.sky-home .why-strip i{grid-row:1/3;width:56px;height:56px;border-radius:16px;background:var(--bg);display:grid;place-items:center;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.sky-home .why-strip i svg{width:26px;height:26px;fill:none;stroke:var(--fg);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sky-home .why-strip a:hover i{transform:translateY(-4px) rotate(-6deg)}
+.sky-home .why-strip b{align-self:end;font:650 17px/1.2 'Instrument Sans',sans-serif;color:#0e3a3f}
+.sky-home .why-strip span{align-self:start;font-size:13px;line-height:1.4;color:#5d6f72}
+@media(prefers-reduced-motion:no-preference){
+  .sky-home .why-question-area.reveal .why-checks li{opacity:0;transform:translateX(10px)}
+  .sky-home .why-question-area.reveal.in-view .why-checks li{animation:why-tick .45s ease forwards;animation-delay:calc(.4s + var(--i)*.12s)}
+}
+@keyframes why-tick{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.sky-home .why-art svg{animation:none}}
+@media(max-width:1050px){.sky-home .why-notebook{grid-template-columns:1fr}.sky-home .why-checks{grid-column:1;grid-row:2}.sky-home .why-strip{grid-template-columns:1fr 1fr;row-gap:20px}.sky-home .why-strip a:nth-child(3){border:0;padding-left:0}}
+@media(max-width:680px){
+  .sky-home .why-question-panel:not([hidden]){grid-template-columns:96px minmax(0,1fr);gap:4px 14px}
+  .sky-home .why-art{grid-row:1;min-height:96px;height:96px}.sky-home .why-art svg{width:76px}
+  .sky-home .why-answer{grid-column:1/-1}
+  .sky-home .why-travel-thought{font-size:18px!important;align-self:center;border:0!important;padding:0!important}
+  .sky-home .why-notebook{padding:16px!important}
+  .sky-home .why-notebook::after{transform:translate(-5px,8px)}
+  .sky-home .why-strip{grid-template-columns:1fr;padding:16px 18px;margin-top:40px}
+  .sky-home .why-strip a{border:0!important;padding:10px 0!important}
+  .sky-home .why-spark.s1{left:-6px;top:-34px}
+}
+/* the card is slightly tilted (its own layer), so draw the gradient and the white face as two layers inside it */
+.sky-home .why-question-area .why-notebook{background:transparent!important}
+.sky-home .why-question-area .why-notebook::before{display:block!important;content:"";position:absolute;inset:0;z-index:-1;border-radius:26px;background:linear-gradient(110deg,#9fe0d2,#ffe38f);transform:translate(-8px,12px);pointer-events:none}
+.sky-home .why-question-area .why-notebook::after{background:#fff;transform:none;z-index:-1}
+@media(max-width:680px){.sky-home .why-question-area .why-notebook::before{transform:translate(-5px,8px)}}
+.sky-home .why-question-area .why-notebook{overflow:visible!important}.sky-home .why-question-area{overflow:visible!important;padding-bottom:16px}
+.sky-home .why-question-area .why-notebook{transform:none!important;rotate:none!important}.sky-home .why-question-area .why-notebook::before{transform:translate(-10px,14px)!important}
+.sky-home .why-question-area .why-notebook::before{width:auto!important;height:auto!important;inset:0!important;border:0!important;box-shadow:none!important;background-image:linear-gradient(110deg,#9fe0d2,#ffe38f)!important}
+.sky-home .why-question-area .why-answer{border-top:0!important;margin-top:0!important}.sky-home .why-question-area .why-travel-thought{min-height:0!important}
+/* 20 Nov: smoother question switching. All answers share one spot, so the card never changes height;
+   the old one fades out while the new one fades in, then the picture pops and the text rises. */
+.sky-home .why-fade .why-question-panel{grid-column:1!important;grid-row:1!important;display:grid!important;grid-template-columns:170px minmax(0,1fr);gap:4px 24px;align-items:start;padding:0!important;min-height:0!important;
+  opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s}
+.sky-home .why-fade .why-question-panel.is-on{opacity:1;visibility:visible;transition:opacity .32s ease .08s,visibility 0s}
+.sky-home .why-fade .why-question-panel .why-art svg{transform:scale(.86) rotate(-4deg);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.sky-home .why-fade .why-question-panel.is-on .why-art svg{transform:none}
+.sky-home .why-fade .why-question-panel :is(.why-travel-thought,.why-answer){transform:translateY(8px);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.sky-home .why-fade .why-question-panel.is-on .why-travel-thought{transform:none;transition-delay:.08s}
+.sky-home .why-fade .why-question-panel.is-on .why-answer{transform:none;transition-delay:.14s}
+.sky-home .why-art{background:radial-gradient(circle at 50% 40%,#ffffffb3,transparent 70%),var(--art)!important}
+.sky-home .why-art svg{width:112px!important;animation:none!important;filter:drop-shadow(0 6px 10px #0e2d3722)}
+.sky-home .why-checks svg,.sky-home .why-strip i svg{fill:initial;stroke:none!important}
+.sky-home .why-checks svg{width:26px;height:26px}
+.sky-home .why-strip i svg{width:36px;height:36px}
+@media(max-width:680px){.sky-home .why-fade .why-question-panel{grid-template-columns:96px minmax(0,1fr);gap:4px 14px}.sky-home .why-art svg{width:72px!important}}
+@media(prefers-reduced-motion:reduce){.sky-home .why-fade .why-question-panel,.sky-home .why-fade .why-question-panel *{transition:none!important;transform:none!important}}
+/* 20 Nov: no overlapping text while switching. The old answer fades out first, then the new one comes in. */
+.sky-home .why-fade .why-question-panel{transition:opacity .14s ease,visibility 0s linear .14s!important}
+.sky-home .why-fade .why-question-panel.is-on{transition:opacity .3s ease .15s,visibility 0s linear .14s!important}
+.sky-home .why-fade .why-question-panel.is-on .why-travel-thought{transition-delay:.17s!important}
+.sky-home .why-fade .why-question-panel.is-on .why-answer{transition-delay:.23s!important}
+.sky-home .why-fade .why-question-panel.is-on .why-art svg{transition-delay:.15s}
+.sky-home .why-question-tabs>button{transition:background .2s,color .2s,box-shadow .2s,border-color .2s!important}
+/* icons in the style of Zaid's reference: tinted outline icons */
+.sky-home .why-art svg{width:150px!important;filter:none!important}
+.sky-home .why-checks svg{width:24px!important;height:24px!important;fill:none!important}
+.sky-home .why-checks svg path,.sky-home .why-checks svg rect,.sky-home .why-checks svg circle{stroke:currentColor}
+.sky-home .why-checks li{color:#0e3a3f!important}
+.sky-home .why-checks li svg{color:var(--c)}
+.sky-home .why-strip i svg{width:30px!important;height:30px!important;fill:none!important;stroke:var(--fg)!important;color:var(--fg)}
+@media(max-width:680px){.sky-home .why-art svg{width:84px!important}}
+.sky-home .why-fade .why-notebook .why-question-panel{opacity:0!important}
+.sky-home .why-fade .why-notebook .why-question-panel.is-on{opacity:1!important}
+
+/* 20 Nov: one set of sparks only (the heading's); the card's yellow one sat right next to it */
+.sky-home .why-spark.s1{display:none!important}
+
+/* 20 Nov: bolder headings inside the answer card */
+.sky-home .why-question-panel h3{font-weight:700!important;letter-spacing:-.015em!important}
+.sky-home .why-question-panel .why-travel-thought{font-weight:600!important}
+
+/* 21 Nov: "What if my booking fails?" — the right column shows the refund steps instead of the checklist */
+.sky-home .why-refund{display:none;grid-column:2;grid-row:1;align-self:start;list-style:none;margin:0;padding:14px 16px;border:1px solid #e3ece9;border-radius:18px;background:#fbfdfc}
+.sky-home .why-notebook:has(#why-fail-panel.is-on) .why-checks{display:none}
+.sky-home .why-notebook:has(#why-fail-panel.is-on) .why-refund{display:block}
+.sky-home .why-refund li{position:relative;display:flex;gap:12px;align-items:flex-start;padding:0 0 26px;animation:why-tick .45s ease both;animation-delay:calc(.15s + var(--i)*.12s)}
+.sky-home .why-refund li:last-child{padding-bottom:0}
+.sky-home .why-refund li:not(:last-child):after{content:"↓";position:absolute;left:50%;bottom:4px;translate:-50% 0;font:600 15px/1 'Instrument Sans',sans-serif;color:#0e3a3f}
+.sky-home .why-refund .wr-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--bg)}
+.sky-home .why-refund svg{width:20px;height:20px;fill:none;stroke:var(--fg);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sky-home .why-refund b{display:block;font:650 14px/1.3 'Instrument Sans',sans-serif;color:#0e3a3f}
+.sky-home .why-refund small{display:block;margin-top:2px;font:500 12.5px/1.4 'DM Sans',sans-serif;color:#5d6f72}
+@media(max-width:1050px){.sky-home .why-refund{grid-column:1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){.sky-home .why-refund li{animation:none}}
+/* booking-fails answer: question, heading and text sit together in the middle of the card */
+/* 21 Nov: every question shows its own three steps on the right (the shared checklist is gone) */
+.sky-home .why-notebook .why-refund{display:none!important}
+.sky-home .why-notebook:has(#why-fare-panel.is-on) .why-refund[data-for=fare],
+.sky-home .why-notebook:has(#why-visa-panel.is-on) .why-refund[data-for=visa],
+.sky-home .why-notebook:has(#why-ticket-panel.is-on) .why-refund[data-for=ticket],
+.sky-home .why-notebook:has(#why-bag-panel.is-on) .why-refund[data-for=bag],
+.sky-home .why-notebook:has(#why-update-panel.is-on) .why-refund[data-for=update],
+.sky-home .why-notebook:has(#why-human-panel.is-on) .why-refund[data-for=human],
+.sky-home .why-notebook:has(#why-fail-panel.is-on) .why-refund[data-for=fail]{display:block!important}
+/* all step lists share one spot, so the card keeps the same height when switching questions */
+.sky-home .why-notebook .why-refund{display:block!important;visibility:hidden;opacity:0;transition:opacity .14s ease,visibility 0s linear .14s;align-self:stretch}
+.sky-home .why-notebook:has(#why-fare-panel.is-on) .why-refund[data-for=fare],
+.sky-home .why-notebook:has(#why-visa-panel.is-on) .why-refund[data-for=visa],
+.sky-home .why-notebook:has(#why-ticket-panel.is-on) .why-refund[data-for=ticket],
+.sky-home .why-notebook:has(#why-bag-panel.is-on) .why-refund[data-for=bag],
+.sky-home .why-notebook:has(#why-update-panel.is-on) .why-refund[data-for=update],
+.sky-home .why-notebook:has(#why-human-panel.is-on) .why-refund[data-for=human],
+.sky-home .why-notebook:has(#why-fail-panel.is-on) .why-refund[data-for=fail]{visibility:visible;opacity:1;transition:opacity .3s ease .15s,visibility 0s linear .14s}
+.sky-home .why-notebook .why-refund li{animation:none}
+/* 21 Nov: less empty space — the three steps sit in one row along the bottom of the card; the answer uses the full width */
+#why-flyvis .why-notebook{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;row-gap:16px!important}
+#why-flyvis .why-notebook ol.why-refund.why-refund.why-refund.why-refund.why-refund{grid-column:1!important;grid-row:2!important;align-self:start!important}
+@media(min-width:761px){
+  #why-flyvis .why-notebook ol.why-refund.why-refund.why-refund.why-refund.why-refund{display:flex!important;padding:14px 10px!important}
+  #why-flyvis .why-notebook ol.why-refund li{flex:1 1 0!important;padding:0 18px 0 12px!important;gap:10px!important;align-items:center!important}
+  #why-flyvis .why-notebook ol.why-refund li:not(:last-child):after{content:"→"!important;left:auto!important;right:0!important;top:50%!important;bottom:auto!important;translate:0 -50%!important;font-size:15px!important}
+  #why-flyvis .why-notebook ol.why-refund .wr-ic{width:36px!important;height:36px!important}
+  #why-flyvis .why-notebook ol.why-refund b{font-size:13.5px!important}
+  #why-flyvis .why-notebook ol.why-refund small{font-size:12px!important}
+}
+/* desktop/tablet only: picture beside the question and answer, block centred (phones keep their own stacked layout) */
+@media(min-width:761px){
+  .sky-home #why-fail-panel{grid-template-rows:auto auto!important;align-content:center!important;row-gap:18px!important}
+  .sky-home #why-fail-panel .why-art{grid-row:1/3!important;align-self:stretch}
+  #why-flyvis .why-notebook .why-question-panel{grid-column:1!important;grid-row:1!important;grid-template-rows:auto auto!important;align-content:center!important;row-gap:14px!important}
+  #why-flyvis .why-notebook .why-question-panel .why-art{grid-row:1/3!important;align-self:stretch;min-height:220px}
+}
+#why-flyvis .why-notebook .why-question-panel{grid-column:1!important;grid-row:1!important}
