@@ -28,6 +28,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional, Protocol
 
+from pax import Pax
+
 LIST_MAX_AGE_S = 6 * 3600          # results page: saved fares younger than this are reused
 PRICE_MAX_AGE_S = 24 * 3600        # date-row price on tap: any search from the last day is fine
 LEASE_S = 45                       # how long one request may hold the "fetching" claim
@@ -38,8 +40,14 @@ REVIEW_MAX_AGE_S = 10 * 60         # TripJack's review session lasts 30 min; reu
 QUOTE_KEEP_DAYS = 400
 
 
-def cache_id(origin: str, destination: str, date: str, adults: int) -> str:
-    return f"{origin.upper()}-{destination.upper()}_{date}_{int(adults)}A"
+def _party_fields(adults: Any) -> Dict[str, Any]:
+    p = Pax.of(adults)
+    return {"adults": p.adults, "children": p.children, "infants": p.infants}
+
+
+def cache_id(origin: str, destination: str, date: str, adults: Any) -> str:
+    """`adults` is a count of adults or a Pax. Adults only keeps the old id (e.g. 2A); children / infants add C / I."""
+    return f"{origin.upper()}-{destination.upper()}_{date}_{Pax.of(adults).tag}"
 
 
 class Store(Protocol):
@@ -70,7 +78,7 @@ def _fresh(doc: Optional[Dict[str, Any]], now: float, max_age_s: int) -> bool:
     return bool(doc and doc.get("status") == "ready" and doc.get("fetchedAt") and now - float(doc["fetchedAt"]) <= max_age_s)
 
 
-def get_fares(store: Store, origin: str, destination: str, date: str, adults: int,
+def get_fares(store: Store, origin: str, destination: str, date: str, adults: Any,
               fetch: Callable[[], List[Dict[str, Any]]], *, reason: str = "list", max_age_s: int = LIST_MAX_AGE_S,
               visitor_key: Optional[str] = None, clock: Callable[[], float] = time.time,
               sleep: Callable[[float], None] = time.sleep) -> Result:
@@ -127,15 +135,15 @@ def get_fares(store: Store, origin: str, destination: str, date: str, adults: in
     except Exception:
         pass
     store.save_ready(doc_id, {
-        "status": "ready", "origin": origin.upper(), "destination": destination.upper(), "date": date, "adults": int(adults),
+        "status": "ready", "origin": origin.upper(), "destination": destination.upper(), "date": date, **_party_fields(adults),
         "fetchedAt": done, "flights": flights, "fetchingUntil": 0,
         "expireAt": datetime.fromtimestamp(done + KEEP_DOC_S, timezone.utc),
     })
     return Result("ok", "fresh", done, flights)
 
 
-def review_id(origin: str, destination: str, date: str, adults: int, flight_key: str, fare_name: Any, checkin_text: Any) -> str:
-    raw = f"{origin.upper()}|{destination.upper()}|{date}|{int(adults)}|{flight_key}|{fare_name}|{checkin_text}"
+def review_id(origin: str, destination: str, date: str, adults: Any, flight_key: str, fare_name: Any, checkin_text: Any) -> str:
+    raw = f"{origin.upper()}|{destination.upper()}|{date}|{Pax.of(adults).key}|{flight_key}|{fare_name}|{checkin_text}"
     return hashlib.sha256(raw.encode()).hexdigest()[:32]
 
 
@@ -153,7 +161,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 SNAPSHOT_KEEP_DAYS = 400
 
 
-def snapshot(origin: str, destination: str, date: str, adults: int, flights: List[Dict[str, Any]], at: float) -> (str, Dict[str, Any]):
+def snapshot(origin: str, destination: str, date: str, adults: Any, flights: List[Dict[str, Any]], at: float) -> (str, Dict[str, Any]):
     """Compact record of every flight's fare classes from one search (cheapest fare first per flight)."""
     when = datetime.fromtimestamp(at, IST)
     rows = []
@@ -173,7 +181,7 @@ def snapshot(origin: str, destination: str, date: str, adults: int, flights: Lis
     except ValueError:
         lead = None
     sid = f"{cache_id(origin, destination, date, adults)}_{when.strftime('%Y%m%dT%H')}"
-    return sid, {"origin": origin.upper(), "destination": destination.upper(), "date": date, "adults": int(adults),
+    return sid, {"origin": origin.upper(), "destination": destination.upper(), "date": date, **_party_fields(adults),
                  "day": when.strftime("%Y-%m-%d"), "leadDays": lead, "fetchedAt": at, "flightCount": len(rows), "flights": rows,
                  "expireAt": datetime.fromtimestamp(at + SNAPSHOT_KEEP_DAYS * 86400, timezone.utc)}
 

@@ -7,6 +7,13 @@
   const ids=['pay-input-upi','pay-input-card-num','pay-input-card-name','pay-input-card-exp','pay-input-card-cvv'];
   const errors={'pay-input-upi':'pay-upi-error','pay-input-card-num':'pay-card-num-error','pay-input-card-name':'pay-card-name-error','pay-input-card-exp':'pay-card-exp-error','pay-input-card-cvv':'pay-card-cvv-error'};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // One line per passenger type when children or infants travel (their fares differ); one line as before for adults only.
+  const fareLines=s=>{
+    const p=s.pax;
+    if(!p||(!p.children&&!p.infants))return `<div class="payment-summary-line"><span>Fare × ${s.count}</span><strong>${money(s.unit)} <small>/ traveller</small></strong></div>`;
+    const line=(label,n,each)=>n>0?`<div class="payment-summary-line"><span>${label} × ${n}</span><strong>${money(each)} <small>/ ${label.toLowerCase().replace(/s$/,'')}</small></strong></div>`:'';
+    return line('Adults',p.adults,s.unit)+line('Children',p.children,s.unitChild)+line('Infants',p.infants,s.unitInfant);
+  };
   const money=value=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(value);
   const state=()=>window.FlyvisOtaState||{};
   const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -25,7 +32,7 @@
     if(/^\d{4}-\d{2}-\d{2}$/.test(route.departureDate||''))date=new Date(route.departureDate+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
     // Smart Booking fee and the one shared total (flight_wizard.js flyvoCheckoutTotals): the booking saves the same numbers.
     const t=typeof window.flyvoCheckoutTotals==='function'?window.flyvoCheckoutTotals():null;
-    return {unit:t?t.unit:unit,total:t?t.total:unit*count,count:t?t.travellers:count,fareTotal:t?t.fareTotal:unit*count,ancTotal:t?t.ancTotal:0,fee:t?t.fee:null,plan:t?t.eligibility:null,date,origin:route.origCode||'—',destination:route.destCode||'—',originName:route.origName||'',destinationName:route.destName||'',airline:flight.name||'Selected airline',number:flight.flightNum||flight.flightNumber||'',departure:flight.departure||flight.depTime||times[0]||'—',arrival:flight.arrival||flight.arrivalTime||times[1]||'—',duration:flight.duration||'',stops:String(flight.stops??''),baggage:flight.selectedBaggageKg,bag:window.FlyvisFlightChoice?.baggageSummary?.(flight)||null,names:(s.modalTravelers||[]).map(p=>[p.firstName,p.lastName].filter(Boolean).join(' ')).filter(Boolean),cabin:{economy:'Economy',premium_economy:'Premium economy',business:'Business'}[route.cabinClass]||'Economy'};
+    return {pax:t?t.pax:null,unitChild:t?t.unitChild:null,unitInfant:t?t.unitInfant:null,unit:t?t.unit:unit,total:t?t.total:unit*count,count:t?t.travellers:count,fareTotal:t?t.fareTotal:unit*count,ancTotal:t?t.ancTotal:0,fee:t?t.fee:null,plan:t?t.eligibility:null,date,origin:route.origCode||'—',destination:route.destCode||'—',originName:route.origName||'',destinationName:route.destName||'',airline:flight.name||'Selected airline',number:flight.flightNum||flight.flightNumber||'',departure:flight.departure||flight.depTime||times[0]||'—',arrival:flight.arrival||flight.arrivalTime||times[1]||'—',duration:flight.duration||'',stops:String(flight.stops??''),baggage:flight.selectedBaggageKg,bag:window.FlyvisFlightChoice?.baggageSummary?.(flight)||null,names:(s.modalTravelers||[]).map(p=>[p.firstName,p.lastName].filter(Boolean).join(' ')).filter(Boolean),cabin:{economy:'Economy',premium_economy:'Premium economy',business:'Business'}[route.cabinClass]||'Economy'};
   }
   function planNote(s) {
     const p=s.plan,f=s.fee;
@@ -91,7 +98,7 @@
         `<div><dt>Times</dt><dd>${esc(`${s.departure} → ${s.arrival}`)}${dur?` <span>${esc(dur)}</span>`:''}</dd></div>`+
         `<div><dt>Travellers</dt><dd>${esc(s.names.join(', ')||pax)} <button type="button" class="payment-summary-edit" id="payment-edit-travelers">Edit</button></dd></div>`+
         (bag?`<div><dt>Baggage</dt><dd>${esc(bag)}</dd></div>`:'')+`</dl>`+
-        `<div class="ps-prices"><div class="payment-summary-line"><span>Fare × ${s.count}</span><strong>${money(s.unit)} <small>/ traveller</small></strong></div>`+
+        `<div class="ps-prices">${fareLines(s)}`+
         (s.ancTotal>0?`<div class="payment-summary-line"><span>Extras</span><strong>${money(s.ancTotal)}</strong></div>`:'')+
         (s.fee&&s.fee.applies?`<div class="payment-summary-line"><span>Smart Booking fee <small>(${s.fee.extraTravellers?`2 travellers + ${s.fee.extraTravellers} extra`:'up to 2 travellers'}, GST incl.)</small></span><strong>${money(s.fee.amount)}</strong></div>`:'')+
         `<div class="payment-total"><span>Total to pay</span><strong>${money(s.total)}</strong></div></div>${planNote(s)}`;

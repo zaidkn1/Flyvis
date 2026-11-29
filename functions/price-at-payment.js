@@ -36,6 +36,17 @@ function partySize(b) {
   return Math.max(1, n || ((b && Array.isArray(b.passengerList) && b.passengerList.length) || 1));
 }
 
+/** Adults, children and infants on a booking, the same way as functions_py/booking_engine.pax_of. */
+function paxOf(b) {
+  const counts = { ADULT: 0, CHILD: 0, INFANT: 0 };
+  for (const p of (b && Array.isArray(b.passengerList) ? b.passengerList : [])) {
+    const t = String((p && p.type) || 'ADULT').trim().toUpperCase();
+    counts[Object.prototype.hasOwnProperty.call(counts, t) ? t : 'ADULT'] += 1;
+  }
+  counts.ADULT += Math.max(0, partySize(b) - (counts.ADULT + counts.CHILD + counts.INFANT));
+  return { adults: counts.ADULT, children: counts.CHILD, infants: counts.INFANT };
+}
+
 /**
  * The Price at payment record for a booking from its fare check quote, or the reason it can't be trusted.
  * Returns { record } or { reason }.
@@ -46,13 +57,29 @@ function recordFromQuote(booking, quote, nowIso) {
   if (locked.source !== 'tripjack' || !quoteId) return { reason: 'no TripJack fare check quote on this booking' };
   if (!quote) return { reason: 'quote not found' };
   if (quote.key !== locked.fareKey) return { reason: 'quote is for a different flight' };
-  if ((parseInt(quote.adults, 10) || 0) !== partySize(booking)) return { reason: 'quote is for a different number of travellers' };
+  // quote.party = every traveller; older quotes (adults only) have just quote.adults
+  if ((parseInt(quote.party, 10) || parseInt(quote.adults, 10) || 0) !== partySize(booking)) return { reason: 'quote is for a different number of travellers' };
+  if (quote.party != null) {
+    const p = paxOf(booking);
+    if ((parseInt(quote.adults, 10) || 0) !== p.adults || (parseInt(quote.children, 10) || 0) !== p.children
+        || (parseInt(quote.infants, 10) || 0) !== p.infants) {
+      return { reason: 'quote is for a different mix of adults, children and infants' };
+    }
+  }
   if (typeof locked.farePerTraveler === 'number' && Math.abs((Number(quote.pricePerAdult) || 0) - locked.farePerTraveler) > 1) {
     return { reason: 'quote price differs from the price on the booking' };
+  }
+  // children and infants have their own fares: the booking's must match the quote's too
+  const p = paxOf(booking);
+  for (const [n, onBooking, inQuote, who] of [[p.children, locked.farePerChild, quote.pricePerChild, 'child'],
+                                              [p.infants, locked.farePerInfant, quote.pricePerInfant, 'infant']]) {
+    if (!n || typeof onBooking !== 'number') continue;
+    if (inQuote == null || !Number.isFinite(Number(inQuote))) return { reason: `quote has no ${who} price` };
+    if (Math.abs(Number(inQuote) - onBooking) > 1) return { reason: `quote ${who} price differs from the price on the booking` };
   }
   const record = { costPaise: paise(quote.costTotal), markupPaise: paise(quote.markupTotal || 0), customerPricePaise: paise(quote.priceTotal) };
   if (!read(record)) return { reason: 'quote amounts are not usable' };
   return { record: { ...record, quoteId, recordedAt: nowIso } };
 }
 
-module.exports = { read, figures, partySize, recordFromQuote, paise };
+module.exports = { read, figures, partySize, paxOf, recordFromQuote, paise };

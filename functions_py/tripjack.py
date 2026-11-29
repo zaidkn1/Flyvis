@@ -14,6 +14,8 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+from pax import Pax
+
 TEST_BASE_URL = "https://apitest.tripjack.com"
 
 
@@ -21,13 +23,14 @@ class TripjackError(RuntimeError):
     pass
 
 
-def search(api_key: str, origin: str, destination: str, travel_date: str, adults: int = 1,
+def search(api_key: str, origin: str, destination: str, travel_date: str, adults: Any = 1,
            base_url: str = TEST_BASE_URL, timeout: int = 40, session: Optional[requests.Session] = None) -> Dict[str, Any]:
-    """One TripJack search (one "look") for a route and date, economy only."""
+    """One TripJack search (one "look") for a route and date, economy only. `adults` is a count of adults, or a Pax
+    (adults, children, infants): TripJack then prices each passenger type."""
     payload = {
         "searchQuery": {
             "cabinClass": "ECONOMY",
-            "paxInfo": {"ADULT": str(adults), "CHILD": "0", "INFANT": "0"},
+            "paxInfo": Pax.of(adults).info(),
             "routeInfos": [{
                 "fromCityOrAirport": {"code": origin.upper()},
                 "toCityOrAirport": {"code": destination.upper()},
@@ -147,10 +150,36 @@ def _int(v: Any) -> Optional[int]:
     return int(f) if f is not None else None
 
 
-def _sum_fare(fd: Dict[str, Any], key: str) -> Optional[float]:
-    vals = [_num((p or {}).get("fC", {}).get(key)) for p in fd.values() if isinstance(p, dict)]
-    vals = [v for v in vals if v is not None]
-    return round(sum(vals), 2) if vals else None
+def _fd_of(fd: Dict[str, Any], ptype: str) -> Dict[str, Any]:
+    """The fare block of one passenger type; for adults, any block if TripJack names it otherwise (as before)."""
+    block = fd.get(ptype)
+    if not block and ptype == "ADULT":
+        block = next((v for v in fd.values() if isinstance(v, dict)), None)
+    return block or {}
+
+
+def _sum_fare(fd: Dict[str, Any], key: str, pax: Any = 1) -> Optional[float]:
+    """The party's total for one fare field (TF, BF, TAF). TripJack gives each passenger TYPE's fare for ONE passenger of
+    that type, so the party total is adults x adult fare + children x child fare + infants x infant fare. None if a type
+    in the party has no fare (then the party can't be priced and the option is dropped)."""
+    p = Pax.of(pax)
+    total = 0.0
+    for ptype, n in (("ADULT", p.adults), ("CHILD", p.children), ("INFANT", p.infants)):
+        if not n:
+            continue
+        v = _num((_fd_of(fd, ptype).get("fC") or {}).get(key))
+        if v is None:
+            return None
+        total += v * n
+    return round(total, 2)
+
+
+def _per_type(fd: Dict[str, Any], ptype: str, pax: Any) -> Optional[float]:
+    """One passenger's fare of this type (None when the party has none of that type)."""
+    p = Pax.of(pax)
+    if not {"ADULT": p.adults, "CHILD": p.children, "INFANT": p.infants}[ptype]:
+        return None
+    return _num((_fd_of(fd, ptype).get("fC") or {}).get("TF"))
 
 
 def _segment(s: Dict[str, Any]) -> Dict[str, Any]:
@@ -189,12 +218,13 @@ def _minutes_between(a: Optional[str], b: Optional[str]) -> Optional[int]:
         return None
 
 
-def _fare_option(price: Dict[str, Any], item: Dict[str, Any], adults: int) -> Optional[Dict[str, Any]]:
+def _fare_option(price: Dict[str, Any], item: Dict[str, Any], adults: Any) -> Optional[Dict[str, Any]]:
+    pax = Pax.of(adults)
     fd = price.get("fd") or {}
-    adult = fd.get("ADULT") or next((v for v in fd.values() if isinstance(v, dict)), {})
+    adult = _fd_of(fd, "ADULT")
     if str(adult.get("cc") or "ECONOMY").upper() != "ECONOMY":
         return None
-    total = _sum_fare(fd, "TF")
+    total = _sum_fare(fd, "TF", pax)
     if total is None or total <= 0:
         return None
     bi = adult.get("bI") or {}
@@ -202,10 +232,13 @@ def _fare_option(price: Dict[str, Any], item: Dict[str, Any], adults: int) -> Op
     notes = extract_notes(price, item, adult)
     rt = adult.get("rT")
     return {
-        "total": total,
-        "perAdult": round(total / max(1, adults), 2),
-        "base": _sum_fare(fd, "BF"),
-        "taxes": _sum_fare(fd, "TAF"),
+        "total": total,                                   # the whole party
+        "perAdult": _per_type(fd, "ADULT", pax),          # one adult's fare: the price shown per traveller
+        "perChild": _per_type(fd, "CHILD", pax),
+        "perInfant": _per_type(fd, "INFANT", pax),
+        "party": pax.counts(),
+        "base": _sum_fare(fd, "BF", pax),
+        "taxes": _sum_fare(fd, "TAF", pax),
         "currency": "INR",
         "fareName": price.get("fareIdentifier"),
         "refundable": (None if rt is None else bool(_int(rt))),
@@ -217,7 +250,7 @@ def _fare_option(price: Dict[str, Any], item: Dict[str, Any], adults: int) -> Op
     }
 
 
-def parse_offers(reply: Dict[str, Any], adults: int = 1) -> List[Dict[str, Any]]:
+def parse_offers(reply: Dict[str, Any], adults: Any = 1) -> List[Dict[str, Any]]:
     """One record per flight. `fares` holds its economy fares (cheapest first, so baggage choices are real
     fares, never estimates); the top-level fare/baggage/seatsLeft/notes describe the cheapest one."""
     trips = ((reply.get("searchResult") or {}).get("tripInfos") or {}).get("ONWARD") or []
@@ -262,7 +295,8 @@ def parse_offers(reply: Dict[str, Any], adults: int = 1) -> List[Dict[str, Any]]
                 fares.append(f)
         flight["fares"] = fares
         cheapest = fares[0]
-        flight.update({"fare": {k: cheapest[k] for k in ("total", "perAdult", "base", "taxes", "currency", "fareName", "refundable")},
+        flight.update({"fare": {k: cheapest[k] for k in ("total", "perAdult", "perChild", "perInfant", "party", "base", "taxes", "currency",
+                                                       "fareName", "refundable")},
                        "baggage": cheapest["baggage"], "seatsLeft": cheapest["seatsLeft"], "notes": cheapest["notes"]})
         out.append(flight)
     return sorted(out, key=lambda f: (f["fare"]["total"], f["departure"] or ""))
@@ -389,14 +423,15 @@ def parse_rules(tfr: Dict[str, Any]) -> Dict[str, Any]:
     return {"rules": rules, "smallPrint": list(dict.fromkeys(small)), "internal": internal}
 
 
-def parse_review(reply: Dict[str, Any], adults: int = 1) -> Dict[str, Any]:
+def parse_review(reply: Dict[str, Any], adults: Any = 1) -> Dict[str, Any]:
     """TripJack review reply -> what the review screen needs. Server-only fields start with '_'."""
+    pax = Pax.of(adults)
     trip = ((reply.get("tripInfos") or [{}])[0]) or {}
     price = ((trip.get("totalPriceList") or [{}])[0]) or {}
     fd = price.get("fd") or {}
-    adult = fd.get("ADULT") or next((v for v in fd.values() if isinstance(v, dict)), {})
+    adult = _fd_of(fd, "ADULT")
     total_fc = ((reply.get("totalPriceInfo") or {}).get("totalFareDetail") or {}).get("fC") or {}
-    total = _num(total_fc.get("TF")) or _sum_fare(fd, "TF")
+    total = _num(total_fc.get("TF")) or _sum_fare(fd, "TF", pax)     # TripJack's own total already covers the whole party
     bi = adult.get("bI") or {}
     segments = [_segment(s) for s in (trip.get("sI") or [])]
     rules = parse_rules((price.get("fareRuleInformation") or {}).get("tfr") or {})
@@ -408,8 +443,9 @@ def parse_review(reply: Dict[str, Any], adults: int = 1) -> Dict[str, Any]:
     return {
         "key": flight_key(segments) if segments else None,
         "flightNumbers": [s["flightNumber"] for s in segments],
-        "fare": {"total": total, "perAdult": round(total / max(1, adults), 2) if total else None,
-                 "base": _num(total_fc.get("BF")) or _sum_fare(fd, "BF"), "taxes": _num(total_fc.get("TAF")) or _sum_fare(fd, "TAF"),
+        "fare": {"total": total, "perAdult": _per_type(fd, "ADULT", pax), "perChild": _per_type(fd, "CHILD", pax),
+                 "perInfant": _per_type(fd, "INFANT", pax), "party": pax.counts(),
+                 "base": _num(total_fc.get("BF")) or _sum_fare(fd, "BF", pax), "taxes": _num(total_fc.get("TAF")) or _sum_fare(fd, "TAF", pax),
                  "currency": "INR", "fareName": price.get("fareIdentifier"),
                  "refundable": (None if rt is None else bool(_int(rt)))},
         "baggage": {"checkin": parse_baggage(bi.get("iB")).to_dict(), "cabin": parse_baggage(bi.get("cB")).to_dict()},

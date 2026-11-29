@@ -34,15 +34,16 @@ def check(b: Dict[str, Any], store, api_key: str, base_url: str, clock: Callable
         return {"status": "closed", "message": "This booking is cancelled."}
     if locked.get("source") != "tripjack" or not locked.get("fareKey") or not b.get("travelDate") or not b.get("origin") or not b.get("destination"):
         return {"status": "unavailable", "message": "This booking has no confirmed TripJack fare, so there is nothing to look up. Price it by hand."}
-    party = be.party_size(b)
+    party = be.party_size(b)            # travellers, for the number shown to the team
+    pax = be.pax_of(b)                  # adults / children / infants, for the search and the price
     o, d, day = str(b["origin"]).upper(), str(b["destination"]).upper(), b["travelDate"]
     now = clock()
 
     def fetch():
-        return tripjack.parse_offers(tj.search(api_key, o, d, day, party, base_url=base_url), party)
+        return tripjack.parse_offers(tj.search(api_key, o, d, day, pax, base_url=base_url), pax)
 
     try:
-        res = fare_cache.get_fares(store, o, d, day, party, fetch, reason="admin_check", max_age_s=max_age_s, clock=clock)
+        res = fare_cache.get_fares(store, o, d, day, pax, fetch, reason="admin_check", max_age_s=max_age_s, clock=clock)
     except Exception as exc:
         return {"status": "error", "message": f"TripJack didn't answer ({str(exc)[:120]}). Try again in a minute."}
     if res.status != "ok":
@@ -56,13 +57,14 @@ def check(b: Dict[str, Any], store, api_key: str, base_url: str, clock: Callable
 
     out = {"status": "ok", "searchedAt": searched_at, "fromSaved": res.source == "saved", "fareName": fare.get("fareName"),
            "seatsLeft": fare.get("seatsLeft"), "baggage": ((fare.get("baggage") or {}).get("checkin") or {}).get("text"),
-           "refundable": fare.get("refundable"), "party": party,
-           "costTotal": _num(fare.get("total")), "costPerAdult": _num(fare.get("perAdult")), "confirmed": False, "checkedAt": searched_at}
+           "refundable": fare.get("refundable"), "party": party, **pax.counts(),
+           "costTotal": _num(fare.get("total")), "costPerAdult": _num(fare.get("perAdult")),
+           "costPerChild": _num(fare.get("perChild")), "costPerInfant": _num(fare.get("perInfant")), "confirmed": False, "checkedAt": searched_at}
 
     # one review gives TripJack's confirmed price; a recent one is reused
     price_id = fare.get("_priceId")
     if price_id:
-        rid = fare_cache.review_id(o, d, day, party, locked["fareKey"], fare.get("fareName"), ((fare.get("baggage") or {}).get("checkin") or {}).get("text"))
+        rid = fare_cache.review_id(o, d, day, pax, locked["fareKey"], fare.get("fareName"), ((fare.get("baggage") or {}).get("checkin") or {}).get("text"))
         saved = None
         try:
             saved = store.get_review(rid)
@@ -74,14 +76,16 @@ def check(b: Dict[str, Any], store, api_key: str, base_url: str, clock: Callable
             data, at = None, None
             try:
                 store.count_review(time.strftime("%Y-%m-%d", time.gmtime(now)))
-                data = tripjack.parse_review(tj.review(api_key, price_id, base_url=base_url), party)
+                data = tripjack.parse_review(tj.review(api_key, price_id, base_url=base_url), pax)
                 at = now
                 if data.get("key") == locked["fareKey"]:
                     store.save_review(rid, {"review": data, "checkedAt": at})
             except Exception:
                 data = None
         if data and data.get("key") == locked["fareKey"] and _num((data.get("fare") or {}).get("total")):
-            out.update({"costTotal": _num(data["fare"]["total"]), "costPerAdult": _num(data["fare"].get("perAdult")), "confirmed": True, "checkedAt": at})
+            out.update({"costTotal": _num(data["fare"]["total"]), "costPerAdult": _num(data["fare"].get("perAdult")),
+                        "costPerChild": _num(data["fare"].get("perChild")), "costPerInfant": _num(data["fare"].get("perInfant")),
+                        "confirmed": True, "checkedAt": at})
 
     # compare with the Price at payment (b is the booking merged with its team/money record; see main.checkBookingFare)
     pap = pp.read(b.get("priceAtPayment"))

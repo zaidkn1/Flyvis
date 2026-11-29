@@ -128,6 +128,12 @@
   }
 
   function applyPrice(res,flight){
+    // Children's and infants' prices follow the same check (their own fares, kept in step with the adult price).
+    var rf=res&&res.review&&res.review.fare;
+    if(rf&&flight.selectedFare){
+      if(Number.isFinite(rf.perChild))flight.selectedFare.priceChild=Math.round(rf.perChild);
+      if(Number.isFinite(rf.perInfant))flight.selectedFare.priceInfant=Math.round(rf.perInfant);
+    }
     // The airline's latest price replaces the searched one everywhere this booking uses it.
     if(!res.priceChanged||!Number.isFinite(res.price))return;
     flight.adjustedPrice=res.price;flight.basePrice=res.price;flight.price=res.price;
@@ -173,6 +179,9 @@
     var r=res.review||{},b=r.baggage||{},s=window.FlyvisOtaState;
     var locked={source:'tripjack',fareKey:flight.fareKey,flightNumbers:flight.flightNumbers||[],fareName:(r.fare&&r.fare.fareName)||flight.selectedFare.fareName||null,
       farePerTraveler:res.price,   // what the customer pays per traveler (TripJack fare + Flyvo markup)
+      // children's and infants' own fares, when they travel (checked against the quote, functions/price-at-payment.js)
+      farePerChild:(r.fare&&Number.isFinite(r.fare.perChild))?Math.round(r.fare.perChild):null,
+      farePerInfant:(r.fare&&Number.isFinite(r.fare.perInfant))?Math.round(r.fare.perInfant):null,
       quoteId:res.quoteId||null,   // server record of TripJack's cost + markup at this check (price drops/rises are measured from it)
       checkinKg:b.checkin?b.checkin.kg:null,cabinKg:b.cabin?b.cabin.kg:null,
       refundable:r.fare?r.fare.refundable:null,confirmedAt:new Date(check.checkedAt).toISOString(),

@@ -15,7 +15,8 @@
 
   function fareOption(f){
     var bag=f.baggage||{},ck=bag.checkin||{},cb=bag.cabin||{};
-    return {index:f.index,price:rupees(f.perAdult),total:f.total,fareName:f.fareName||null,refundable:f.refundable,
+    return {index:f.index,price:rupees(f.perAdult),priceChild:f.perChild==null?null:rupees(f.perChild),
+      priceInfant:f.perInfant==null?null:rupees(f.perInfant),total:f.total,fareName:f.fareName||null,refundable:f.refundable,
       checkinKg:ck.kg,checkinPieces:ck.pieces,checkinText:ck.text,cabinKg:cb.kg,cabinText:cb.text,
       baggage:bag,seatsLeft:f.seatsLeft,notes:Array.isArray(f.notes)?f.notes:[]};
   }
@@ -45,11 +46,24 @@
     };
   }
 
+  /* Who is travelling: opts.pax, else the page's current party (js/flight_wizard.js: window.FlyvisPax), else 1 adult.
+     Children and infants are priced by TripJack as their own passenger types. */
+  function partyOf(opts){
+    var p=(opts&&opts.pax)||(window.FlyvisPax&&window.FlyvisPax.current())||{};
+    var a=Number(p.adults)||Number(opts&&opts.adults)||1,c=Number(p.children)||0,i=Number(p.infants)||0;
+    return {adults:Math.max(1,a),children:Math.max(0,c),infants:Math.max(0,i)};
+  }
+  function setParty(qs,party){
+    if(party.adults>1)qs.set('adults',String(party.adults));
+    if(party.children>0)qs.set('children',String(party.children));
+    if(party.infants>0)qs.set('infants',String(party.infants));
+  }
+
   /* Returns {ok:true, flights:[...]} or {ok:false, message}. */
   function search(orig,dest,date,opts){
     opts=opts||{};
     var qs=new URLSearchParams({from:orig,to:dest,date:date});
-    if(opts.adults&&opts.adults>1)qs.set('adults',String(opts.adults));
+    setParty(qs,partyOf(opts));
     return fetch(ENDPOINT+'?'+qs.toString(),{signal:opts.signal,headers:{'Accept':'application/json'}})
       .then(function(res){return res.json().catch(function(){return {};}).then(function(data){return {res:res,data:data};});})
       .then(function(r){
@@ -67,6 +81,7 @@
     if(!flight||!flight.fareKey||!fare)return Promise.resolve({ok:false,message:'This fare can’t be checked.'});
     var qs=new URLSearchParams({mode:'review',from:flight.orig,to:flight.dest,date:flight.departureDate,key:flight.fareKey,
       fare:String(fare.index||0),fareName:fare.fareName||'',kg:String(flight.selectedBaggageKg||0),price:String(fare.price)});
+    setParty(qs,partyOf(opts));
     return fetch(ENDPOINT+'?'+qs.toString(),{signal:opts.signal,headers:{'Accept':'application/json'}})
       .then(function(res){return res.json().catch(function(){return {};}).then(function(data){return {res:res,data:data};});})
       .then(function(r){
@@ -78,5 +93,5 @@
       });
   }
 
-  window.FlyvisFares={search:search,toFlight:toFlight,review:review};
+  window.FlyvisFares={search:search,toFlight:toFlight,review:review,partyOf:partyOf};
 })();

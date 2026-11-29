@@ -1,0 +1,475 @@
+{
+    "tripInfos": [
+        {
+            "sI": [
+                {
+                    "id": "145",
+                    "fD": {
+                        "aI": {
+                            "code": "6E",
+                            "name": "IndiGo",
+                            "isLcc": true
+                        },
+                        "fN": "330",
+                        "eT": "321"
+                    },
+                    "stops": 0,
+                    "so": [],
+                    "duration": 130,
+                    "cT": 640,
+                    "da": {
+                        "code": "BOM",
+                        "name": "Chhatrapati Shivaji",
+                        "cityCode": "BOM",
+                        "city": "Mumbai",
+                        "country": "India",
+                        "countryCode": "IN",
+                        "terminal": "Terminal 2"
+                    },
+                    "aa": {
+                        "code": "DEL",
+                        "name": "Delhi Indira Gandhi Intl",
+                        "cityCode": "DEL",
+                        "city": "Delhi",
+                        "country": "India",
+                        "countryCode": "IN",
+                        "terminal": "Terminal 1"
+                    },
+                    "dt": "2026-12-17T20:30",
+                    "at": "2026-12-17T22:40",
+                    "iand": false,
+                    "isRs": false,
+                    "sN": 0,
+                    "ssrInfo": {
+                        "BAGGAGE": [
+                            {
+                                "code": "XBPE",
+                                "amount": 3696.0,
+                                "desc": "Excess Baggage - 3 Kg",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            },
+                            {
+                                "code": "XBPA",
+                                "amount": 6160.0,
+                                "desc": "Excess Baggage - 5 Kg",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            },
+                            {
+                                "code": "XBPB",
+                                "amount": 12320.0,
+                                "desc": "Excess Baggage - 10 Kg",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            },
+                            {
+                                "code": "XBPC",
+                                "amount": 18480.0,
+                                "desc": "Excess Baggage - 15 Kg",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            },
+                            {
+                                "code": "XBPD",
+                                "amount": 36960.0,
+                                "desc": "Excess Baggage - 30 Kg",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            }
+                        ],
+                        "FASTFORWARD": [
+                            {
+                                "code": "FFWD",
+                                "amount": 645.0,
+                                "desc": "Fast Forward",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            }
+                        ],
+                        "MEAL": [
+                            {
+                                "code": "VBIR",
+                                "amount": 400.0,
+                                "desc": "VEG BIRYANI Combo",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            },
+                            {
+                                "code": "PTSW",
+                                "amount": 500.0,
+                                "desc": "Paneer Tikka Sandwich Combo",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            },
+                            {
+                                "code": "CJSW",
+                                "amount": 500.0,
+                                "desc": "Chicken Junglee Sandwich Combo",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            }
+                        ]
+                    },
+                    "ac": []
+                },
+                {
+                    "id": "146",
+                    "fD": {
+                        "aI": {
+                            "code": "6E",
+                            "name": "IndiGo",
+                            "isLcc": true
+                        },
+                        "fN": "1203",
+                        "eT": "321"
+                    },
+                    "stops": 0,
+                    "so": [],
+                    "duration": 355,
+                    "da": {
+                        "code": "DEL",
+                        "name": "Delhi Indira Gandhi Intl",
+                        "cityCode": "DEL",
+                        "city": "Delhi",
+                        "country": "India",
+                        "countryCode": "IN",
+                        "terminal": "Terminal 3"
+                    },
+                    "aa": {
+                        "code": "SIN",
+                        "name": "Changi Intl Arpt",
+                        "cityCode": "SIN",
+                        "city": "Singapore",
+                        "country": "Singapore",
+                        "countryCode": "SG",
+                        "terminal": "Terminal 2"
+                    },
+                    "dt": "2026-12-18T09:20",
+                    "at": "2026-12-18T17:45",
+                    "iand": false,
+                    "isRs": false,
+                    "sN": 1,
+                    "ssrInfo": {
+                        "BAGGAGE": [
+                            {
+                                "code": "XBPE",
+                                "desc": "Excess Baggage - 3 Kg",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            },
+                            {
+                                "code": "XBPD",
+                                "desc": "Excess Baggage - 30 Kg",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            },
+                            {
+                                "code": "XBPC",
+                                "desc": "Excess Baggage - 15 Kg",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            },
+                            {
+                                "code": "XBPB",
+                                "desc": "Excess Baggage - 10 Kg",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            },
+                            {
+                                "code": "XBPA",
+                                "desc": "Excess Baggage - 5 Kg",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            }
+                        ],
+                        "FASTFORWARD": [
+                            {
+                                "code": "FFWD",
+                                "amount": 0.0,
+                                "desc": "Fast Forward",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            }
+                        ],
+                        "MEAL": [
+                            {
+                                "code": "VBIR",
+                                "amount": 400.0,
+                                "desc": "VEG BIRYANI Combo",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            },
+                            {
+                                "code": "PTSW",
+                                "amount": 500.0,
+                                "desc": "Paneer Tikka Sandwich Combo",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            },
+                            {
+                                "code": "CJSW",
+                                "amount": 500.0,
+                                "desc": "Chicken Junglee Sandwich Combo",
+                                "iswca": false,
+                                "isEmdResynced": false
+                            }
+                        ]
+                    },
+                    "ac": []
+                }
+            ],
+            "totalPriceList": [
+                {
+                    "fd": {
+                        "CHILD": {
+                            "fC": {
+                                "BF": 7500.0,
+                                "TF": 11124.5,
+                                "NF": 11124.5,
+                                "TAF": 3624.5
+                            },
+                            "afC": {
+                                "TAF": {
+                                    "YQ": 900.0,
+                                    "MFT": 13.5,
+                                    "MF": 75.0,
+                                    "AGST": 435.0,
+                                    "OT": 2201.0
+                                }
+                            },
+                            "sR": 9,
+                            "bI": {
+                                "iB": "30Kilograms",
+                                "cB": "7 Kg"
+                            },
+                            "isHB": true,
+                            "rT": 1,
+                            "cc": "ECONOMY",
+                            "cB": "T",
+                            "fB": "RTCT",
+                            "mI": true
+                        },
+                        "ADULT": {
+                            "fC": {
+                                "BF": 7500.0,
+                                "TF": 11124.5,
+                                "NF": 11124.5,
+                                "TAF": 3624.5
+                            },
+                            "afC": {
+                                "TAF": {
+                                    "YQ": 900.0,
+                                    "MFT": 13.5,
+                                    "MF": 75.0,
+                                    "AGST": 435.0,
+                                    "OT": 2201.0
+                                }
+                            },
+                            "sR": 9,
+                            "bI": {
+                                "iB": "30Kilograms",
+                                "cB": "7 Kg"
+                            },
+                            "isHB": true,
+                            "rT": 1,
+                            "cc": "ECONOMY",
+                            "cB": "T",
+                            "fB": "RTCT",
+                            "mI": true
+                        }
+                    },
+                    "fareIdentifier": "PUBLISHED",
+                    "id": "R5-7999633363_0BOMDEL6E330DELSIN6E1203~8568732820229504",
+                    "messages": [],
+                    "pc": {
+                        "code": "6E",
+                        "name": "IndiGo",
+                        "isLcc": true
+                    },
+                    "tai": {
+                        "cci": {
+                            "145": {
+                                "CHILD": "ECONOMY",
+                                "ADULT": "ECONOMY"
+                            },
+                            "146": {
+                                "CHILD": "ECONOMY",
+                                "ADULT": "ECONOMY"
+                            }
+                        }
+                    },
+                    "fareRuleInformation": {
+                        "fr": {},
+                        "tfr": {
+                            "NO_SHOW": [
+                                {
+                                    "policyInfo": "If Cancelled within 6 hrs of scheduled departure only statutory taxes will be Refunded.",
+                                    "st": "0",
+                                    "et": "8760"
+                                }
+                            ],
+                            "DATECHANGE": [
+                                {
+                                    "amount": 5000.0,
+                                    "additionalFee": 200.0,
+                                    "policyInfo": "__nls__Changes permitted 06 Hrs before scheduled departure__nls__ __bs__Ex India to Indian-Sub continent:__be____nls__Before 72 hrs: Rs 2,500 + Fare Difference__nls__Within 06-72 hrs: Rs 3,000 + Fare Difference__nls__ __bs__Ex India to South east, Middle East and Rest of Asia: __be____nls__ Before 72 hrs: Rs 3,500 + Fare Difference__nls__Within 06-72 hrs: Rs 4,000 + Fare Difference__nls__ __bs__ Ex India to Europe & Istanbul & Codeshare Flights: __be____nls__Before 72 hrs: Rs 4,500 + Fare Difference__nls__Within 06-72 hrs: Rs 5,000 + Fare Difference",
+                                    "fcs": {
+                                        "ARFT": 0.0,
+                                        "ARF": 5000.0,
+                                        "CRF": 200.0,
+                                        "CRFT": 0.0
+                                    },
+                                    "st": "6",
+                                    "et": "8760"
+                                }
+                            ],
+                            "CANCELLATION": [
+                                {
+                                    "amount": 6500.0,
+                                    "additionalFee": 135.0,
+                                    "policyInfo": "__nls__Cancellation permitted 06 Hrs before scheduled departure__nls__ __bs__Ex India to Indian-Sub continent:__be____nls__Before 72 hrs: Rs 3,000__nls__Within 06-72 hrs: Rs 3,500__nls____bs__Ex India to South East, Middle East and Rest of Asia: __be____nls__Before 72 hrs: Rs 4,500__nls__Within 06-72 hrs: Rs 5,000__nls____bs__Ex India to Europe & Istanbul & Codeshare Flights: __be____nls__Before 72 hrs: Rs 6,000__nls__Within 06-72 hrs: Rs 6,500",
+                                    "fcs": {
+                                        "CCF": 135.0,
+                                        "ACF": 6500.0,
+                                        "CCFT": 0.0,
+                                        "ACFT": 0.0
+                                    },
+                                    "st": "6",
+                                    "et": "8760"
+                                }
+                            ],
+                            "SEAT_CHARGEABLE": [
+                                {
+                                    "policyInfo": "Paid Seat",
+                                    "st": "0",
+                                    "et": "8760"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "airFlowType": "SEARCH",
+            "ipm": "",
+            "issf": false,
+            "icafdgca": false,
+            "isWarCrisisFlow": false,
+            "isFullRefundViaCancellation": false
+        }
+    ],
+    "searchQuery": {
+        "routeInfos": [
+            {
+                "fromCityOrAirport": {
+                    "code": "BOM",
+                    "name": "Chhatrapati Shivaji",
+                    "cityCode": "BOM",
+                    "city": "Mumbai",
+                    "country": "India",
+                    "countryCode": "IN"
+                },
+                "toCityOrAirport": {
+                    "code": "SIN",
+                    "name": "Changi Intl Arpt",
+                    "cityCode": "SIN",
+                    "city": "Singapore",
+                    "country": "Singapore",
+                    "countryCode": "SG"
+                },
+                "travelDate": "2026-12-17"
+            }
+        ],
+        "cabinClass": "ECONOMY",
+        "paxInfo": {
+            "ADULT": 2,
+            "CHILD": 2,
+            "INFANT": 0
+        },
+        "requestId": "7999633363",
+        "searchType": "ONEWAY",
+        "searchModifiers": {
+            "isDirectFlight": false,
+            "isConnectingFlight": true,
+            "pft": "REGULAR",
+            "pfts": [
+                "REGULAR"
+            ]
+        },
+        "isDomestic": false,
+        "isUndoCheckIn": false
+    },
+    "bookingId": "TJS114103463836",
+    "totalPriceInfo": {
+        "totalFareDetail": {
+            "fC": {
+                "BF": 30000.0,
+                "TF": 44498.0,
+                "NF": 44498.0,
+                "TAF": 14498.0
+            },
+            "afC": {
+                "TAF": {
+                    "YQ": 3600.0,
+                    "MFT": 54.0,
+                    "MF": 300.0,
+                    "AGST": 1740.0,
+                    "OT": 8804.0
+                }
+            }
+        }
+    },
+    "imoqpe": false,
+    "awci": {
+        "eligible": false
+    },
+    "status": {
+        "success": true,
+        "httpStatus": 200
+    },
+    "conditions": {
+        "ffas": [
+            "6E"
+        ],
+        "isa": true,
+        "dob": {
+            "adobr": false,
+            "cdobr": false,
+            "idobr": true
+        },
+        "iecr": false,
+        "dc": {
+            "ida": false,
+            "idm": false,
+            "iqpe": false
+        },
+        "anlm": {
+            "fN": 32,
+            "finml": 1,
+            "lN": 32,
+            "lnml": 1
+        },
+        "ipa": false,
+        "addOns": {
+            "isbpa": false
+        },
+        "iss": false,
+        "isra": false,
+        "isbv": false,
+        "ipua": false,
+        "isfla": false,
+        "ifsm": false,
+        "ifmm": false,
+        "ifbm": false,
+        "isBA": true,
+        "st": 840,
+        "sct": "2026-11-26T19:39:06.618",
+        "gst": {
+            "gstappl": true,
+            "igm": false,
+            "igcm": false,
+            "igpcm": false,
+            "igsnm": false
+        }
+    }
+}

@@ -98,7 +98,7 @@ class Runner:
         self._save(bid, engine)
         self.log.append(f"{bid}: needs attention: {text}")
 
-    def _search(self, o: str, d: str, day: str, party: int, max_age: int = SEARCH_MAX_AGE_S):
+    def _search(self, o: str, d: str, day: str, party, max_age: int = SEARCH_MAX_AGE_S):
         def fetch():
             return tripjack.parse_offers(self.tj.search(self.key, o, d, day, party, base_url=self.base), party)
         return fare_cache.get_fares(self.fares, o, d, day, party, fetch, reason="seat_check", max_age_s=max_age, clock=self.clock)
@@ -116,7 +116,7 @@ class Runner:
                 if eng.get("state") == "awaiting_pnr":
                     self._poll_pnr(bid, b, eng)
             return {"ran": False, "reason": "Booking engine is switched off (system_settings/booking_engine.enabled)."}
-        groups: Dict[Tuple[str, str, str, int], List[Tuple[str, Dict[str, Any]]]] = {}
+        groups: Dict[Tuple[str, str, str, Any], List[Tuple[str, Dict[str, Any]]]] = {}
         for bid, b in waiting:
             locked = b.get("lockedFare") or {}
             eng = _engine(b)
@@ -141,7 +141,7 @@ class Runner:
             if not approved and float(eng.get("nextCheckAt") or 0) > now:
                 continue
             b = {**b, "engine": eng}
-            key = (b["origin"], b["destination"], b["travelDate"], be.party_size(b))
+            key = (b["origin"], b["destination"], b["travelDate"], be.pax_of(b))
             groups.setdefault(key, []).append((bid, b))
 
         for (o, d, day, party), items in groups.items():
@@ -245,7 +245,7 @@ class Runner:
         if not self.bookings.claim(bid, now):
             return
         eng["state"] = "booking"
-        party = be.party_size(b)
+        party = be.pax_of(b)
         reviewed = self._review(fare)
         if reviewed is None:   # price ID too old: one fresh search, same flight and baggage
             res = self._search(b["origin"], b["destination"], b["travelDate"], party, max_age=0)

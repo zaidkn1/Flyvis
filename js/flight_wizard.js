@@ -1590,25 +1590,30 @@ function selectFvSort(val, label) {
   sortAndRenderFlights(val);
 }
 
+/* The party picker. Rules (TripJack's): 1-9 adults; adults + children at most 9 (they need seats); every infant sits on
+   an adult's lap, so infants can't outnumber adults. Changing adults moves children / infants down to fit. */
+function fvFitParty(P, changed) {
+  P.adults = Math.max(1, Math.min(9, P.adults | 0));
+  P.children = Math.max(0, P.children | 0);
+  P.infants = Math.max(0, P.infants | 0);
+  if (changed === "children") P.children = Math.min(P.children, 9 - P.adults);
+  P.children = Math.min(P.children, 9 - P.adults);
+  P.infants = Math.min(P.infants, P.adults);
+  return P;
+}
+
 function stepPassenger(type, delta) {
-  const current = FlyvisCustomUIState.passengers[type] || 0;
-  let next = current + delta;
-  
-  if (type === "adults") {
-    next = Math.max(1, Math.min(9, next));
-  } else {
-    next = Math.max(0, Math.min(6, next));
-  }
+  const P = FlyvisCustomUIState.passengers;
+  P[type] = (P[type] || 0) + delta;
+  fvFitParty(P, type);
 
-  FlyvisCustomUIState.passengers[type] = next;
-
-  const countEl = document.getElementById(`count-${type}`);
-  if (countEl) countEl.textContent = next;
-
-  const minusBtn = document.getElementById(`btn-step-minus-${type}`);
-  if (minusBtn) {
-    minusBtn.disabled = (type === "adults" && next === 1) || (type !== "adults" && next === 0);
-  }
+  ["adults", "children", "infants"].forEach(t => {
+    const countEl = document.getElementById(`count-${t}`);
+    if (countEl) countEl.textContent = P[t];
+    const minusBtn = document.getElementById(`btn-step-minus-${t}`);
+    if (minusBtn) minusBtn.disabled = (t === "adults" && P[t] === 1) || (t !== "adults" && P[t] === 0);
+  });
+  FlyvisOtaState.route.pax = { adults: P.adults, children: P.children, infants: P.infants };
 
   const total = FlyvisCustomUIState.passengers.adults + FlyvisCustomUIState.passengers.children + FlyvisCustomUIState.passengers.infants;
   FlyvisOtaState.route.travelers = total;
@@ -1869,7 +1874,7 @@ async function executeOtaFlightSearch() {
 
   try {
     // TripJack fares (saved per route + date and shared by every customer); see js/fv-fares.js
-    const result = await window.FlyvisFares.search(origCode, destCode, depDate);
+    const result = await window.FlyvisFares.search(origCode, destCode, depDate, { pax: window.FlyvisPax.current() });
     if (result.ok && result.flights.length > 0) {
       FlyvisOtaState.liveFaresUnavailable = null;
       FlyvisOtaState.rawFlights = result.flights;
@@ -2206,6 +2211,20 @@ function flyvoSmartBookingFee(eligibility, travellers) {
   return { applies: true, amount: t.base + extraTravellers * t.extra, base: t.base, extra: t.extra, extraTravellers, kind, travellers: n, sharePercent: t.sharePercent };
 }
 const flyvoRound2 = v => Math.round(Number(v) * 100) / 100;
+/* Who is travelling right now: the traveller cards once they exist (each card knows if it is an adult, a child or an
+   infant), else the party picker. Search, fare check and totals all ask here, so they always agree. */
+window.FlyvisPax = {
+  current() {
+    const cards = (typeof FlyvisOtaState !== "undefined" && FlyvisOtaState.modalTravelers) || [];
+    if (cards.length) {
+      const n = { adults: 0, children: 0, infants: 0 };
+      cards.forEach(c => { n[c.ptype === "CHILD" ? "children" : c.ptype === "INFANT" ? "infants" : "adults"] += 1; });
+      return n;
+    }
+    const P = (typeof FlyvisCustomUIState !== "undefined" && FlyvisCustomUIState.passengers) || {};
+    return { adults: Math.max(1, P.adults | 0), children: P.children | 0, infants: P.infants | 0 };
+  }
+};
 /* The one place the checkout total is worked out: the payment summary and the saved booking both use it.
    Fare per traveller x travellers + extras + Smart Booking fee. Flyvo Credits can't be spent yet (that will be
    done on the server), so nothing is taken off here. */
@@ -2216,11 +2235,18 @@ function flyvoCheckoutTotals() {
   const unit = Number(computeFlightFintechPrice(Number(flight.adjustedPrice ?? flight.basePrice)).grossPrice);
   if (!Number.isFinite(unit) || unit <= 0) return null;
   const travellers = Math.max(1, Math.min(30, Number((st.modalTravelers && st.modalTravelers.length) || (st.route && st.route.travelers)) || 1));
-  const fareTotal = flyvoRound2(unit * travellers);
+  // Each passenger type has its own fare (TripJack prices them separately). If a child's or infant's fare wasn't sent,
+  // the adult fare stands in (children almost always pay the adult fare); infants are never added after the search.
+  const pax = window.FlyvisPax.current();
+  const sel = flight.selectedFare || {};
+  const grossOf = base => { const g = Number(computeFlightFintechPrice(Number(base)).grossPrice); return Number.isFinite(g) && g > 0 ? g : unit; };
+  const unitChild = Number(sel.priceChild) > 0 ? grossOf(sel.priceChild) : unit;
+  const unitInfant = Number(sel.priceInfant) > 0 ? grossOf(sel.priceInfant) : unit;
+  const fareTotal = flyvoRound2(unit * pax.adults + unitChild * pax.children + unitInfant * pax.infants);
   const ancTotal = flyvoRound2((st.selectedAncillaries || []).reduce((sum, a) => sum + (Number(a.price) || 0), 0));
   const eligibility = evaluatePriceLockEligibility(st.route, st.rawFlights);
   const fee = flyvoSmartBookingFee(eligibility, travellers);
-  return { unit, travellers, fareTotal, ancTotal, fee, eligibility, total: flyvoRound2(fareTotal + ancTotal + fee.amount) };
+  return { unit, unitChild, unitInfant, pax, travellers, fareTotal, ancTotal, fee, eligibility, total: flyvoRound2(fareTotal + ancTotal + fee.amount) };
 }
 window.flyvoSmartBookingFee = flyvoSmartBookingFee;
 window.flyvoCheckoutTotals = flyvoCheckoutTotals;
@@ -3027,6 +3053,7 @@ function initModalTravelerSection() {
     FlyvisOtaState.modalTravelers.push({
       id: 1,
       isLead: true,
+      ptype: "ADULT",
       title: "Mr",
       firstName: passportDoc?.travelerDetails?.firstName || leadFirst,
       lastName: passportDoc?.travelerDetails?.lastName || leadLast,
@@ -3047,12 +3074,15 @@ function initModalTravelerSection() {
       isVaultFilled: !!passportDoc
     });
 
-    // Additional co-travelers based on search count
+    // Additional co-travelers based on the party chosen in the search: adults first, then children, then infants
+    const party = (FlyvisOtaState.route && FlyvisOtaState.route.pax) || { adults: requestedPaxCount, children: 0, infants: 0 };
     for (let i = 2; i <= requestedPaxCount; i++) {
+      const ptype = i <= party.adults ? "ADULT" : i <= party.adults + party.children ? "CHILD" : (party.infants > 0 ? "INFANT" : "ADULT");
       FlyvisOtaState.modalTravelers.push({
         id: i,
         isLead: false,
-        title: "Mr",
+        ptype,
+        title: ptype === "ADULT" ? "Mr" : "Mstr",
         firstName: "",
         lastName: "",
         dob: "",
@@ -3105,10 +3135,16 @@ function addNewCoTravelerModalCard() {
   if (!FlyvisOtaState.modalTravelers) FlyvisOtaState.modalTravelers = [];
   syncDomToModalTravelers();
 
+  const nowParty = window.FlyvisPax.current();
+  if (nowParty.adults + nowParty.children >= 9) {
+    alert("A booking can have at most 9 travellers who need a seat (adults and children). Infants are added in the search.");
+    return;
+  }
   const nextIdx = FlyvisOtaState.modalTravelers.length;
   FlyvisOtaState.modalTravelers.push({
     id: nextIdx + 1,
     isLead: false,
+    ptype: "ADULT",
     title: "Mr",
     firstName: "",
     lastName: "",
@@ -3133,6 +3169,12 @@ function addNewCoTravelerModalCard() {
 
 function removeCoTravelerModalCard(index) {
   if (!FlyvisOtaState.modalTravelers || FlyvisOtaState.modalTravelers.length <= 1) return;
+  const removed = FlyvisOtaState.modalTravelers[index];
+  const before = window.FlyvisPax.current();
+  if (removed && (removed.ptype || "ADULT") === "ADULT" && before.infants > before.adults - 1) {
+    alert("Each infant needs an adult. Remove an infant before removing an adult.");
+    return;
+  }
   syncDomToModalTravelers();
 
   FlyvisOtaState.modalTravelers.splice(index, 1);
@@ -3768,7 +3810,7 @@ function executeNativeBooking() {
 
     passengerList.push({
       id: `pax_${idx + 1}`,
-      type: "ADULT",
+      type: pax.ptype === "CHILD" ? "CHILD" : pax.ptype === "INFANT" ? "INFANT" : "ADULT",
       title: pax.title || "Mr",
       name: fullName,
       firstName: pax.firstName || `Traveller ${idx + 1}`,
@@ -5826,7 +5868,7 @@ async function handleStep1Continue() {
 
     try {
       // TripJack fares (saved per route + date and shared by every customer); see js/fv-fares.js
-      const result = await window.FlyvisFares.search(origCode, destCode, depDate);
+      const result = await window.FlyvisFares.search(origCode, destCode, depDate, { pax: window.FlyvisPax.current() });
       if (result.ok && result.flights.length > 0) {
         FlyvisOtaState.liveFaresUnavailable = null;
         FlyvisOtaState.rawFlights = result.flights;

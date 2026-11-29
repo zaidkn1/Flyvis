@@ -25,6 +25,8 @@ import math
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
+from pax import Pax
+
 IST = timezone(timedelta(hours=5, minutes=30))
 MARKETS = ("any", "domestic", "international", "india_gulf", "gulf_gulf")
 STOPS = ("any", "nonstop", "connecting")
@@ -179,7 +181,12 @@ def today_ist(now: Optional[float] = None) -> str:
     return datetime.fromtimestamp(now if now is not None else datetime.now(timezone.utc).timestamp(), IST).date().isoformat()
 
 
-def _priced(fare: Dict[str, Any], add: float, adults: int, rule: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+MARKUP_ON_INFANTS = False    # the markup is per traveller with a seat (adults + children); infants carry none (29 Nov 2026)
+
+
+def _priced(fare: Dict[str, Any], add: float, adults: Any, rule: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    pax = Pax.of(adults)
+    travellers = pax.total if MARKUP_ON_INFANTS else pax.seats
     f = dict(fare)
     if add:
         # base + taxes would no longer add up to the price shown, so they stay server-side
@@ -188,14 +195,19 @@ def _priced(fare: Dict[str, Any], add: float, adults: int, rule: Optional[Dict[s
                 f["_" + k] = f.pop(k)
         if isinstance(f.get("perAdult"), (int, float)):
             f["perAdult"] = round(f["perAdult"] + add, 2)
+        if isinstance(f.get("perChild"), (int, float)):
+            f["perChild"] = round(f["perChild"] + add, 2)
+        if isinstance(f.get("perInfant"), (int, float)) and MARKUP_ON_INFANTS:
+            f["perInfant"] = round(f["perInfant"] + add, 2)
         if isinstance(f.get("total"), (int, float)):
-            f["total"] = round(f["total"] + add * max(1, adults), 2)
-    f["_markup"] = {"perTraveller": add, "rule": (rule or {}).get("id") or (rule or {}).get("name")} if rule else None
+            f["total"] = round(f["total"] + add * max(1, travellers), 2)
+    f["_markup"] = ({"perTraveller": add, "travellers": travellers, "rule": (rule or {}).get("id") or (rule or {}).get("name")}
+                    if rule else None)
     return f
 
 
 def apply_to_flights(flights: List[Dict[str, Any]], rules: List[Dict[str, Any]], origin: str, destination: str, travel_date: str,
-                     adults: int = 1, now: Optional[float] = None) -> List[Dict[str, Any]]:
+                     adults: Any = 1, now: Optional[float] = None) -> List[Dict[str, Any]]:
     """Customer prices: each fare + its markup. Cheapest-first order and the top-level fare are recomputed."""
     if not rules:
         return flights
@@ -214,14 +226,14 @@ def apply_to_flights(flights: List[Dict[str, Any]], rules: List[Dict[str, Any]],
             fl["fares"] = fares
             c = fares[0]
             top = {k: v for k, v in (fl.get("fare") or {}).items() if k not in ("base", "taxes")}
-            top.update({k: c[k] for k in ("total", "perAdult", "fareName", "refundable", "currency") if k in c})
+            top.update({k: c[k] for k in ("total", "perAdult", "perChild", "perInfant", "party", "fareName", "refundable", "currency") if k in c})
             fl["fare"] = top
         out.append(fl)
     return sorted(out, key=lambda f: ((f.get("fare") or {}).get("total") or 0, f.get("departure") or ""))
 
 
 def apply_to_review(review: Dict[str, Any], rules: List[Dict[str, Any]], origin: str, destination: str, travel_date: str,
-                    airline: Optional[str], stops: int, adults: int = 1, now: Optional[float] = None) -> Dict[str, Any]:
+                    airline: Optional[str], stops: int, adults: Any = 1, now: Optional[float] = None) -> Dict[str, Any]:
     if not rules:
         return review
     fare = dict(review.get("fare") or {})

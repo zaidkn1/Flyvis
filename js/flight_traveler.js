@@ -96,7 +96,7 @@
     container.innerHTML=passengers.map((pax,index)=>{
       const doc=pax.docAttachment,inputId=index===0?'direct-passport-file-input':`pax-file-input-${index}`;
       const reading=pax.ocrBusy?' is-reading':'',done=doc&&!pax.ocrBusy&&(pax.ocrFilled||[]).length?' is-read':'';
-      return `<section class="traveler-person" id="modal-pax-card-${index}" aria-labelledby="traveler-person-title-${index}"><header class="traveler-person-header"><div><h3 id="traveler-person-title-${index}">Traveler ${index+1}${index===0?' <span>Lead traveller</span>':''}</h3></div>${index?`<button type="button" class="traveler-text-button" onclick="removeCoTravelerModalCard(${index})">Remove</button>`:''}</header>
+      return `<section class="traveler-person" id="modal-pax-card-${index}" aria-labelledby="traveler-person-title-${index}"><header class="traveler-person-header"><div><h3 id="traveler-person-title-${index}">Traveler ${index+1}${index===0?' <span>Lead traveller</span>':''}${pax.ptype==='CHILD'?' <span>Child (2–11)</span>':pax.ptype==='INFANT'?' <span>Infant (under 2)</span>':''}</h3></div>${index?`<button type="button" class="traveler-text-button" onclick="removeCoTravelerModalCard(${index})">Remove</button>`:''}</header>
 <div class="traveler-passport-upload${reading}${done}" id="pax-upload-${index}" ${index===0?'data-lead="1"':''}><span class="tv-up-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="2.8" width="14" height="18.4" rx="2.4"/><circle cx="12" cy="10.4" r="3.6"/><path d="M8.4 10.4h7.2M12 6.8c-1.5 2-1.5 5.2 0 7.2M12 6.8c1.5 2 1.5 5.2 0 7.2M9.4 17.4h5.2"/></svg></span><div class="tv-up-text"><strong>${pax.ocrBusy?'Reading your passport…':done?'Details filled from your passport':'Fill details from a passport'}</strong><p id="pax-read-status-${index}" class="traveler-read-status ${pax.passportReadError?'is-error':''}" role="status" aria-live="polite">${esc(pax.passportReadStatus||'Upload the photo page and we’ll fill the boxes for you. JPG, PNG, WebP or PDF · up to 10 MB.')}</p>${pax.ocrBusy?`<span class="tv-scan-bar"><i id="pax-read-bar-${index}" style="width:${pax.ocrPercent||4}%"></i></span>`:''}</div><input type="file" id="${inputId}" accept="image/jpeg,image/png,image/webp,application/pdf" hidden onchange="handleModalPaxFileUpload(this,${index})"><button type="button" class="traveler-upload-button" id="pax-upload-btn-${index}" onclick="document.getElementById('${inputId}').click()" ${pax.ocrBusy?'disabled':''}>${doc?'Replace passport':'Upload passport'} <span aria-hidden="true">↑</span></button></div>
 ${doc?`<div class="traveler-file-row"><span title="${esc(doc.name)}">${esc(doc.name)}${doc.size?` <small>${esc(doc.size)}</small>`:''}</span><div><button type="button" class="traveler-text-button" onclick="previewPaxPassportDoc(${index})">Preview</button><button type="button" class="traveler-text-button" onclick="removeModalPaxFile(${index})">Remove</button></div></div>`:''}
 <div class="traveler-name-grid">${field(index,'title')}${field(index,'firstName',true)}${field(index,'lastName',true)}</div><div class="traveler-details-grid">${field(index,'dob',true)}${field(index,'gender',true)}${field(index,'nationality',true)}</div><div class="traveler-passport-grid">${field(index,'passportNumber',true)}${field(index,'passportExpiry',true)}</div></section>`;
@@ -107,7 +107,7 @@ ${doc?`<div class="traveler-file-row"><span title="${esc(doc.name)}">${esc(doc.n
     const pax=state().modalTravelers?.[index];if(!pax||!Object.hasOwn(ids,key))return;
     pax[key]=key==='passportNumber'?value.toUpperCase().replace(/\s+/g,''):value;
     if(key==='title')pax.titleTouched=true;
-    if(key==='gender'&&!pax.titleTouched&&(value==='Female'||value==='Male')){pax.title=value==='Female'?'Ms':'Mr';setSelect(index,'title',pax.title);}
+    if(key==='gender'&&!pax.titleTouched&&(value==='Female'||value==='Male')){pax.title=value==='Female'?'Ms':(pax.ptype==='CHILD'||pax.ptype==='INFANT')?'Mstr':'Mr';setSelect(index,'title',pax.title);}
     if(pax.ocrFilled?.includes(key)){pax.ocrFilled=pax.ocrFilled.filter(k=>k!==key);const f=el(`pax-input-${ids[key]}-${index}`)?.closest('.traveler-field');f?.classList.remove('is-ocr');f?.querySelector('.tf-ocr')?.remove();}
     reviewed=false;clearError(el(`pax-input-${ids[key]}-${index}`));
   }
@@ -118,6 +118,21 @@ ${doc?`<div class="traveler-file-row"><span title="${esc(doc.name)}">${esc(doc.n
     const index=+wrapField.dataset.index,key=wrapField.dataset.key,hidden=el(`pax-input-${ids[key]}-${index}`),text=wrapField.querySelector('.fvd-text');
     if(hidden)hidden.value=value;if(text&&value)text.value=toText(value);
     syncField(index,key,value);
+  }
+  /* Airlines price by age on the day of the flight: infant under 2, child 2-11, adult 12 and over. */
+  function ageOn(dob,day) {
+    const b=String(dob||'').split('-').map(Number),d=String(day||'').split('-').map(Number);
+    if(b.length<3||d.length<3||b.some(isNaN)||d.some(isNaN))return null;
+    let age=d[0]-b[0];if(d[1]<b[1]||(d[1]===b[1]&&d[2]<b[2]))age-=1;
+    return age;
+  }
+  function ageProblem(pax,dep) {
+    const age=ageOn(pax.dob,dep);if(age===null||age<0)return '';
+    const t=pax.ptype||'ADULT';
+    if(t==='INFANT'&&age>=2)return 'An infant must be under 2 on the day of the flight. Go back and add this traveller as a child or an adult.';
+    if(t==='CHILD'&&(age<2||age>11))return age<2?'A child must be at least 2 on the day of the flight. Go back and add this traveller as an infant.':'A child must be under 12 on the day of the flight. Go back and add this traveller as an adult.';
+    if(t==='ADULT'&&age<12)return 'Travellers under 12 are added as a child or an infant in the search. Go back and change the travellers.';
+    return '';
   }
   function dateProblem(kind,value) {
     const {min,max}=limits(kind);
@@ -271,7 +286,7 @@ ${doc?`<div class="traveler-file-row"><span title="${esc(doc.name)}">${esc(doc.n
     const applied=[],data={...extracted};
     if(data.nationality)data.nationality=nationality(data.nationality);
     for(const key of fields)if(data[key]&&(pax[key]===snapshot[key]||!pax[key])){pax[key]=data[key];applied.push(key);}
-    if(applied.includes('gender')&&!pax.titleTouched&&(pax.gender==='Female'||pax.gender==='Male')){pax.title=pax.gender==='Female'?'Ms':'Mr';applied.push('title');}
+    if(applied.includes('gender')&&!pax.titleTouched&&(pax.gender==='Female'||pax.gender==='Male')){pax.title=pax.gender==='Female'?'Ms':(pax.ptype==='CHILD'||pax.ptype==='INFANT')?'Mstr':'Mr';applied.push('title');}
     return applied;
   }
   async function upload(input,index) {
@@ -358,7 +373,7 @@ ${doc?`<div class="traveler-file-row"><span title="${esc(doc.name)}">${esc(doc.n
         else if(!/^[A-Za-z][A-Za-z '.-]*$/.test(v))out.push({id:id(k),where:`${who} · ${LABEL[k]}`,msg:'Use English letters only, as printed on the passport.'});}
       const dobText=el(dateId('dob'))?.value.replace(/\D/g,'')||'';
       if(!pax.dob)out.push({id:dateId('dob'),where:`${who} · Date of birth`,msg:dobText.length?'Enter the full date as DD / MM / YYYY.':'Add the date of birth.'});
-      else{const p=dateProblem('birth',pax.dob);if(p)out.push({id:dateId('dob'),where:`${who} · Date of birth`,msg:p});}
+      else{const p=dateProblem('birth',pax.dob)||ageProblem(pax,dep);if(p)out.push({id:dateId('dob'),where:`${who} · Date of birth`,msg:p});}
       if(!pax.gender)out.push({id:id('gender'),focus:`${id('gender')}-btn`,where:`${who} · Gender`,msg:'Choose the gender shown on the passport.'});
       if(!String(pax.nationality||'').trim())out.push({id:id('nationality'),where:`${who} · Nationality`,msg:'Add the nationality.'});
       const num=String(pax.passportNumber||'').replace(/\s+/g,'').toUpperCase();

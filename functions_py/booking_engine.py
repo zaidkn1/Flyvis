@@ -27,6 +27,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 import price_at_payment as pp
+from pax import Pax
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -104,6 +105,17 @@ def party_size(booking: Dict[str, Any]) -> int:
     except (TypeError, ValueError):
         n = 0
     return max(1, n or len(booking.get("passengerList") or []) or 1)
+
+
+def pax_of(booking: Dict[str, Any]) -> Pax:
+    """Adults, children and infants on a booking, from each traveller's `type` (ADULT when it isn't set). If the traveller
+    list is shorter than paxCount (details not all entered yet), the missing ones count as adults."""
+    counts = {"ADULT": 0, "CHILD": 0, "INFANT": 0}
+    for p in booking.get("passengerList") or []:
+        t = str((p or {}).get("type") or "ADULT").strip().upper()
+        counts[t if t in counts else "ADULT"] += 1
+    counts["ADULT"] += max(0, party_size(booking) - sum(counts.values()))
+    return Pax(counts["ADULT"], counts["CHILD"], counts["INFANT"])
 
 
 # ---------------------------------------------------------------------------
@@ -208,7 +220,7 @@ def decide(booking: Dict[str, Any], flights: List[Dict[str, Any]], now: float, m
     locked = booking.get("lockedFare") or {}
     engine = booking.get("engine") or {}
     history = list(engine.get("history") or [])
-    party = party_size(booking)
+    party = pax_of(booking).seats       # infants sit on an adult's lap: they don't need a seat
     lead = lead_days(booking["travelDate"], now)
     obs, flight, fare = observe(flights, locked, party, now)
     pap = pp.read(booking.get("priceAtPayment"))
@@ -317,6 +329,8 @@ def travellers_for_tripjack(booking: Dict[str, Any], international: bool) -> (Li
         dob = _iso(p.get("dob"))
         if dob:
             row["dob"] = dob
+        elif row["pt"] in ("CHILD", "INFANT") and not international:   # abroad, the check below already asks for it
+            problems.append(f"Traveller {i}: date of birth missing (TripJack needs it for every child and infant)")
         if international:
             num = str(p.get("passportNumber") or "").strip()
             exp = _iso(p.get("passportExpiry"))

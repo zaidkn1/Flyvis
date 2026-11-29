@@ -395,7 +395,7 @@
         const verdict = ch === null ? '' : ch > 0 ? `<div class="note warn" style="margin:10px 0 0">TripJack is <b>${inr(ch)} dearer</b> than when the customer paid. Book now and Flyvo covers <b>${inr(r.flyvoCoversIfBookedNow)}</b>${Number.isFinite(r.markupTotal) ? ` (the markup was ${inr(r.markupTotal)})` : ''}.</div>`
           : ch < 0 ? `<div class="note ok" style="margin:10px 0 0">TripJack is <b>${inr(-ch)} cheaper</b> than when the customer paid.</div>` : `<div class="note" style="margin:10px 0 0">Same as when the customer paid.</div>`;
         return `<dl class="kv" style="margin-top:12px">
-          <div><dt>TripJack price now</dt><dd><b>${inr(r.costTotal)}</b>${r.party > 1 ? ` <span class="muted">(${inr(r.costPerAdult)} each)</span>` : ''}</dd></div>
+          <div><dt>TripJack price now</dt><dd><b>${inr(r.costTotal)}</b>${(r.children || r.infants) ? ` <span class="muted">(${inr(r.costPerAdult)} per adult${r.children ? `, ${inr(r.costPerChild)} per child` : ''}${r.infants ? `, ${inr(r.costPerInfant)} per infant` : ''})</span>` : r.party > 1 ? ` <span class="muted">(${inr(r.costPerAdult)} each)</span>` : ''}</dd></div>
           <div><dt>When the customer paid</dt><dd>${r.costAtPayment ? inr(r.costAtPayment) : '<span class="muted">not recorded</span>'}</dd></div>
           <div><dt>Seats left</dt><dd>${r.seatsLeft ?? '—'}</dd></div>
           <div><dt>Fare</dt><dd>${esc(r.fareName || '—')}${r.baggage ? ' · ' + esc(r.baggage) : ''}</dd></div></dl>${verdict}
